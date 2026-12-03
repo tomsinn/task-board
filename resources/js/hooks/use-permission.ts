@@ -1,0 +1,33 @@
+import { usePage } from '@inertiajs/react';
+import { PageProps } from '@/types';
+
+export function usePermission() {
+    const { auth } = usePage<PageProps>().props;
+    const roles = auth?.roles ?? [];
+    const permissions = auth?.permissions ?? [];
+
+    const hasRole = (role: string): boolean => {
+        return roles.includes(role);
+    };
+
+    const hasAnyRole = (roleList: string[]): boolean => {
+        return roleList.some((role) => roles.includes(role));
+    };
+
+    const can = (permission: string): boolean => {
+        return permissions.includes(permission);
+    };
+
+    const hasAnyPermission = (permissionList: string[]): boolean => {
+        return permissionList.some((permission) => permissions.includes(permission));
+    };
+
+    return {
+        roles,
+        permissions,
+        hasRole,
+        hasAnyRole,
+        can,
+        hasAnyPermission,
+    };
+}

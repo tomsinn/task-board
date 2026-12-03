@@ -10,9 +10,11 @@ export type User = {
     [key: string]: unknown;
 };
 
-export type Auth = {
-    user: User;
-};
+export interface Auth {
+    user: User | null;
+    roles: string[];
+    permissions: string[];
+}
 
 export type Passkey = {
     id: number;
@@ -21,6 +23,11 @@ export type Passkey = {
     created_at_diff: string;
     last_used_at_diff: string | null;
 };
+
+export interface PageProps {
+    auth: Auth;
+    [key: string]: unknown;
+}
 
 export type TwoFactorSetupData = {
     svg: string;
