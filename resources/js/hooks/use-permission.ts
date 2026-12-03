@@ -15,10 +15,18 @@ export function usePermission() {
     };
 
     const can = (permission: string): boolean => {
+        if (hasRole('super-admin')) {
+            return true;
+        }
+
         return permissions.includes(permission);
     };
 
     const hasAnyPermission = (permissionList: string[]): boolean => {
+        if (hasRole('super-admin')) {
+            return true;
+        }
+
         return permissionList.some((permission) => permissions.includes(permission));
     };
 
