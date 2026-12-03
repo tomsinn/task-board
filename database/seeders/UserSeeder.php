@@ -43,9 +43,9 @@ class UserSeeder extends Seeder
                     'email_verified_at' => now(),
                 ]
             );
-        }
 
-        $user->syncRoles([$userData['role']]);
+            $user->syncRoles([$userData['role']]);
+        }
 
         // Random Members
         User::factory()
