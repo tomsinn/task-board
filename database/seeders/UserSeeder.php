@@ -1,0 +1,58 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class UserSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // Hardcoded users
+        $users = [
+            [
+                'name' => 'Super Admin',
+                'email' => 'email@example.com',
+                'role' => 'super-admin',
+            ],
+            [
+                'name' => 'Admin User',
+                'email' => 'admin@example.com',
+                'role' => 'admin',
+            ],
+            [
+                'name' => 'Editor User',
+                'email' => 'editor@example.com',
+                'role' => 'editor',
+            ],
+            [
+                'name' => 'Member User',
+                'email' => 'member@example.com',
+                'role' => 'member',
+            ],
+        ];
+
+        foreach ($users as $userData) {
+            $user = User::firstOrCreate(
+                ['email' => $userData['email']],
+                [
+                    'name' => $userData['name'],
+                    'password' => Hash::make('password'),
+                    'email_verified_at' => now(),
+                ]
+            );
+        }
+
+        $user->syncRoles([$userData['role']]);
+
+        // Random Members
+        User::factory()
+            ->count(30)
+            ->create()
+            ->each(function (User $user): void {
+                $user->assignRole('member');
+            });
+    }
+}
