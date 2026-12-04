@@ -1,0 +1,16 @@
+# Project Stack & Architecture
+- **Backend:** PHP 8.3+, Laravel 13, Filament v5 (`app/Filament`), Fortify auth, strict typing (`declare(strict_types=1);`).
+- **Packages:** Spatie Laravel Permission (`^8.5`) for roles/permissions; Spatie Laravel Query Builder (`^7.3`) for API/list filtering, sorting, and includes.
+- **Frontend:** React + TypeScript with Inertia.js v3 (`@inertiajs/react`), Laravel Wayfinder (`laravel/wayfinder`) for type-safe route generation, and shadcn/ui (`resources/js/components/ui`) + Tailwind CSS.
+- **Environment:** Docker via Laravel Sail. Prefix all PHP, Artisan, Composer, and Pest commands with `./vendor/bin/sail` (e.g., `./vendor/bin/sail composer test`).
+
+# Agent Workflow & Quality Gates
+1. **Explore first:** Inspect `app/Filament`, `routes/web.php`, and `resources/js/` before creating files. Reuse existing shadcn/ui components instead of writing custom UI primitives.
+2. **Wayfinder & Inertia:** Use Wayfinder generated route actions/functions in React instead of hardcoding URLs. Pass page data via Inertia props rather than ad-hoc JSON endpoints unless requested.
+3. **Authorization & Queries:** Use Spatie Permission policies/gates/middleware for access control and `QueryBuilder::for(...)` for filtered/sorted index queries.
+4. **Tests:** Write tests using Pest (`tests/Feature`, `tests/Unit`)—never legacy PHPUnit class syntax.
+5. **Run project scripts before finishing:**
+   - Format code: `./vendor/bin/sail composer lint` (Pint)
+   - Static analysis: `./vendor/bin/sail composer types:check` (Larastan/PHPStan)
+   - Run tests: `./vendor/bin/sail artisan test` (or target specific Pest files)
+6. **Stay concise:** Prefer targeted `replace_in_file` edits over rewriting entire files.

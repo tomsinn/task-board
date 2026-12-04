@@ -1,0 +1,23 @@
+vendor/
+node_modules/
+composer.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build & Cache Artifacts
+public/build/
+public/hot
+storage/logs/
+storage/framework/
+var/cache/
+var/log/
+bootstrap/cache/
+.phpunit.cache/
+
+# IDE & VCS Metadata
+.idea/
+.git/
+*.min.js
+*.min.css
+*.map
