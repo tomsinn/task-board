@@ -21,7 +21,8 @@ test('a team belongs to many users', function (): void {
     $team->users()->attach($users->modelKeys());
 
     expect($team->users)->toHaveCount(3)
-        ->and($team->users->pluck('id'))->toContain(...$users->modelKeys());
+        ->and($team->users->pluck('id'))->toContain(...$users->modelKeys())
+        ->and($team->users->first()?->pivot->created_at)->not->toBeNull();
 });
 
 test('a user belongs to many teams', function (): void {
@@ -31,7 +32,8 @@ test('a user belongs to many teams', function (): void {
     $user->teams()->attach($teams->modelKeys());
 
     expect($user->teams)->toHaveCount(3)
-        ->and($user->teams->pluck('id'))->toContain(...$teams->modelKeys());
+        ->and($user->teams->pluck('id'))->toContain(...$teams->modelKeys())
+        ->and($user->teams->first()?->pivot->created_at)->not->toBeNull();
 });
 
 test('a project belongs to many teams', function (): void {
@@ -41,7 +43,8 @@ test('a project belongs to many teams', function (): void {
     $project->teams()->attach($teams->modelKeys());
 
     expect($project->teams)->toHaveCount(3)
-        ->and($project->teams->pluck('id'))->toContain(...$teams->modelKeys());
+        ->and($project->teams->pluck('id'))->toContain(...$teams->modelKeys())
+        ->and($project->teams->first()?->pivot->created_at)->not->toBeNull();
 });
 
 test('a team belongs to many projects', function (): void {
@@ -51,7 +54,16 @@ test('a team belongs to many projects', function (): void {
     $team->projects()->attach($projects->modelKeys());
 
     expect($team->projects)->toHaveCount(3)
-        ->and($team->projects->pluck('id'))->toContain(...$projects->modelKeys());
+        ->and($team->projects->pluck('id'))->toContain(...$projects->modelKeys())
+        ->and($team->projects->first()?->pivot->created_at)->not->toBeNull();
+});
+
+test('a team has many tasks', function (): void {
+    $team = Team::factory()->create();
+    $tasks = Task::factory()->count(3)->create(['team_id' => $team->id]);
+
+    expect($team->tasks)->toHaveCount(3)
+        ->and($team->tasks->modelKeys())->toBe($tasks->modelKeys());
 });
 
 test('a project has many epics', function (): void {
@@ -91,11 +103,12 @@ test('an epic has many tasks', function (): void {
 });
 
 test('a task belongs to an epic', function (): void {
-    $task = Task::factory()->create();
+    $project = Project::factory()->create();
+    $task = Task::factory()->for($project)->create();
 
     expect($task->epic)->toBeNull();
 
-    $epic = Epic::factory()->create();
+    $epic = Epic::factory()->for($project)->create();
     $task->update(['epic_id' => $epic->id]);
 
     expect($task->fresh()->epic->id)->toBe($epic->id);
