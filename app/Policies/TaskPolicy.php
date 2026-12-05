@@ -20,9 +20,17 @@ class TaskPolicy
         return $this->isAdmin($user) || ($user->can('tasks.view') && $task->project->hasMember($user));
     }
 
-    public function create(User $user, Project $project): bool
+    public function create(User $user, ?Project $project = null): bool
     {
-        return $this->isAdmin($user) || ($user->can('tasks.create') && $project->hasMember($user));
+        if ($this->isAdmin($user)) {
+            return true;
+        }
+
+        if (! $user->can('tasks.create')) {
+            return false;
+        }
+
+        return $project === null || $project->hasMember($user);
     }
 
     public function update(User $user, Task $task): bool

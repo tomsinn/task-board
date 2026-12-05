@@ -20,9 +20,17 @@ class EpicPolicy
         return $this->isAdmin($user) || ($user->can('epics.view') && $epic->project->hasMember($user));
     }
 
-    public function create(User $user, Project $project): bool
+    public function create(User $user, ?Project $project = null): bool
     {
-        return $this->isAdmin($user) || ($user->can('epics.create') && $project->hasMember($user));
+        if ($this->isAdmin($user)) {
+            return true;
+        }
+
+        if (! $user->can('epics.create')) {
+            return false;
+        }
+
+        return $project === null || $project->hasMember($user);
     }
 
     public function update(User $user, Epic $epic): bool
