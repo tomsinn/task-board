@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
@@ -22,6 +24,22 @@ class PermissionSeeder extends Seeder
             'posts.create',
             'posts.edit',
             'posts.delete',
+            'teams.view',
+            'teams.create',
+            'teams.update',
+            'teams.delete',
+            'projects.view',
+            'projects.create',
+            'projects.update',
+            'projects.delete',
+            'epics.view',
+            'epics.create',
+            'epics.update',
+            'epics.delete',
+            'tasks.view',
+            'tasks.create',
+            'tasks.update',
+            'tasks.delete',
         ];
 
         foreach ($permissions as $permission) {

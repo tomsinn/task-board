@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -26,6 +27,16 @@ class Project extends Model
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class)->withTimestamps();
+    }
+
+    /**
+     * Determine whether the given user belongs to any team attached to the project.
+     */
+    public function hasMember(User $user): bool
+    {
+        return $this->teams()
+            ->whereHas('users', fn (Builder $query): Builder => $query->whereKey($user))
+            ->exists();
     }
 
     /**
