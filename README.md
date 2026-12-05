@@ -28,3 +28,15 @@ sail php artisan migrate:fresh --seed
 ```bash
 sail bin phpstan analyse
 ```
+
+## Test All
+
+```bash
+sail composer ci:check
+```
+
+## Fix and Test All
+
+```bash
+sail composer ci:fix
+```
