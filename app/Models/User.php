@@ -25,9 +25,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
 
     /**
      * Determines what roles can access admin panel.
-     *
-     * @param Panel $panel
-     * @return bool
      */
     public function canAccessPanel(Panel $panel): bool
     {
