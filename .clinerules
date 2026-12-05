@@ -1,13 +1,20 @@
 # Project Stack & Architecture
 - **Backend:** PHP 8.3+, Laravel 13, Filament v5 (`app/Filament`), Fortify auth, strict typing (`declare(strict_types=1);`).
-- **Packages:** Spatie Laravel Permission (`^8.5`) for roles/permissions; Spatie Laravel Query Builder (`^7.3`) for API/list filtering, sorting, and includes.
+- **Packages:** Spatie Laravel Permission (`^8.5`) for roles/permissions (`teams => false`); Spatie Laravel Query Builder (`^7.3`) for API/list filtering, sorting, and includes.
 - **Frontend:** React + TypeScript with Inertia.js v3 (`@inertiajs/react`), Laravel Wayfinder (`laravel/wayfinder`) for type-safe route generation, and shadcn/ui (`resources/js/components/ui`) + Tailwind CSS.
 - **Environment:** Docker via Laravel Sail. Prefix all PHP, Artisan, Composer, and Pest commands with `./vendor/bin/sail` (e.g., `./vendor/bin/sail composer test`).
+
+# Domain Model & Relationships
+- **Core Entities:** `Team`, `Project`, `Epic`, and `Task` (using PHP Enums `TaskStatus` and `TaskPriority` with strict typing).
+- **Relationships:**
+  - `Team` <-> `User` (`team_user` pivot) and `Team` <-> `Project` (`project_team` pivot).
+  - `Project` has many `Epics` and `Tasks`.
+  - `Task` belongs to `Project` (required) and has nullable `epic_id`, `team_id`, and `assignee_id` (`users.id`).
 
 # Agent Workflow & Quality Gates
 1. **Explore & use Laravel Boost first:** Before writing migrations, queries, or routes, use `database-schema` to inspect live tables/columns, `list-routes` to check existing endpoints, and `search-docs` for Laravel 13 / Filament v5 / Inertia v3 APIs. Inspect `app/Filament`, `routes/web.php`, and `resources/js/` before creating files, and reuse existing shadcn/ui components.
 2. **Wayfinder & Inertia:** Use Wayfinder generated route actions/functions in React instead of hardcoding URLs. Pass page data via Inertia props rather than ad-hoc JSON endpoints unless requested.
-3. **Authorization & Queries:** Use Spatie Permission policies/gates/middleware for access control and `QueryBuilder::for(...)` for filtered/sorted index queries.
+3. **Authorization & Queries:** Use Spatie Permission (`teams => false`—never use `setPermissionsTeamId()`; roles are global per user). Enforce project/team access in Laravel Policies via Eloquent relationships (`project_team` / `team_user`), and use `QueryBuilder::for(...)` for filtered/sorted index queries.
 4. **Tests:** Write tests using Pest (`tests/Feature`, `tests/Unit`)—never legacy PHPUnit class syntax. Chain multiple assertions in a single test using `->and(...)` instead of calling `expect()` multiple times or wrapping assertions in `array_map` (e.g., `expect($a)->toBe('one')->and($b)->toBe('two')`).
 5. **Run project scripts before finishing:**
    - Format code: `./vendor/bin/sail composer lint` (Pint)
