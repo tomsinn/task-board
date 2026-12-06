@@ -30,6 +30,10 @@ class PermissionResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'Permission';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Access Control';
+
+    protected static ?int $navigationSort = 3;
+
     public static function form(Schema $schema): Schema
     {
         return $schema
