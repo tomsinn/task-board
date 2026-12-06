@@ -17,6 +17,7 @@
 3. **Authorization & Queries:** Use Spatie Permission (`teams => false`—never use `setPermissionsTeamId()`; roles are global per user). Enforce project/team access in Laravel Policies via Eloquent relationships (`project_team` / `team_user`), and use `QueryBuilder::for(...)` for filtered/sorted index queries.
 4. **Tests:** Write tests using Pest (`tests/Feature`, `tests/Unit`)—never legacy PHPUnit class syntax. Chain multiple assertions in a single test using `->and(...)` instead of calling `expect()` multiple times or wrapping assertions in `array_map` (e.g., `expect($a)->toBe('one')->and($b)->toBe('two')`).
 5. **Run project scripts before finishing:**
+   - Auto-format and run all PHP + JS/TS checks and Pest tests: `./vendor/bin/sail composer ci:fix`
    - Format code: `./vendor/bin/sail composer lint` (Pint)
    - Static analysis: `./vendor/bin/sail composer types:check` (Larastan/PHPStan)
    - Run tests: `./vendor/bin/sail artisan test` (or target specific Pest files)
