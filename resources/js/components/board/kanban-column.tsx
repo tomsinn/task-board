@@ -13,9 +13,10 @@ import type { BoardColumnItem } from '@/types/board';
 type Props = {
     column: BoardColumnItem;
     board: UseKanbanBoardReturn;
+    onSelectTask: (taskId: number) => void;
 };
 
-export function KanbanColumn({ column, board }: Props) {
+export function KanbanColumn({ column, board, onSelectTask }: Props) {
     const [overIndex, setOverIndex] = useState<number | null>(null);
 
     const { canEdit, dragState } = board;
@@ -121,6 +122,7 @@ export function KanbanColumn({ column, board }: Props) {
                             task={task}
                             isCompleted={column.is_completed}
                             canDrag={canEdit}
+                            onSelectTask={() => onSelectTask(task.id)}
                             onDragStart={() =>
                                 board.startTaskDrag(task.id, column.id)
                             }

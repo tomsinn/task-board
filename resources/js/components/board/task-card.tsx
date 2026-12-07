@@ -13,6 +13,7 @@ type Props = {
     task: BoardTask;
     isCompleted: boolean;
     canDrag: boolean;
+    onSelectTask: () => void;
     onDragStart: () => void;
     onDragEnd: () => void;
 };
@@ -21,6 +22,7 @@ export function TaskCard({
     task,
     isCompleted,
     canDrag,
+    onSelectTask,
     onDragStart,
     onDragEnd,
 }: Props) {
@@ -34,6 +36,7 @@ export function TaskCard({
     return (
         <div
             draggable={canDrag}
+            onClick={onSelectTask}
             onDragStart={(event) => {
                 event.stopPropagation();
                 onDragStart();
@@ -41,8 +44,8 @@ export function TaskCard({
             onDragEnd={onDragEnd}
             data-testid={`task-card-${task.id}`}
             className={cn(
-                'rounded-md border bg-card p-3 shadow-xs transition-colors',
-                canDrag && 'cursor-grab active:cursor-grabbing',
+                'cursor-pointer rounded-md border bg-card p-3 shadow-xs transition-colors hover:bg-accent/50',
+                canDrag && 'active:cursor-grabbing',
                 overdue && 'border-destructive/40',
             )}
         >

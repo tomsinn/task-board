@@ -68,7 +68,9 @@ export function reorderColumnsOptimistically(
     activeColumnId: number,
     overColumnId: number,
 ): BoardColumnItem[] {
-    const fromIndex = columns.findIndex((column) => column.id === activeColumnId);
+    const fromIndex = columns.findIndex(
+        (column) => column.id === activeColumnId,
+    );
     const toIndex = columns.findIndex((column) => column.id === overColumnId);
 
     if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
@@ -85,7 +87,10 @@ export function reorderColumnsOptimistically(
 /**
  * Classify a column's task count against its WIP limit.
  */
-export function getWipStatus(count: number, wipLimit: number | null): WipStatus {
+export function getWipStatus(
+    count: number,
+    wipLimit: number | null,
+): WipStatus {
     if (wipLimit === null || wipLimit <= 0) {
         return 'normal';
     }
@@ -170,7 +175,9 @@ export const columnColorDotClass: Record<BoardColumnColor, string> = {
 export function wipBadgeClass(status: WipStatus): string {
     return {
         normal: 'bg-muted text-muted-foreground',
-        warning: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400',
-        exceeded: 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-400',
+        warning:
+            'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400',
+        exceeded:
+            'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-400',
     }[status];
 }

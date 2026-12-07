@@ -153,7 +153,6 @@ test('a filament user can create a task with type, reporter and due date', funct
         ->and($task->due_date->toDateString())->toBe('2026-12-25');
 });
 
-
 test('a filament user can edit a task type', function (): void {
     $this->actingAs(adminUser());
     $task = Task::factory()->ofType(TaskType::Task)->create();

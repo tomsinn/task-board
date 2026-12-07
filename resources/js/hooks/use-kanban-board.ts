@@ -16,19 +16,26 @@ export type KanbanDragState =
 export type UseKanbanBoardReturn = {
     projects: BoardPageProps['projects'];
     currentProject: BoardPageProps['currentProject'];
+    epics: BoardPageProps['epics'];
+    members: BoardPageProps['members'];
     canEdit: boolean;
     columns: BoardColumnItem[];
     dragState: KanbanDragState;
     startTaskDrag: (taskId: number, fromColumnId: number) => void;
     startColumnDrag: (columnId: number) => void;
     endDrag: () => void;
-    dropTask: (taskId: number, targetColumnId: number, targetIndex: number) => void;
+    dropTask: (
+        taskId: number,
+        targetColumnId: number,
+        targetIndex: number,
+    ) => void;
     dropColumn: (overColumnId: number) => void;
 };
 
 export function useKanbanBoard(): UseKanbanBoardReturn {
-    const { projects, currentProject, canEdit } =
-        usePage<PageProps & BoardPageProps>().props;
+    const { projects, currentProject, epics, members, canEdit } = usePage<
+        PageProps & BoardPageProps
+    >().props;
 
     const [columns, setColumns] = useState<BoardColumnItem[]>(
         currentProject.board_columns,
@@ -81,7 +88,12 @@ export function useKanbanBoard(): UseKanbanBoardReturn {
         }
 
         persist(
-            moveTaskOptimistically(columns, taskId, targetColumnId, targetIndex),
+            moveTaskOptimistically(
+                columns,
+                taskId,
+                targetColumnId,
+                targetIndex,
+            ),
             boardRoutes.tasks.reorder.url({ project: currentProject.id }),
             {
                 task_id: taskId,
@@ -116,6 +128,8 @@ export function useKanbanBoard(): UseKanbanBoardReturn {
     return {
         projects,
         currentProject,
+        epics,
+        members,
         canEdit,
         columns,
         dragState,

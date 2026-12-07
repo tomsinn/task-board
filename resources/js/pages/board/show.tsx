@@ -1,11 +1,24 @@
 import { Head } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
 import { KanbanColumn } from '@/components/board/kanban-column';
 import { ProjectSwitcher } from '@/components/board/project-switcher';
+import { TaskDetailSheet } from '@/components/board/task-detail-sheet';
 import { useKanbanBoard } from '@/hooks/use-kanban-board';
-import boardRoutes from '@/routes/board';
+import { findTaskById } from '@/lib/task-form';
 
 export default function BoardShow() {
     const board = useKanbanBoard();
+    const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
+
+    // Derive the selected task from board columns so the drawer always
+    // reflects the freshest server state after Inertia reloads.
+    const selectedTask = useMemo(
+        () =>
+            selectedTaskId === null
+                ? null
+                : findTaskById(board.columns, selectedTaskId),
+        [board.columns, selectedTaskId],
+    );
 
     return (
         <>
@@ -21,19 +34,18 @@ export default function BoardShow() {
                             key={column.id}
                             column={column}
                             board={board}
+                            onSelectTask={setSelectedTaskId}
                         />
                     ))}
                 </div>
             </div>
+            {selectedTask !== null && (
+                <TaskDetailSheet
+                    task={selectedTask}
+                    board={board}
+                    onClose={() => setSelectedTaskId(null)}
+                />
+            )}
         </>
     );
 }
-
-BoardShow.layout = {
-    breadcrumbs: [
-        {
-            title: 'Board',
-            href: boardRoutes.show.url(),
-        },
-    ],
-};

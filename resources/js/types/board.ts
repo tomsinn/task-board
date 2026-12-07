@@ -26,6 +26,11 @@ export type BoardAssignee = Pick<User, 'id' | 'name'> & {
     avatar?: string | null;
 };
 
+export type BoardMember = {
+    id: number;
+    name: string;
+};
+
 export type BoardTask = {
     id: number;
     key: string;
@@ -36,9 +41,27 @@ export type BoardTask = {
     due_date: string | null;
     position: number;
     board_column_id: number | null;
+    epic_id: number | null;
+    assignee_id: number | null;
+    reporter: BoardMember | null;
     epic: BoardEpic | null;
     team: BoardTeam | null;
     assignee: BoardAssignee | null;
+};
+
+/**
+ * Editable form values for the task detail drawer. Nullable IDs are
+ * represented as select-safe string sentinels ('none' / 'unassigned').
+ */
+export type TaskFormValues = {
+    title: string;
+    description: string;
+    type: TaskType;
+    priority: TaskPriority;
+    board_column_id: string;
+    epic_id: string;
+    assignee_id: string;
+    due_date: string;
 };
 
 export type BoardColumnItem = {
@@ -58,5 +81,7 @@ export type BoardProject = BoardProjectSummary & {
 export type BoardPageProps = {
     projects: BoardProjectSummary[];
     currentProject: BoardProject;
+    epics: BoardEpic[];
+    members: BoardMember[];
     canEdit: boolean;
 };

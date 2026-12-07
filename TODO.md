@@ -20,10 +20,11 @@ Your Kanban board already has its core view, project switcher, WIP limit badges,
    • Right now, abort_if($projects->isEmpty(), 404); throws a 404 if a new user isn't assigned to any team/project yet. Returning currentProject: null and rendering a friendly "No projects assigned yet" state in board/show.tsx prevents dead-end 404s.
 5. Task Comments & Activity Log (Optional Jira Polish):
    • A TaskComment model (task_id, user_id, body) rendered inside the Task Detail Drawer so team members can discuss tickets directly on the board.
-   
+
 # Potential Options
 
 If you'd like to build the next piece in a fresh chat thread (for snappy browser performance), let me know which one you want to tackle first:
+
 - Task Detail Drawer + Inline Edit/Delete
 - Quick "+ Create Task" Modal / Column Add
 - Board Search & Quick Filters (My Issues, Assignee, Type, Epic)
