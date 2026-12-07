@@ -170,8 +170,8 @@ class BoardController extends Controller
         DB::transaction(function () use ($project, $task, $validated, $sourceColumnId, $targetColumnId, $columnChanged): void {
             if ($columnChanged) {
                 $validated['position'] = (int) $project->tasks()
-                        ->where('board_column_id', $targetColumnId)
-                        ->max('position') + 1;
+                    ->where('board_column_id', $targetColumnId)
+                    ->max('position') + 1;
             }
 
             $task->update($validated);
@@ -183,7 +183,6 @@ class BoardController extends Controller
 
         return back();
     }
-
 
     /**
      * Delete a task displayed on the board.
