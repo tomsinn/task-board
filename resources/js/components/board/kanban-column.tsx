@@ -1,0 +1,139 @@
+import { useState, type DragEvent } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { TaskCard } from '@/components/board/task-card';
+import type { UseKanbanBoardReturn } from '@/hooks/use-kanban-board';
+import {
+    columnColorDotClass,
+    getWipStatus,
+    wipBadgeClass,
+} from '@/lib/board-utils';
+import { cn } from '@/lib/utils';
+import type { BoardColumnItem } from '@/types/board';
+
+type Props = {
+    column: BoardColumnItem;
+    board: UseKanbanBoardReturn;
+};
+
+export function KanbanColumn({ column, board }: Props) {
+    const [overIndex, setOverIndex] = useState<number | null>(null);
+
+    const { canEdit, dragState } = board;
+    const draggingTask = dragState?.kind === 'task' ? dragState : null;
+    const isDragActive =
+        dragState !== null &&
+        !(dragState.kind === 'column' && dragState.columnId === column.id);
+
+    const wipStatus = getWipStatus(column.tasks.length, column.wip_limit);
+
+    const handleColumnDragOver = (event: DragEvent<HTMLDivElement>): void => {
+        if (!isDragActive) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (event.target === event.currentTarget) {
+            setOverIndex(column.tasks.length);
+        }
+    };
+
+    const handleCardDragOver = (
+        event: DragEvent<HTMLDivElement>,
+        index: number,
+    ): void => {
+        if (draggingTask === null) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const rect = event.currentTarget.getBoundingClientRect();
+        const before = event.clientY < rect.top + rect.height / 2;
+
+        setOverIndex(before ? index : index + 1);
+    };
+
+    const handleDrop = (event: DragEvent<HTMLDivElement>): void => {
+        event.preventDefault();
+
+        if (draggingTask !== null) {
+            board.dropTask(
+                draggingTask.taskId,
+                column.id,
+                overIndex ?? column.tasks.length,
+            );
+        } else if (dragState?.kind === 'column') {
+            board.dropColumn(column.id);
+        }
+
+        setOverIndex(null);
+    };
+
+    return (
+        <div
+            className="flex w-72 shrink-0 flex-col rounded-lg border bg-muted/40"
+            onDragOver={handleColumnDragOver}
+            onDrop={handleDrop}
+            data-testid={`kanban-column-${column.id}`}
+        >
+            <div
+                draggable={canEdit}
+                onDragStart={() => board.startColumnDrag(column.id)}
+                onDragEnd={board.endDrag}
+                className={cn(
+                    'flex items-center gap-2 px-3 py-2.5',
+                    canEdit && 'cursor-grab active:cursor-grabbing',
+                )}
+            >
+                <span
+                    className={cn(
+                        'size-2.5 shrink-0 rounded-full',
+                        columnColorDotClass[column.color] ??
+                            'bg-gray-400',
+                    )}
+                />
+                <h3 className="truncate text-sm font-semibold">
+                    {column.name}
+                </h3>
+                <Badge
+                    variant="secondary"
+                    className={cn(
+                        'ml-auto font-mono text-xs',
+                        wipBadgeClass(wipStatus),
+                    )}
+                >
+                    {column.tasks.length}
+                    {column.wip_limit !== null ? ` / ${column.wip_limit}` : ''}
+                </Badge>
+            </div>
+
+            <div className="flex min-h-24 flex-1 flex-col gap-2 px-2 pb-2">
+                {column.tasks.map((task, index) => (
+                    <div
+                        key={task.id}
+                        onDragOver={(event) => handleCardDragOver(event, index)}
+                    >
+                        {overIndex === index && (
+                            <div className="mb-2 h-0.5 rounded bg-primary" />
+                        )}
+                        <TaskCard
+                            task={task}
+                            canDrag={canEdit}
+                            onDragStart={() =>
+                                board.startTaskDrag(task.id, column.id)
+                            }
+                            onDragEnd={() => {
+                                board.endDrag();
+                                setOverIndex(null);
+                            }}
+                        />
+                    </div>
+                ))}
+                {overIndex !== null && overIndex === column.tasks.length && (
+                    <div className="h-0.5 rounded bg-primary" />
+                )}
+            </div>
+        </div>
+    );
+}
