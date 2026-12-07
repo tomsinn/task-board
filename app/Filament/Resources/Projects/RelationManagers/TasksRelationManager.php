@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Resources\Projects\RelationManagers;
 
+use App\Enums\TaskType;
 use Filament\Actions\AssociateAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -35,8 +38,21 @@ class TasksRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('title')
             ->columns([
+                TextColumn::make('key')
+                    ->badge(),
+
                 TextColumn::make('title')
                     ->searchable(),
+
+                TextColumn::make('type')
+                    ->badge()
+                    ->formatStateUsing(fn (TaskType $state): string => $state->getLabel())
+                    ->color(fn (TaskType $state): string => $state->getColor()),
+
+                TextColumn::make('position')
+                    ->label('Pos')
+                    ->sortable()
+                    ->toggleable(),
             ])
             ->filters([
                 //

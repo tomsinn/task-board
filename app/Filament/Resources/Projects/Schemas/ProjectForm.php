@@ -20,6 +20,12 @@ class ProjectForm
                         TextInput::make('name')
                             ->required()
                             ->maxLength(255),
+
+                        TextInput::make('key')
+                            ->maxLength(10)
+                            ->unique(ignoreRecord: true)
+                            ->alphaNum()
+                            ->placeholder('Auto-generated'),
                     ]),
             ]);
     }

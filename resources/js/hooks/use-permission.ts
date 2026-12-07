@@ -27,7 +27,9 @@ export function usePermission() {
             return true;
         }
 
-        return permissionList.some((permission) => permissions.includes(permission));
+        return permissionList.some((permission) =>
+            permissions.includes(permission),
+        );
     };
 
     return {

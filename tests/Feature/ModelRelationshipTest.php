@@ -63,7 +63,7 @@ test('a team has many tasks', function (): void {
     $tasks = Task::factory()->count(3)->create(['team_id' => $team->id]);
 
     expect($team->tasks)->toHaveCount(3)
-        ->and($team->tasks->modelKeys())->toBe($tasks->modelKeys());
+        ->and($team->tasks->pluck('id')->sort()->values()->all())->toBe($tasks->pluck('id')->sort()->values()->all());
 });
 
 test('a project has many epics', function (): void {
@@ -85,7 +85,7 @@ test('a project has many tasks', function (): void {
     $tasks = Task::factory()->count(3)->for($project)->create();
 
     expect($project->tasks)->toHaveCount(3)
-        ->and($project->tasks->modelKeys())->toBe($tasks->modelKeys());
+        ->and($project->tasks->pluck('id')->sort()->values()->all())->toBe($tasks->pluck('id')->sort()->values()->all());
 });
 
 test('a task belongs to a project', function (): void {
@@ -99,7 +99,7 @@ test('an epic has many tasks', function (): void {
     $tasks = Task::factory()->count(3)->for($epic->project)->for($epic)->create();
 
     expect($epic->tasks)->toHaveCount(3)
-        ->and($epic->tasks->modelKeys())->toBe($tasks->modelKeys());
+        ->and($epic->tasks->pluck('id')->sort()->values()->all())->toBe($tasks->pluck('id')->sort()->values()->all());
 });
 
 test('a task belongs to an epic', function (): void {
@@ -141,7 +141,7 @@ test('a user has many assigned tasks', function (): void {
     $tasks = Task::factory()->count(3)->create(['assignee_id' => $user->id]);
 
     expect($user->assignedTasks)->toHaveCount(3)
-        ->and($user->assignedTasks->modelKeys())->toBe($tasks->modelKeys());
+        ->and($user->assignedTasks->pluck('id')->sort()->values()->all())->toBe($tasks->pluck('id')->sort()->values()->all());
 });
 
 test('a task casts status and priority to enums', function (): void {

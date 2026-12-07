@@ -17,6 +17,10 @@ class ProjectsTable
     {
         return $table
             ->columns([
+                TextColumn::make('key')
+                    ->badge()
+                    ->sortable(),
+
                 TextColumn::make('name')
                     ->searchable()
                     ->sortable(),

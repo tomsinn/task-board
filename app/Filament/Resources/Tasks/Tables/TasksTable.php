@@ -6,6 +6,8 @@ namespace App\Filament\Resources\Tasks\Tables;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Enums\TaskType;
+use App\Models\Task;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -20,6 +22,10 @@ class TasksTable
     {
         return $table
             ->columns([
+                TextColumn::make('key')
+                    ->badge()
+                    ->sortable(),
+
                 TextColumn::make('title')
                     ->searchable()
                     ->sortable(),
@@ -44,6 +50,11 @@ class TasksTable
                     ->searchable()
                     ->toggleable(),
 
+                TextColumn::make('reporter.name')
+                    ->label('Reporter')
+                    ->searchable()
+                    ->toggleable(),
+
                 TextColumn::make('status')
                     ->badge()
                     ->formatStateUsing(fn (TaskStatus $state): string => $state->label())
@@ -53,6 +64,23 @@ class TasksTable
                     ->badge()
                     ->formatStateUsing(fn (TaskPriority $state): string => $state->label())
                     ->sortable(),
+
+                TextColumn::make('type')
+                    ->badge()
+                    ->formatStateUsing(fn (TaskType $state): string => $state->getLabel())
+                    ->color(fn (TaskType $state): string => $state->getColor())
+                    ->sortable(),
+
+                TextColumn::make('due_date')
+                    ->date()
+                    ->sortable()
+                    ->color(fn (Task $record): ?string => $record->due_date?->isPast()
+                        && $record->status !== TaskStatus::Done ? 'danger' : null),
+
+                TextColumn::make('position')
+                    ->label('Pos')
+                    ->sortable()
+                    ->toggleable(),
 
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -72,6 +100,11 @@ class TasksTable
                 SelectFilter::make('priority')
                     ->options(fn (): array => collect(TaskPriority::cases())
                         ->mapWithKeys(fn (TaskPriority $case): array => [$case->value => $case->label()])
+                        ->all()),
+
+                SelectFilter::make('type')
+                    ->options(fn (): array => collect(TaskType::cases())
+                        ->mapWithKeys(fn (TaskType $case): array => [$case->value => $case->getLabel()])
                         ->all()),
             ])
             ->recordActions([

@@ -21,6 +21,17 @@ class ProjectFactory extends Factory
     {
         return [
             'name' => fake()->words(3, true),
+            'key' => null,
         ];
+    }
+
+    /**
+     * Indicate that the project has the given key.
+     */
+    public function withKey(string $key): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'key' => $key,
+        ]);
     }
 }

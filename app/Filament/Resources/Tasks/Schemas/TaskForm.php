@@ -6,16 +6,19 @@ namespace App\Filament\Resources\Tasks\Schemas;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Enums\TaskType;
 use App\Models\Epic;
 use App\Models\Team;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class TaskForm
 {
@@ -67,6 +70,14 @@ class TaskForm
                             ->preload()
                             ->placeholder('Unassigned'),
 
+                        Select::make('reporter_id')
+                            ->label('Reporter')
+                            ->relationship('reporter', 'name')
+                            ->default(fn (): ?int => Auth::id())
+                            ->searchable()
+                            ->preload()
+                            ->placeholder('Unassigned'),
+
                         Select::make('status')
                             ->options(fn (): array => collect(TaskStatus::cases())
                                 ->mapWithKeys(fn (TaskStatus $case): array => [$case->value => $case->label()])
@@ -80,6 +91,16 @@ class TaskForm
                                 ->all())
                             ->required()
                             ->default(TaskPriority::Medium->value),
+
+                        Select::make('type')
+                            ->options(fn (): array => collect(TaskType::cases())
+                                ->mapWithKeys(fn (TaskType $case): array => [$case->value => $case->getLabel()])
+                                ->all())
+                            ->required()
+                            ->default(TaskType::Task->value),
+
+                        DatePicker::make('due_date')
+                            ->native(false),
 
                         TextInput::make('title')
                             ->required()

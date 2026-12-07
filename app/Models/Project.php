@@ -13,11 +13,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
-#[Fillable(['name'])]
+#[Fillable(['name', 'key'])]
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
+
+    /**
+     * The "booted" method of the model.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Project $project): void {
+            if (filled($project->key)) {
+                $project->key = strtoupper($project->key);
+            } else {
+                $project->key = $project->generateUniqueKey();
+            }
+        });
+    }
 
     /**
      * The teams that belong to the project.
@@ -57,5 +71,51 @@ class Project extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
+    }
+
+    /**
+     * Generate a unique 3-4 character uppercase key from the project name.
+     */
+    public function generateUniqueKey(): string
+    {
+        $initials = '';
+
+        foreach (preg_split('/\s+/', trim($this->name)) ?: [] as $word) {
+            $initials .= strtoupper($word[0]);
+
+            if (strlen($initials) >= 4) {
+                break;
+            }
+        }
+
+        if (strlen($initials) < 3) {
+            $letters = strtoupper(preg_replace('/[^a-zA-Z]/', '', $this->name) ?? '');
+            $initials = substr($initials.$letters, 0, 4);
+        }
+
+        $key = $initials;
+
+        while (static::query()
+            ->whereKeyNot($this->getKey() ?? 0)
+            ->where('key', $key)
+            ->exists()) {
+            $key = substr($key, 0, 3).chr(random_int(65, 90));
+        }
+
+        return $key;
+    }
+
+    /**
+     * Generate the next sequential task key for the project, e.g. "PROJ-3".
+     */
+    public function generateTaskKey(): string
+    {
+        $lastNumber = (int) $this->tasks()
+            ->where('key', 'like', $this->key.'-%')
+            ->pluck('key')
+            ->map(fn (string $key): int => (int) substr($key, strlen((string) $this->key) + 1))
+            ->max();
+
+        return $this->key.'-'.($lastNumber + 1);
     }
 }

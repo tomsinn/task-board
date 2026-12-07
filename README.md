@@ -5,6 +5,7 @@
 ```bash
 sail up -d
 ```
+
 ```bash
 sail down
 ```
