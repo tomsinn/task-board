@@ -11,8 +11,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * @property-read TaskPriority $priority
+ * @property-read TaskType $type
+ * @property-read Carbon|null $due_date
+ */
 #[Fillable(['project_id', 'epic_id', 'team_id', 'assignee_id', 'reporter_id', 'board_column_id', 'key', 'title', 'description', 'priority', 'type', 'due_date', 'position'])]
 class Task extends Model
 {

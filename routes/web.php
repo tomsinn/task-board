@@ -12,6 +12,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('board/{project?}', [BoardController::class, 'show'])->name('board.show');
     Route::patch('board/{project}/tasks/reorder', [BoardController::class, 'reorderTasks'])->name('board.tasks.reorder');
+    Route::patch('board/{project}/tasks/{task}', [BoardController::class, 'update'])->name('board.tasks.update');
+    Route::delete('board/{project}/tasks/{task}', [BoardController::class, 'destroy'])->name('board.tasks.destroy');
     Route::patch('board/{project}/columns/reorder', [BoardController::class, 'reorderColumns'])->name('board.columns.reorder');
 });
 

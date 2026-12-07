@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateBoardTaskRequest;
+use App\Models\BoardColumn;
+use App\Models\Epic;
 use App\Models\Project;
+use App\Models\Task;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -37,13 +42,47 @@ class BoardController extends Controller
 
         $currentProject = $projects->firstWhere('id', $project->getKey()) ?? $project;
 
+        $currentProject->loadMissing([
+            'boardColumns.tasks.assignee',
+            'boardColumns.tasks.reporter',
+            'boardColumns.tasks.epic',
+            'boardColumns.tasks.team',
+            'epics',
+            'teams.users',
+        ]);
+
         return Inertia::render('board/show', [
             'projects' => $projects->map(fn (Project $project): array => [
                 'id' => $project->getKey(),
                 'name' => $project->name,
                 'key' => $project->key,
             ])->values(),
-            'currentProject' => $currentProject,
+            'currentProject' => [
+                'id' => $currentProject->getKey(),
+                'name' => $currentProject->name,
+                'key' => $currentProject->key,
+                'board_columns' => $currentProject->boardColumns
+                    ->map(fn (BoardColumn $column): array => $this->serializeColumn($column))
+                    ->values()
+                    ->all(),
+            ],
+            'epics' => $currentProject->epics
+                ->map(fn (Epic $epic): array => [
+                    'id' => $epic->getKey(),
+                    'name' => $epic->name,
+                ])
+                ->values()
+                ->all(),
+            'members' => $currentProject->teams
+                ->flatMap(fn (Team $team): Collection => $team->users)
+                ->unique('id')
+                ->sortBy('name')
+                ->values()
+                ->map(fn (User $member): array => [
+                    'id' => $member->getKey(),
+                    'name' => $member->name,
+                ])
+                ->all(),
             'canEdit' => $user->can('updateBoard', $project),
         ]);
     }
@@ -115,6 +154,43 @@ class BoardController extends Controller
     }
 
     /**
+     * Update a task displayed on the board.
+     */
+    public function update(UpdateBoardTaskRequest $request, Project $project, Task $task): RedirectResponse
+    {
+        $this->authorize('updateBoard', $project);
+
+        abort_if($task->project_id !== $project->getKey(), 404);
+
+        $validated = $request->validated();
+        $targetColumnId = (int) $validated['board_column_id'];
+
+        if ((int) $task->board_column_id !== $targetColumnId) {
+            $validated['position'] = (int) $project->tasks()
+                ->where('board_column_id', $targetColumnId)
+                ->max('position') + 1;
+        }
+
+        $task->update($validated);
+
+        return back();
+    }
+
+    /**
+     * Delete a task displayed on the board.
+     */
+    public function destroy(Project $project, Task $task): RedirectResponse
+    {
+        $this->authorize('updateBoard', $project);
+
+        abort_if($task->project_id !== $project->getKey(), 404);
+
+        $task->delete();
+
+        return back();
+    }
+
+    /**
      * Get the projects visible to the given user, with board data eager loaded.
      *
      * @return Collection<int, Project>
@@ -135,9 +211,69 @@ class BoardController extends Controller
         }
 
         return $query
-            ->with('boardColumns.tasks.assignee', 'boardColumns.tasks.epic', 'boardColumns.tasks.team')
+            ->with('boardColumns.tasks.assignee', 'boardColumns.tasks.reporter', 'boardColumns.tasks.epic', 'boardColumns.tasks.team')
             ->orderBy('name')
             ->get();
+    }
+
+    /**
+     * Serialize a board column, including its tasks, for the board payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function serializeColumn(BoardColumn $column): array
+    {
+        return [
+            'id' => (int) $column->getKey(),
+            'name' => $column->name,
+            'color' => $column->color,
+            'position' => (int) $column->position,
+            'wip_limit' => $column->wip_limit,
+            'is_completed' => (bool) $column->is_completed,
+            'tasks' => $column->tasks
+                ->map(fn (Task $task): array => $this->serializeTask($task))
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * Serialize a task for the board payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function serializeTask(Task $task): array
+    {
+        return [
+            'id' => (int) $task->getKey(),
+            'key' => $task->key,
+            'title' => $task->title,
+            'description' => $task->description,
+            'type' => $task->type->value,
+            'priority' => $task->priority->value,
+            'due_date' => $task->due_date?->format('Y-m-d'),
+            'position' => (int) $task->position,
+            'board_column_id' => $task->board_column_id !== null ? (int) $task->board_column_id : null,
+            'epic_id' => $task->epic_id !== null ? (int) $task->epic_id : null,
+            'team_id' => $task->team_id !== null ? (int) $task->team_id : null,
+            'assignee_id' => $task->assignee_id !== null ? (int) $task->assignee_id : null,
+            'reporter' => $task->reporter !== null ? [
+                'id' => (int) $task->reporter->getKey(),
+                'name' => $task->reporter->name,
+            ] : null,
+            'epic' => $task->epic !== null ? [
+                'id' => (int) $task->epic->getKey(),
+                'name' => $task->epic->name,
+            ] : null,
+            'team' => $task->team !== null ? [
+                'id' => (int) $task->team->getKey(),
+                'name' => $task->team->name,
+            ] : null,
+            'assignee' => $task->assignee !== null ? [
+                'id' => (int) $task->assignee->getKey(),
+                'name' => $task->assignee->name,
+            ] : null,
+        ];
     }
 
     /**
