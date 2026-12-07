@@ -16,7 +16,15 @@ class ProjectPolicy
 
     public function view(User $user, Project $project): bool
     {
-        return $this->isAdmin($user) || ($user->can('projects.view') && $project->hasMember($user));
+        return $this->isAdmin($user) || $project->hasMember($user);
+    }
+
+    /**
+     * Determine whether the user can reorder board tasks and columns.
+     */
+    public function updateBoard(User $user, Project $project): bool
+    {
+        return $this->isAdmin($user) || $project->hasMember($user);
     }
 
     public function create(User $user): bool
@@ -36,6 +44,6 @@ class ProjectPolicy
 
     private function isAdmin(User $user): bool
     {
-        return $user->hasRole(['super-admin', 'admin']);
+        return $user->hasAnyRole(['super-admin', 'admin']);
     }
 }
