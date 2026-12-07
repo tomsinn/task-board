@@ -11,23 +11,33 @@ import type { BoardTask } from '@/types/board';
 
 type Props = {
     task: BoardTask;
+    isCompleted: boolean;
     canDrag: boolean;
     onDragStart: () => void;
     onDragEnd: () => void;
 };
 
-export function TaskCard({ task, canDrag, onDragStart, onDragEnd }: Props) {
+export function TaskCard({
+    task,
+    isCompleted,
+    canDrag,
+    onDragStart,
+    onDragEnd,
+}: Props) {
     const getInitials = useInitials();
     const type = taskTypeBadge(task.type);
     const priority = taskPriorityBadge(task.priority);
     const TypeIcon = type.icon;
     const PriorityIcon = priority.icon;
-    const overdue = isTaskOverdue(task.due_date, false);
+    const overdue = isTaskOverdue(task.due_date, isCompleted);
 
     return (
         <div
             draggable={canDrag}
-            onDragStart={onDragStart}
+            onDragStart={(event) => {
+                event.stopPropagation();
+                onDragStart();
+            }}
             onDragEnd={onDragEnd}
             data-testid={`task-card-${task.id}`}
             className={cn(

@@ -56,6 +56,7 @@ export function KanbanColumn({ column, board }: Props) {
 
     const handleDrop = (event: DragEvent<HTMLDivElement>): void => {
         event.preventDefault();
+        event.stopPropagation();
 
         if (draggingTask !== null) {
             board.dropTask(
@@ -89,8 +90,7 @@ export function KanbanColumn({ column, board }: Props) {
                 <span
                     className={cn(
                         'size-2.5 shrink-0 rounded-full',
-                        columnColorDotClass[column.color] ??
-                            'bg-gray-400',
+                        columnColorDotClass[column.color] ?? 'bg-gray-400',
                     )}
                 />
                 <h3 className="truncate text-sm font-semibold">
@@ -119,6 +119,7 @@ export function KanbanColumn({ column, board }: Props) {
                         )}
                         <TaskCard
                             task={task}
+                            isCompleted={column.is_completed}
                             canDrag={canEdit}
                             onDragStart={() =>
                                 board.startTaskDrag(task.id, column.id)
