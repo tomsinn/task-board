@@ -1,3 +1,6 @@
+# Foundation & Laravel Boost Rules
+- Always read and follow `@AGENTS.md` and activate relevant domain skills in `**/skills/**` before writing code or tests.
+
 # Project Stack & Architecture
 - **Backend:** PHP 8.3+, Laravel 13, Filament v5 (`app/Filament`), Fortify auth, strict typing (`declare(strict_types=1);`).
 - **Packages:** Spatie Laravel Permission (`^8.5`) for roles/permissions (`teams => false`); Spatie Laravel Query Builder (`^7.3`) for API/list filtering, sorting, and includes.
