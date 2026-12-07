@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Projects\RelationManagers;
 
 use App\Enums\TaskType;
+use App\Models\Task;
 use Filament\Actions\AssociateAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -13,6 +14,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\DissociateAction;
 use Filament\Actions\DissociateBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
@@ -30,6 +32,14 @@ class TasksRelationManager extends RelationManager
                 TextInput::make('title')
                     ->required()
                     ->maxLength(255),
+
+                Select::make('board_column_id')
+                    ->label('Board Column')
+                    ->options(fn (): array => $this->getOwnerRecord()
+                        ->boardColumns()
+                        ->pluck('name', 'id')
+                        ->all())
+                    ->required(),
             ]);
     }
 
@@ -37,12 +47,18 @@ class TasksRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('title')
+            ->defaultSort('position')
             ->columns([
                 TextColumn::make('key')
                     ->badge(),
 
                 TextColumn::make('title')
                     ->searchable(),
+
+                TextColumn::make('boardColumn.name')
+                    ->label('Column')
+                    ->badge()
+                    ->color(fn (Task $record): ?string => $record->boardColumn?->color),
 
                 TextColumn::make('type')
                     ->badge()

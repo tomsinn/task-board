@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\TaskPriority;
-use App\Enums\TaskStatus;
+use App\Enums\TaskType;
 use App\Models\Epic;
 use App\Models\Project;
 use App\Models\Task;
@@ -144,12 +144,12 @@ test('a user has many assigned tasks', function (): void {
         ->and($user->assignedTasks->pluck('id')->sort()->values()->all())->toBe($tasks->pluck('id')->sort()->values()->all());
 });
 
-test('a task casts status and priority to enums', function (): void {
+test('a task casts type and priority to enums', function (): void {
     $task = Task::factory()->create([
-        'status' => TaskStatus::InProgress,
+        'type' => TaskType::Bug,
         'priority' => TaskPriority::High,
     ]);
 
-    expect($task->fresh()->status)->toBe(TaskStatus::InProgress)
+    expect($task->fresh()->type)->toBe(TaskType::Bug)
         ->and($task->fresh()->priority)->toBe(TaskPriority::High);
 });

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Tasks\Tables;
 
 use App\Enums\TaskPriority;
-use App\Enums\TaskStatus;
 use App\Enums\TaskType;
 use App\Models\Task;
 use Filament\Actions\BulkActionGroup;
@@ -55,9 +54,10 @@ class TasksTable
                     ->searchable()
                     ->toggleable(),
 
-                TextColumn::make('status')
+                TextColumn::make('boardColumn.name')
+                    ->label('Column')
                     ->badge()
-                    ->formatStateUsing(fn (TaskStatus $state): string => $state->label())
+                    ->color(fn (Task $record): ?string => $record->boardColumn?->color)
                     ->sortable(),
 
                 TextColumn::make('priority')
@@ -75,7 +75,7 @@ class TasksTable
                     ->date()
                     ->sortable()
                     ->color(fn (Task $record): ?string => $record->due_date?->isPast()
-                        && $record->status !== TaskStatus::Done ? 'danger' : null),
+                        && $record->boardColumn?->is_completed !== true ? 'danger' : null),
 
                 TextColumn::make('position')
                     ->label('Pos')
@@ -92,10 +92,10 @@ class TasksTable
                     ->relationship('project', 'name')
                     ->preload(),
 
-                SelectFilter::make('status')
-                    ->options(fn (): array => collect(TaskStatus::cases())
-                        ->mapWithKeys(fn (TaskStatus $case): array => [$case->value => $case->label()])
-                        ->all()),
+                SelectFilter::make('board_column_id')
+                    ->label('Board Column')
+                    ->relationship('boardColumn', 'name')
+                    ->preload(),
 
                 SelectFilter::make('priority')
                     ->options(fn (): array => collect(TaskPriority::cases())

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Tasks\Schemas;
 
 use App\Enums\TaskPriority;
-use App\Enums\TaskStatus;
 use App\Enums\TaskType;
+use App\Models\BoardColumn;
 use App\Models\Epic;
 use App\Models\Team;
 use Filament\Forms\Components\DatePicker;
@@ -39,6 +39,7 @@ class TaskForm
                             ->afterStateUpdated(function (Set $set): void {
                                 $set('epic_id', null);
                                 $set('team_id', null);
+                                $set('board_column_id', null);
                             }),
 
                         Select::make('epic_id')
@@ -78,12 +79,18 @@ class TaskForm
                             ->preload()
                             ->placeholder('Unassigned'),
 
-                        Select::make('status')
-                            ->options(fn (): array => collect(TaskStatus::cases())
-                                ->mapWithKeys(fn (TaskStatus $case): array => [$case->value => $case->label()])
-                                ->all())
+                        Select::make('board_column_id')
+                            ->label('Board Column')
+                            ->options(fn (Get $get): array => filled($get('project_id'))
+                                ? BoardColumn::query()
+                                    ->where('project_id', $get('project_id'))
+                                    ->orderBy('position')
+                                    ->pluck('name', 'id')
+                                    ->all()
+                                : [])
                             ->required()
-                            ->default(TaskStatus::Todo->value),
+                            ->searchable()
+                            ->placeholder('Select a column'),
 
                         Select::make('priority')
                             ->options(fn (): array => collect(TaskPriority::cases())

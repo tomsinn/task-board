@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Projects;
 use App\Filament\Resources\Projects\Pages\CreateProject;
 use App\Filament\Resources\Projects\Pages\EditProject;
 use App\Filament\Resources\Projects\Pages\ListProjects;
+use App\Filament\Resources\Projects\RelationManagers\BoardColumnsRelationManager;
 use App\Filament\Resources\Projects\RelationManagers\EpicsRelationManager;
 use App\Filament\Resources\Projects\RelationManagers\TasksRelationManager;
 use App\Filament\Resources\Projects\RelationManagers\TeamsRelationManager;
@@ -45,6 +46,7 @@ class ProjectResource extends Resource
     {
         return [
             TeamsRelationManager::class,
+            BoardColumnsRelationManager::class,
             EpicsRelationManager::class,
             TasksRelationManager::class,
         ];

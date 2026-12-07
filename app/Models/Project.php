@@ -31,6 +31,15 @@ class Project extends Model
                 $project->key = $project->generateUniqueKey();
             }
         });
+
+        static::created(function (Project $project): void {
+            $project->boardColumns()->createMany([
+                ['name' => 'To Do', 'color' => 'gray', 'position' => 1],
+                ['name' => 'In Progress', 'color' => 'info', 'position' => 2],
+                ['name' => 'In Review', 'color' => 'warning', 'position' => 3],
+                ['name' => 'Done', 'color' => 'success', 'position' => 4, 'is_completed' => true],
+            ]);
+        });
     }
 
     /**
@@ -51,6 +60,16 @@ class Project extends Model
         return $this->teams()
             ->whereHas('users', fn (Builder $query): Builder => $query->whereKey($user))
             ->exists();
+    }
+
+    /**
+     * The board columns that belong to the project, ordered by position.
+     *
+     * @return HasMany<BoardColumn, $this>
+     */
+    public function boardColumns(): HasMany
+    {
+        return $this->hasMany(BoardColumn::class)->orderBy('position');
     }
 
     /**

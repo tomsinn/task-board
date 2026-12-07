@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Enums\TaskStatus;
 use App\Enums\TaskType;
 use App\Filament\Resources\Projects\Pages\CreateProject;
 use App\Filament\Resources\Projects\Pages\EditProject;
@@ -56,22 +55,26 @@ test('two projects with the same name get unique keys', function (): void {
 
 test('tasks in a project get sequential keys', function (): void {
     $project = Project::factory()->create(['key' => 'PROJ']);
+    $todoColumn = $project->boardColumns()->where('name', 'To Do')->firstOrFail();
+    $doneColumn = $project->boardColumns()->where('name', 'Done')->firstOrFail();
 
-    $first = Task::factory()->for($project)->create(['status' => TaskStatus::Todo]);
-    $second = Task::factory()->for($project)->create(['status' => TaskStatus::Todo]);
-    $third = Task::factory()->for($project)->create(['status' => TaskStatus::Done]);
+    $first = Task::factory()->for($project)->create(['board_column_id' => $todoColumn->id]);
+    $second = Task::factory()->for($project)->create(['board_column_id' => $todoColumn->id]);
+    $third = Task::factory()->for($project)->create(['board_column_id' => $doneColumn->id]);
 
     expect($first->key)->toBe('PROJ-1')
         ->and($second->key)->toBe('PROJ-2')
         ->and($third->key)->toBe('PROJ-3');
 });
 
-test('tasks get a position within their status', function (): void {
+test('tasks get a position within their board column', function (): void {
     $project = Project::factory()->create(['key' => 'PROJ']);
+    $todoColumn = $project->boardColumns()->where('name', 'To Do')->firstOrFail();
+    $doneColumn = $project->boardColumns()->where('name', 'Done')->firstOrFail();
 
-    $todoFirst = Task::factory()->for($project)->create(['status' => TaskStatus::Todo]);
-    $todoSecond = Task::factory()->for($project)->create(['status' => TaskStatus::Todo]);
-    $doneFirst = Task::factory()->for($project)->create(['status' => TaskStatus::Done]);
+    $todoFirst = Task::factory()->for($project)->create(['board_column_id' => $todoColumn->id]);
+    $todoSecond = Task::factory()->for($project)->create(['board_column_id' => $todoColumn->id]);
+    $doneFirst = Task::factory()->for($project)->create(['board_column_id' => $doneColumn->id]);
 
     expect($todoFirst->position)->toBe(1)
         ->and($todoSecond->position)->toBe(2)
@@ -129,9 +132,11 @@ test('a filament user can create a task with type, reporter and due date', funct
     $user = adminUser();
     $this->actingAs($user);
     $project = Project::factory()->create(['key' => 'PROJ']);
+    $column = $project->boardColumns()->firstOrFail();
 
     Livewire::test(CreateTask::class)
         ->set('data.project_id', $project->getKey())
+        ->set('data.board_column_id', $column->getKey())
         ->set('data.title', 'Fix the login bug')
         ->set('data.type', TaskType::Bug->value)
         ->set('data.reporter_id', $user->getKey())
@@ -142,10 +147,12 @@ test('a filament user can create a task with type, reporter and due date', funct
     $task = Task::query()->where('title', 'Fix the login bug')->firstOrFail();
 
     expect($task->key)->toBe('PROJ-1')
+        ->and($task->board_column_id)->toBe($column->id)
         ->and($task->type)->toBe(TaskType::Bug)
         ->and($task->reporter_id)->toBe($user->id)
         ->and($task->due_date->toDateString())->toBe('2026-12-25');
 });
+
 
 test('a filament user can edit a task type', function (): void {
     $this->actingAs(adminUser());

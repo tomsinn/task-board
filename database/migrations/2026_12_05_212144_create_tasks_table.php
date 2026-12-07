@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Enums\TaskPriority;
-use App\Enums\TaskStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -23,7 +22,6 @@ return new class extends Migration
             $table->foreignId('assignee_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->string('status')->default(TaskStatus::Todo->value);
             $table->string('priority')->default(TaskPriority::Medium->value);
             $table->timestamps();
         });

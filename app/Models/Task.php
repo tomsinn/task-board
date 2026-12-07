@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\TaskPriority;
-use App\Enums\TaskStatus;
 use App\Enums\TaskType;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -14,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
 
-#[Fillable(['project_id', 'epic_id', 'team_id', 'assignee_id', 'reporter_id', 'key', 'title', 'description', 'status', 'priority', 'type', 'due_date', 'position'])]
+#[Fillable(['project_id', 'epic_id', 'team_id', 'assignee_id', 'reporter_id', 'board_column_id', 'key', 'title', 'description', 'priority', 'type', 'due_date', 'position'])]
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
@@ -33,9 +32,13 @@ class Task extends Model
                     $task->key = $project->generateTaskKey();
                 }
 
-                if ($task->position === null) {
+                if ($task->board_column_id === null) {
+                    $task->board_column_id = $project->boardColumns()->value('id');
+                }
+
+                if ($task->position === null && $task->board_column_id !== null) {
                     $task->position = (int) $project->tasks()
-                        ->where('status', $task->status?->value ?? TaskStatus::Todo->value)
+                        ->where('board_column_id', $task->board_column_id)
                         ->max('position') + 1;
                 }
             }
@@ -54,7 +57,6 @@ class Task extends Model
     protected function casts(): array
     {
         return [
-            'status' => TaskStatus::class,
             'priority' => TaskPriority::class,
             'type' => TaskType::class,
             'due_date' => 'date',
@@ -69,6 +71,16 @@ class Task extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * The board column that the task belongs to.
+     *
+     * @return BelongsTo<BoardColumn, $this>
+     */
+    public function boardColumn(): BelongsTo
+    {
+        return $this->belongsTo(BoardColumn::class);
     }
 
     /**
