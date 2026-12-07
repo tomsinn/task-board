@@ -49,12 +49,14 @@ class UserSeeder extends Seeder
             $user->syncRoles([$userData['role']]);
         }
 
-        // Random Members
-        User::factory()
-            ->count(30)
-            ->create()
-            ->each(function (User $user): void {
-                $user->assignRole('member');
-            });
+        // Random Members (only when fewer than 30 users exist, to stay idempotent)
+        if (User::count() < 30) {
+            User::factory()
+                ->count(30 - User::count())
+                ->create()
+                ->each(function (User $user): void {
+                    $user->assignRole('member');
+                });
+        }
     }
 }
