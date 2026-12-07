@@ -163,18 +163,27 @@ class BoardController extends Controller
         abort_if($task->project_id !== $project->getKey(), 404);
 
         $validated = $request->validated();
+        $sourceColumnId = $task->board_column_id !== null ? (int) $task->board_column_id : null;
         $targetColumnId = (int) $validated['board_column_id'];
+        $columnChanged = $sourceColumnId !== $targetColumnId;
 
-        if ((int) $task->board_column_id !== $targetColumnId) {
-            $validated['position'] = (int) $project->tasks()
-                ->where('board_column_id', $targetColumnId)
-                ->max('position') + 1;
-        }
+        DB::transaction(function () use ($project, $task, $validated, $sourceColumnId, $targetColumnId, $columnChanged): void {
+            if ($columnChanged) {
+                $validated['position'] = (int) $project->tasks()
+                        ->where('board_column_id', $targetColumnId)
+                        ->max('position') + 1;
+            }
 
-        $task->update($validated);
+            $task->update($validated);
+
+            if ($columnChanged && $sourceColumnId !== null) {
+                $this->resequenceColumn($project, $sourceColumnId);
+            }
+        });
 
         return back();
     }
+
 
     /**
      * Delete a task displayed on the board.
