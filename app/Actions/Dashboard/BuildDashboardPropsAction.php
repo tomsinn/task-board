@@ -89,7 +89,7 @@ final class BuildDashboardPropsAction
 
         $sortedMyTasks = $myOpenTasks
             ->sortBy([
-                fn (Task $a, Task $b): int => ($a->due_date?->timestamp ?? PHP_INT_MAX) <=> ($b->due_date?->timestamp ?? PHP_INT_MAX),
+                fn (Task $a, Task $b): int => ($a->due_date->timestamp ?? PHP_INT_MAX) <=> ($b->due_date->timestamp ?? PHP_INT_MAX),
                 fn (Task $a, Task $b): int => $a->id <=> $b->id,
             ])
             ->take(8)

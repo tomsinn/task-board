@@ -28,10 +28,10 @@ export function ProjectBoardsCard({ projects }: Props) {
                         const completionPercent =
                             project.total_tasks > 0
                                 ? Math.round(
-                                    (project.completed_tasks /
-                                        project.total_tasks) *
-                                    100,
-                                )
+                                      (project.completed_tasks /
+                                          project.total_tasks) *
+                                          100,
+                                  )
                                 : 0;
 
                         return (
@@ -56,7 +56,8 @@ export function ProjectBoardsCard({ projects }: Props) {
                                     </div>
                                     <span className="shrink-0 font-mono text-xs text-muted-foreground">
                                         {project.completed_tasks}/
-                                        {project.total_tasks} ({completionPercent}
+                                        {project.total_tasks} (
+                                        {completionPercent}
                                         %)
                                     </span>
                                 </div>
@@ -81,7 +82,7 @@ export function ProjectBoardsCard({ projects }: Props) {
                                                     'size-1.5 rounded-full',
                                                     columnColorDotClass[
                                                         column.color
-                                                        ] ?? 'bg-gray-400',
+                                                    ] ?? 'bg-gray-400',
                                                 )}
                                             />
                                             {column.name}: {column.tasks_count}

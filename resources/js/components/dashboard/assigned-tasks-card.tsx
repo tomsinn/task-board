@@ -74,7 +74,7 @@ export function AssignedTasksCard({ tasks }: Props) {
                                                     'size-1.5 rounded-full',
                                                     columnColorDotClass[
                                                         task.column.color
-                                                        ] ?? 'bg-gray-400',
+                                                    ] ?? 'bg-gray-400',
                                                 )}
                                             />
                                             {task.column.name}
