@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Board\BuildBoardPropsAction;
 use App\Actions\Board\ReorderBoardColumnsAction;
 use App\Actions\Board\ReorderBoardTasksAction;
 use App\Http\Requests\StoreBoardTaskRequest;
 use App\Http\Requests\UpdateBoardTaskRequest;
-use App\Http\Resources\BoardColumnResource;
-use App\Models\Epic;
 use App\Models\Project;
 use App\Models\Task;
-use App\Models\Team;
-use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,71 +25,27 @@ class BoardController extends Controller
     /**
      * Display the Kanban board for the given or first visible project.
      */
-    public function show(Request $request, ?Project $project = null): Response
-    {
+    public function show(
+        Request $request,
+        BuildBoardPropsAction $buildBoardProps,
+        ?Project $project = null,
+    ): Response {
         $user = $request->user();
-        $projects = Project::query()
+        $visibleProjects = Project::query()
             ->visibleTo($user)
             ->orderBy('name')
             ->get(['id', 'name', 'key']);
 
-        if ($project === null) {
-            if ($projects->isEmpty()) {
-                return Inertia::render('board/show', [
-                    'projects' => [],
-                    'currentProject' => null,
-                    'epics' => [],
-                    'members' => [],
-                    'canEdit' => false,
-                ]);
-            }
-
-            $project = $projects->first();
-        } else {
+        if ($project !== null) {
             $this->authorize('view', $project);
+        } else {
+            $project = $visibleProjects->first();
         }
 
-        $project->loadMissing([
-            'boardColumns.tasks.assignee',
-            'boardColumns.tasks.reporter',
-            'boardColumns.tasks.epic',
-            'boardColumns.tasks.team',
-            'boardColumns.tasks.comments.author',
-            'epics',
-            'teams.users',
-        ]);
-
-        return Inertia::render('board/show', [
-            'projects' => $projects->map(fn (Project $item): array => [
-                'id' => $item->getKey(),
-                'name' => $item->name,
-                'key' => $item->key,
-            ])->values()->all(),
-            'currentProject' => [
-                'id' => $project->getKey(),
-                'name' => $project->name,
-                'key' => $project->key,
-                'board_columns' => BoardColumnResource::collection($project->boardColumns)->resolve($request),
-            ],
-            'epics' => $project->epics
-                ->map(fn (Epic $epic): array => [
-                    'id' => $epic->getKey(),
-                    'name' => $epic->name,
-                ])
-                ->values()
-                ->all(),
-            'members' => $project->teams
-                ->flatMap(fn (Team $team): Collection => $team->users)
-                ->unique('id')
-                ->sortBy('name')
-                ->values()
-                ->map(fn (User $member): array => [
-                    'id' => $member->getKey(),
-                    'name' => $member->name,
-                ])
-                ->all(),
-            'canEdit' => $user->can('updateBoard', $project),
-        ]);
+        return Inertia::render(
+            'board/show',
+            $buildBoardProps->execute($request, $user, $visibleProjects, $project),
+        );
     }
 
     /**
