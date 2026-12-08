@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
-import BoardController from '@/actions/App/Http/Controllers/BoardController';
+import TaskCommentController from '@/actions/App/Http/Controllers/TaskCommentController';
 import type { BoardTask } from '@/types/board';
 
 export type UseTaskCommentsReturn = {
@@ -38,7 +38,7 @@ export function useTaskComments(
         setErrors({});
 
         router.post(
-            BoardController.storeComment.url({
+            TaskCommentController.store.url({
                 project: projectId,
                 task: task.id,
             }),
@@ -58,7 +58,7 @@ export function useTaskComments(
             setDeletingId(commentId);
 
             router.delete(
-                BoardController.destroyComment.url({
+                TaskCommentController.destroy.url({
                     project: projectId,
                     task: task.id,
                     comment: commentId,

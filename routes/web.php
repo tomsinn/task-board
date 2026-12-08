@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\TaskCommentController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -11,13 +12,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 
     Route::get('board/{project?}', [BoardController::class, 'show'])->name('board.show');
-    Route::post('board/{project}/tasks', [BoardController::class, 'store'])->name('board.tasks.store');
-    Route::patch('board/{project}/tasks/reorder', [BoardController::class, 'reorderTasks'])->name('board.tasks.reorder');
-    Route::patch('board/{project}/tasks/{task}', [BoardController::class, 'update'])->name('board.tasks.update');
-    Route::delete('board/{project}/tasks/{task}', [BoardController::class, 'destroy'])->name('board.tasks.destroy');
-    Route::post('board/{project}/tasks/{task}/comments', [BoardController::class, 'storeComment'])->name('board.tasks.comments.store');
-    Route::delete('board/{project}/tasks/{task}/comments/{comment}', [BoardController::class, 'destroyComment'])->name('board.tasks.comments.destroy');
-    Route::patch('board/{project}/columns/reorder', [BoardController::class, 'reorderColumns'])->name('board.columns.reorder');
+
+    Route::prefix('board/{project}')
+        ->name('board.')
+        ->scopeBindings()
+        ->group(function () {
+            Route::post('tasks', [BoardController::class, 'store'])->name('tasks.store');
+            Route::patch('tasks/reorder', [BoardController::class, 'reorderTasks'])->name('tasks.reorder');
+            Route::patch('tasks/{task}', [BoardController::class, 'update'])->name('tasks.update');
+            Route::delete('tasks/{task}', [BoardController::class, 'destroy'])->name('tasks.destroy');
+
+            Route::post('tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
+            Route::delete('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->name('tasks.comments.destroy');
+
+            Route::patch('columns/reorder', [BoardController::class, 'reorderColumns'])->name('columns.reorder');
+        });
 });
 
 require __DIR__.'/settings.php';

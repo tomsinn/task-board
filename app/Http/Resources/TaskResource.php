@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Resources;
+
+use App\Models\Task;
+use App\Models\TaskComment;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @mixin Task
+ */
+class TaskResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => (int) $this->getKey(),
+            'key' => $this->key,
+            'title' => $this->title,
+            'description' => $this->description,
+            'type' => $this->type->value,
+            'priority' => $this->priority->value,
+            'due_date' => $this->due_date?->format('Y-m-d'),
+            'position' => (int) $this->position,
+            'board_column_id' => $this->board_column_id !== null ? (int) $this->board_column_id : null,
+            'epic_id' => $this->epic_id !== null ? (int) $this->epic_id : null,
+            'team_id' => $this->team_id !== null ? (int) $this->team_id : null,
+            'assignee_id' => $this->assignee_id !== null ? (int) $this->assignee_id : null,
+            'reporter' => $this->reporter !== null ? [
+                'id' => (int) $this->reporter->getKey(),
+                'name' => $this->reporter->name,
+            ] : null,
+            'epic' => $this->epic !== null ? [
+                'id' => (int) $this->epic->getKey(),
+                'name' => $this->epic->name,
+            ] : null,
+            'team' => $this->team !== null ? [
+                'id' => (int) $this->team->getKey(),
+                'name' => $this->team->name,
+            ] : null,
+            'assignee' => $this->assignee !== null ? [
+                'id' => (int) $this->assignee->getKey(),
+                'name' => $this->assignee->name,
+            ] : null,
+            'comments' => $this->relationLoaded('comments')
+                ? $this->comments
+                    ->map(fn (TaskComment $comment): array => [
+                        'id' => (int) $comment->getKey(),
+                        'body' => $comment->body,
+                        'created_at' => $comment->created_at?->toIso8601String(),
+                        'author' => [
+                            'id' => (int) $comment->author->getKey(),
+                            'name' => $comment->author->name,
+                        ],
+                    ])
+                    ->values()
+                    ->all()
+                : [],
+        ];
+    }
+}

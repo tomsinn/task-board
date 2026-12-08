@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +41,25 @@ class Project extends Model
                 ['name' => 'Done', 'color' => 'success', 'position' => 4, 'is_completed' => true],
             ]);
         });
+    }
+
+    /**
+     * Scope a query to only include projects visible to the given user.
+     *
+     * @param  Builder<Project>  $query
+     * @return Builder<Project>
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->hasAnyRole(['super-admin', 'admin'])) {
+            return $query;
+        }
+
+        return $query->whereHas(
+            'teams.users',
+            fn (Builder $userQuery): Builder => $userQuery->whereKey($user->getKey()),
+        );
     }
 
     /**
