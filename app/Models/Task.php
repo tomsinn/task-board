@@ -42,15 +42,30 @@ class Task extends Model
                     $task->board_column_id = $project->boardColumns()->value('id');
                 }
 
-                if ($task->position === null && $task->board_column_id !== null) {
-                    $task->position = (int) $project->tasks()
+                /** @var int|null $position */
+                $position = $task->getAttribute('position');
+
+                if ($position === null && $task->board_column_id !== null) {
+                    $nextPosition = (int) $project->tasks()
                         ->where('board_column_id', $task->board_column_id)
                         ->max('position') + 1;
+
+                    if ($nextPosition < 1) {
+                        $nextPosition = 1;
+                    }
+
+                    $task->position = $nextPosition;
                 }
             }
 
             if (blank($task->reporter_id) && Auth::check()) {
-                $task->reporter_id = Auth::id();
+                $reporterId = (int) Auth::id();
+
+                if ($reporterId < 1) {
+                    $reporterId = 1;
+                }
+
+                $task->reporter_id = $reporterId;
             }
         });
     }

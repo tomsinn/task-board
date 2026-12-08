@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Projects\RelationManagers;
 
 use App\Enums\TaskType;
+use App\Models\Project;
 use App\Models\Task;
 use Filament\Actions\AssociateAction;
 use Filament\Actions\BulkActionGroup;
@@ -35,10 +36,14 @@ class TasksRelationManager extends RelationManager
 
                 Select::make('board_column_id')
                     ->label('Board Column')
-                    ->options(fn (): array => $this->getOwnerRecord()
-                        ->boardColumns()
-                        ->pluck('name', 'id')
-                        ->all())
+                    ->options(function (): array {
+                        /** @var Project $project */
+                        $project = $this->getOwnerRecord();
+
+                        return $project->boardColumns()
+                            ->pluck('name', 'id')
+                            ->all();
+                    })
                     ->required(),
             ]);
     }

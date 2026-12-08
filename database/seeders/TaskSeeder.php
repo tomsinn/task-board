@@ -353,6 +353,8 @@ class TaskSeeder extends Seeder
 
     /**
      * Pick a team member by offset, wrapping around the collection.
+     *
+     * @param  Collection<int, User>  $members
      */
     private function resolveMember(Collection $members, int $offset): ?User
     {

@@ -6,7 +6,6 @@ namespace App\Enums;
 
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
-use Illuminate\Contracts\Support\Htmlable;
 
 enum TaskType: string implements HasColor, HasLabel
 {
@@ -18,7 +17,7 @@ enum TaskType: string implements HasColor, HasLabel
     /**
      * Get the human-readable label for the type.
      */
-    public function getLabel(): string|Htmlable|null
+    public function getLabel(): string
     {
         return match ($this) {
             self::Story => 'Story',
@@ -31,7 +30,7 @@ enum TaskType: string implements HasColor, HasLabel
     /**
      * Get the badge color for the type.
      */
-    public function getColor(): string|array|null
+    public function getColor(): string
     {
         return match ($this) {
             self::Story => 'info',

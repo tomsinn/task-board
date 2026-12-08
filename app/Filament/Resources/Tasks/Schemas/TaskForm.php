@@ -74,7 +74,7 @@ class TaskForm
                         Select::make('reporter_id')
                             ->label('Reporter')
                             ->relationship('reporter', 'name')
-                            ->default(fn (): ?int => Auth::id())
+                            ->default(fn (): ?int => Auth::id() === null ? null : (int) Auth::id())
                             ->searchable()
                             ->preload()
                             ->placeholder('Unassigned'),
