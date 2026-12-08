@@ -1,4 +1,4 @@
-import { useEffect, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TaskCard } from '@/components/board/task-card';
@@ -21,13 +21,14 @@ type Props = {
 };
 
 export function KanbanColumn({
-                                 column,
-                                 board,
-                                 canEdit: canEditOverride,
-                                 onSelectTask,
-                                 onAddTask,
-                             }: Props) {
+    column,
+    board,
+    canEdit: canEditOverride,
+    onSelectTask,
+    onAddTask,
+}: Props) {
     const [overIndex, setOverIndex] = useState<number | null>(null);
+    const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
 
     const { canEdit: boardCanEdit, dragState } = board;
     const canEdit = canEditOverride ?? boardCanEdit;
@@ -36,7 +37,6 @@ export function KanbanColumn({
         dragState !== null &&
         !(dragState.kind === 'column' && dragState.columnId === column.id);
 
-    // Ensure stale drop indicators in source/visited columns clear when any drag ends.
     useEffect(() => {
         if (draggingTask === null) {
             setOverIndex(null);
@@ -45,15 +45,35 @@ export function KanbanColumn({
 
     const wipStatus = getWipStatus(column.tasks.length, column.wip_limit);
 
+    const resolveDropIndex = (clientY: number): number => {
+        for (let i = 0; i < column.tasks.length; i++) {
+            const el = cardRefs.current[i];
+
+            if (!el) {
+                continue;
+            }
+
+            const rect = el.getBoundingClientRect();
+
+            if (clientY < rect.top + rect.height / 2) {
+                return i;
+            }
+        }
+
+        return column.tasks.length;
+    };
+
     const handleColumnDragOver = (event: DragEvent<HTMLDivElement>): void => {
-        if (!isDragActive) {
+        if (!canEdit) {
             return;
         }
 
         event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
 
-        if (draggingTask !== null && event.target === event.currentTarget) {
-            setOverIndex(column.tasks.length);
+        if (isDragActive && draggingTask !== null) {
+            const nextIndex = resolveDropIndex(event.clientY);
+            setOverIndex((prev) => (prev === nextIndex ? prev : nextIndex));
         }
     };
 
@@ -63,34 +83,32 @@ export function KanbanColumn({
         }
     };
 
-    const handleCardDragOver = (
-        event: DragEvent<HTMLDivElement>,
-        index: number,
-    ): void => {
-        if (draggingTask === null) {
-            return;
-        }
-
-        event.preventDefault();
-
-        const rect = event.currentTarget.getBoundingClientRect();
-        const before = event.clientY < rect.top + rect.height / 2;
-
-        setOverIndex(before ? index : index + 1);
-    };
-
     const handleDrop = (event: DragEvent<HTMLDivElement>): void => {
         event.preventDefault();
         event.stopPropagation();
 
+        const targetIndex =
+            draggingTask !== null
+                ? (overIndex ?? resolveDropIndex(event.clientY))
+                : column.tasks.length;
+        const raw = event.dataTransfer.getData('text/plain');
+
         if (draggingTask !== null) {
-            board.dropTask(
-                draggingTask.taskId,
-                column.id,
-                overIndex ?? column.tasks.length,
-            );
+            board.dropTask(draggingTask.taskId, column.id, targetIndex);
+        } else if (raw.startsWith('task:')) {
+            const taskId = Number(raw.slice('task:'.length));
+
+            if (Number.isFinite(taskId)) {
+                board.dropTask(taskId, column.id, targetIndex);
+            }
         } else if (dragState?.kind === 'column') {
             board.dropColumn(column.id);
+        } else if (raw.startsWith('column:')) {
+            const columnId = Number(raw.slice('column:'.length));
+
+            if (Number.isFinite(columnId)) {
+                board.dropColumn(column.id);
+            }
         }
 
         setOverIndex(null);
@@ -108,7 +126,14 @@ export function KanbanColumn({
         >
             <div
                 draggable={canEdit}
-                onDragStart={() => board.startColumnDrag(column.id)}
+                onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData(
+                        'text/plain',
+                        `column:${column.id}`,
+                    );
+                    board.startColumnDrag(column.id);
+                }}
                 onDragEnd={board.endDrag}
                 className={cn(
                     'flex items-center gap-2 px-3 py-2.5',
@@ -136,14 +161,17 @@ export function KanbanColumn({
                 </Badge>
             </div>
 
-            <div className="flex min-h-24 flex-1 flex-col gap-2 px-2 pb-2">
+            <div className="relative flex min-h-24 flex-1 flex-col gap-2 px-2 pb-2">
                 {column.tasks.map((task, index) => (
                     <div
                         key={task.id}
-                        onDragOver={(event) => handleCardDragOver(event, index)}
+                        ref={(el) => {
+                            cardRefs.current[index] = el;
+                        }}
+                        className="relative"
                     >
                         {activeOverIndex === index && (
-                            <div className="mb-2 h-0.5 rounded bg-primary" />
+                            <div className="pointer-events-none absolute -top-1.5 right-0 left-0 z-10 h-0.5 rounded bg-primary" />
                         )}
                         <TaskCard
                             task={task}
@@ -162,7 +190,9 @@ export function KanbanColumn({
                 ))}
                 {activeOverIndex !== null &&
                     activeOverIndex === column.tasks.length && (
-                        <div className="h-0.5 rounded bg-primary" />
+                        <div className="relative">
+                            <div className="pointer-events-none absolute -top-1.5 right-0 left-0 z-10 h-0.5 rounded bg-primary" />
+                        </div>
                     )}
                 {canEdit && (
                     <Button

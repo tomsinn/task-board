@@ -39,6 +39,8 @@ export function TaskCard({
             onClick={onSelectTask}
             onDragStart={(event) => {
                 event.stopPropagation();
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', `task:${task.id}`);
                 onDragStart();
             }}
             onDragEnd={onDragEnd}
