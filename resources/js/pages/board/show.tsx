@@ -16,6 +16,7 @@ import {
 import { findTaskById } from '@/lib/task-form';
 import type { PageProps } from '@/types';
 import type { BoardFilters } from '@/types/board';
+import boardRoutes from '@/routes/board';
 
 export default function BoardShow() {
     const board = useKanbanBoard();
@@ -116,3 +117,12 @@ export default function BoardShow() {
         </>
     );
 }
+
+BoardShow.layout = {
+    breadcrumbs: [
+        {
+            title: 'Board',
+            href: boardRoutes.show.url(),
+        },
+    ],
+};
