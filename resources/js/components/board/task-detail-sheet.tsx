@@ -33,6 +33,12 @@ export function TaskDetailSheet({ task, board, onClose }: Props) {
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const getInitials = useInitials();
 
+    // Only mounted when a project is selected (the board page renders the
+    // empty state instead), so currentProject is always present here.
+    if (board.currentProject === null) {
+        return null;
+    }
+
     const detail: UseTaskDetailReturn = useTaskDetail(
         task,
         board.currentProject.id,

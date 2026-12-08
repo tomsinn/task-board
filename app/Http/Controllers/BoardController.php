@@ -34,7 +34,15 @@ class BoardController extends Controller
         $projects = $this->visibleProjects($user);
 
         if ($project === null) {
-            abort_if($projects->isEmpty(), 404);
+            if ($projects->isEmpty()) {
+                return Inertia::render('board/show', [
+                    'projects' => [],
+                    'currentProject' => null,
+                    'epics' => [],
+                    'members' => [],
+                    'canEdit' => false,
+                ]);
+            }
 
             $project = $projects->first();
         } else {

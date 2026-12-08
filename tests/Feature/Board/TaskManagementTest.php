@@ -36,6 +36,21 @@ function taskManagementProject(User ...$members): Project
     return $project;
 }
 
+test('a user with no teams or projects sees the board empty state', function (): void {
+    taskManagementRole('member');
+    $user = User::factory()->create();
+    $user->assignRole('member');
+
+    $this->actingAs($user)->get(route('board.show'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('board/show', false)
+            ->where('currentProject', null)
+            ->where('projects', [])
+            ->where('epics', [])
+            ->where('members', [])
+            ->where('canEdit', false));
+});
+
 test('the board page exposes task details and update options', function (): void {
     taskManagementRole('member');
     $user = User::factory()->create();

@@ -38,13 +38,15 @@ export function useKanbanBoard(): UseKanbanBoardReturn {
     >().props;
 
     const [columns, setColumns] = useState<BoardColumnItem[]>(
-        currentProject.board_columns,
+        currentProject?.board_columns ?? [],
     );
     const [dragState, setDragState] = useState<KanbanDragState>(null);
 
     // Keep local state in sync with the server whenever props change
     // (project switch or a completed reorder request).
-    const serializedColumns = JSON.stringify(currentProject.board_columns);
+    const serializedColumns = JSON.stringify(
+        currentProject?.board_columns ?? [],
+    );
 
     useEffect(() => {
         setColumns(JSON.parse(serializedColumns) as BoardColumnItem[]);
@@ -83,7 +85,7 @@ export function useKanbanBoard(): UseKanbanBoardReturn {
         targetColumnId: number,
         targetIndex: number,
     ): void => {
-        if (!canEdit || dragState?.kind !== 'task') {
+        if (currentProject === null || !canEdit || dragState?.kind !== 'task') {
             return;
         }
 
@@ -105,6 +107,7 @@ export function useKanbanBoard(): UseKanbanBoardReturn {
 
     const dropColumn = (overColumnId: number): void => {
         if (
+            currentProject === null ||
             !canEdit ||
             dragState?.kind !== 'column' ||
             dragState.columnId === overColumnId

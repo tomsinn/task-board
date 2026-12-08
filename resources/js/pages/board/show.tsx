@@ -1,6 +1,7 @@
 import { Head, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import { BoardFilterBar } from '@/components/board/board-filter-bar';
+import { BoardEmptyState } from '@/components/board/board-empty-state';
 import { CreateTaskSheet } from '@/components/board/create-task-sheet';
 import { KanbanColumn } from '@/components/board/kanban-column';
 import { ProjectSwitcher } from '@/components/board/project-switcher';
@@ -47,6 +48,15 @@ export default function BoardShow() {
         setCreateColumnId(columnId);
         setCreateOpen(true);
     };
+
+    if (board.currentProject === null) {
+        return (
+            <>
+                <Head title="Board" />
+                <BoardEmptyState />
+            </>
+        );
+    }
 
     return (
         <>

@@ -92,7 +92,7 @@ export type BoardProject = BoardProjectSummary & {
 
 export type BoardPageProps = {
     projects: BoardProjectSummary[];
-    currentProject: BoardProject;
+    currentProject: BoardProject | null;
     epics: BoardEpic[];
     members: BoardMember[];
     canEdit: boolean;

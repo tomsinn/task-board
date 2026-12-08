@@ -26,6 +26,12 @@ export function CreateTaskSheet({
     open,
     onClose,
 }: Props) {
+    // Only mounted when a project is selected (the board page renders the
+    // empty state instead), so currentProject is always present here.
+    if (board.currentProject === null) {
+        return null;
+    }
+
     const create = useCreateTask(
         board.currentProject.id,
         defaultColumnId,
