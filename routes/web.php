@@ -11,6 +11,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 
     Route::get('board/{project?}', [BoardController::class, 'show'])->name('board.show');
+    Route::post('board/{project}/tasks', [BoardController::class, 'store'])->name('board.tasks.store');
     Route::patch('board/{project}/tasks/reorder', [BoardController::class, 'reorderTasks'])->name('board.tasks.reorder');
     Route::patch('board/{project}/tasks/{task}', [BoardController::class, 'update'])->name('board.tasks.update');
     Route::delete('board/{project}/tasks/{task}', [BoardController::class, 'destroy'])->name('board.tasks.destroy');

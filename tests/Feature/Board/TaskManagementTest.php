@@ -230,3 +230,90 @@ test('a member can delete a task', function (): void {
 
     $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
 });
+
+test('a member can create a task with all provided fields', function (): void {
+    taskManagementRole('member');
+    $user = User::factory()->create();
+    $user->assignRole('member');
+    $project = taskManagementProject($user);
+    $columns = $project->boardColumns()->orderBy('position')->get();
+    $epic = Epic::factory()->for($project)->create();
+    Task::factory()->for($project)->create(['board_column_id' => $columns[1]->id, 'position' => 1]);
+
+    $this->actingAs($user)->post(route('board.tasks.store', $project), [
+        'title' => 'Draft onboarding guide',
+        'description' => 'Cover setup and first sprint',
+        'type' => 'story',
+        'priority' => 'medium',
+        'board_column_id' => $columns[1]->id,
+        'epic_id' => $epic->id,
+        'assignee_id' => $user->id,
+        'due_date' => '2026-12-31',
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $task = Task::where('title', 'Draft onboarding guide')->firstOrFail();
+
+    expect($task->key)->toBe($project->key.'-2')
+        ->and($task->reporter_id)->toBe($user->id)
+        ->and($task->description)->toBe('Cover setup and first sprint')
+        ->and($task->type->value)->toBe('story')
+        ->and($task->priority->value)->toBe('medium')
+        ->and($task->due_date?->toDateString())->toBe('2026-12-31')
+        ->and($task->epic_id)->toBe($epic->id)
+        ->and($task->assignee_id)->toBe($user->id)
+        ->and($task->board_column_id)->toBe($columns[1]->id)
+        ->and($task->position)->toBe(2);
+});
+
+test('tasks, epics and assignees from other projects cannot be used when creating', function (): void {
+    taskManagementRole('member');
+    $user = User::factory()->create();
+    $user->assignRole('member');
+    $project = taskManagementProject($user);
+    $column = $project->boardColumns()->orderBy('position')->first();
+
+    $otherProject = taskManagementProject();
+    $otherEpic = Epic::factory()->for($otherProject)->create();
+    $otherColumn = $otherProject->boardColumns()->orderBy('position')->first();
+    $outsider = User::factory()->create();
+
+    $base = [
+        'title' => 'Valid title',
+        'type' => 'task',
+        'priority' => 'low',
+        'board_column_id' => $column->id,
+    ];
+
+    $this->actingAs($user)
+        ->post(route('board.tasks.store', $project), array_merge($base, ['epic_id' => $otherEpic->id]))
+        ->assertSessionHasErrors(['epic_id']);
+
+    $this->actingAs($user)
+        ->post(route('board.tasks.store', $project), array_merge($base, ['board_column_id' => $otherColumn->id]))
+        ->assertSessionHasErrors(['board_column_id']);
+
+    $this->actingAs($user)
+        ->post(route('board.tasks.store', $project), array_merge($base, ['assignee_id' => $outsider->id]))
+        ->assertSessionHasErrors(['assignee_id']);
+
+    $this->assertDatabaseCount('tasks', 0);
+});
+
+test('a non-member cannot create a task', function (): void {
+    taskManagementRole('member');
+    $user = User::factory()->create();
+    $user->assignRole('member');
+    $project = taskManagementProject();
+    $column = $project->boardColumns()->orderBy('position')->first();
+
+    $this->actingAs($user)
+        ->post(route('board.tasks.store', $project), [
+            'title' => 'Valid title',
+            'type' => 'task',
+            'priority' => 'low',
+            'board_column_id' => $column->id,
+        ])
+        ->assertForbidden();
+
+    $this->assertDatabaseCount('tasks', 0);
+});

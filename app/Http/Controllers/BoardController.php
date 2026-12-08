@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBoardTaskRequest;
 use App\Http\Requests\UpdateBoardTaskRequest;
 use App\Models\BoardColumn;
 use App\Models\Epic;
@@ -151,6 +152,18 @@ class BoardController extends Controller
         });
 
         return to_route('board.show', $project);
+    }
+
+    /**
+     * Create a task directly from the board.
+     */
+    public function store(StoreBoardTaskRequest $request, Project $project): RedirectResponse
+    {
+        $this->authorize('updateBoard', $project);
+
+        $project->tasks()->create($request->validated());
+
+        return back();
     }
 
     /**
