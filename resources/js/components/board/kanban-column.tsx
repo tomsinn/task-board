@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react';
+import { useEffect, useState, type DragEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TaskCard } from '@/components/board/task-card';
@@ -21,12 +21,12 @@ type Props = {
 };
 
 export function KanbanColumn({
-    column,
-    board,
-    canEdit: canEditOverride,
-    onSelectTask,
-    onAddTask,
-}: Props) {
+                                 column,
+                                 board,
+                                 canEdit: canEditOverride,
+                                 onSelectTask,
+                                 onAddTask,
+                             }: Props) {
     const [overIndex, setOverIndex] = useState<number | null>(null);
 
     const { canEdit: boardCanEdit, dragState } = board;
@@ -35,6 +35,13 @@ export function KanbanColumn({
     const isDragActive =
         dragState !== null &&
         !(dragState.kind === 'column' && dragState.columnId === column.id);
+
+    // Ensure stale drop indicators in source/visited columns clear when any drag ends.
+    useEffect(() => {
+        if (draggingTask === null) {
+            setOverIndex(null);
+        }
+    }, [draggingTask]);
 
     const wipStatus = getWipStatus(column.tasks.length, column.wip_limit);
 
@@ -45,8 +52,14 @@ export function KanbanColumn({
 
         event.preventDefault();
 
-        if (event.target === event.currentTarget) {
+        if (draggingTask !== null && event.target === event.currentTarget) {
             setOverIndex(column.tasks.length);
+        }
+    };
+
+    const handleColumnDragLeave = (event: DragEvent<HTMLDivElement>): void => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setOverIndex(null);
         }
     };
 
@@ -83,10 +96,13 @@ export function KanbanColumn({
         setOverIndex(null);
     };
 
+    const activeOverIndex = draggingTask !== null ? overIndex : null;
+
     return (
         <div
             className="flex w-72 shrink-0 flex-col rounded-lg border bg-muted/40"
             onDragOver={handleColumnDragOver}
+            onDragLeave={handleColumnDragLeave}
             onDrop={handleDrop}
             data-testid={`kanban-column-${column.id}`}
         >
@@ -126,7 +142,7 @@ export function KanbanColumn({
                         key={task.id}
                         onDragOver={(event) => handleCardDragOver(event, index)}
                     >
-                        {overIndex === index && (
+                        {activeOverIndex === index && (
                             <div className="mb-2 h-0.5 rounded bg-primary" />
                         )}
                         <TaskCard
@@ -144,9 +160,10 @@ export function KanbanColumn({
                         />
                     </div>
                 ))}
-                {overIndex !== null && overIndex === column.tasks.length && (
-                    <div className="h-0.5 rounded bg-primary" />
-                )}
+                {activeOverIndex !== null &&
+                    activeOverIndex === column.tasks.length && (
+                        <div className="h-0.5 rounded bg-primary" />
+                    )}
                 {canEdit && (
                     <Button
                         variant="ghost"
