@@ -31,6 +31,13 @@ export type BoardMember = {
     name: string;
 };
 
+export type BoardTaskComment = {
+    id: number;
+    body: string;
+    created_at: string | null;
+    author: BoardMember;
+};
+
 export type BoardTask = {
     id: number;
     key: string;
@@ -43,6 +50,7 @@ export type BoardTask = {
     board_column_id: number | null;
     epic_id: number | null;
     assignee_id: number | null;
+    comments: BoardTaskComment[];
     reporter: BoardMember | null;
     epic: BoardEpic | null;
     team: BoardTeam | null;

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
+import { TaskCommentsSection } from '@/components/board/task-comments-section';
 import { TaskDetailForm } from '@/components/board/task-detail-form';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -129,6 +130,12 @@ export function TaskDetailSheet({ projectId, task, board, onClose }: Props) {
                     onSubmit={() => detail.submitUpdate()}
                     submitLabel="Save changes"
                     canSubmit={detail.isDirty}
+                />
+
+                <TaskCommentsSection
+                    task={task}
+                    projectId={projectId}
+                    canEdit={board.canEdit}
                 />
             </SheetContent>
         </Sheet>
