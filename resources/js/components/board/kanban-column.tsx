@@ -14,6 +14,8 @@ import type { BoardColumnItem } from '@/types/board';
 type Props = {
     column: BoardColumnItem;
     board: UseKanbanBoardReturn;
+    /** Overrides board.canEdit for drag-and-drop (e.g. while filters are active). */
+    canEdit?: boolean;
     onSelectTask: (taskId: number) => void;
     onAddTask: () => void;
 };
@@ -21,12 +23,14 @@ type Props = {
 export function KanbanColumn({
     column,
     board,
+    canEdit: canEditOverride,
     onSelectTask,
     onAddTask,
 }: Props) {
     const [overIndex, setOverIndex] = useState<number | null>(null);
 
-    const { canEdit, dragState } = board;
+    const { canEdit: boardCanEdit, dragState } = board;
+    const canEdit = canEditOverride ?? boardCanEdit;
     const draggingTask = dragState?.kind === 'task' ? dragState : null;
     const isDragActive =
         dragState !== null &&

@@ -74,6 +74,18 @@ export type BoardColumnItem = {
     tasks: BoardTask[];
 };
 
+/**
+ * Client-side quick filters for the board. Nullable IDs are represented as
+ * select-safe string sentinels ('all' / 'none' / 'unassigned').
+ */
+export type BoardFilters = {
+    search: string;
+    myIssuesOnly: boolean;
+    assigneeId: string; // 'all' | 'unassigned' | '<id>'
+    type: string; // 'all' | TaskType
+    epicId: string; // 'all' | 'none' | '<id>'
+};
+
 export type BoardProject = BoardProjectSummary & {
     board_columns: BoardColumnItem[];
 };

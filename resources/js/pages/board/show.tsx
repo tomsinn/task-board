@@ -1,18 +1,37 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { BoardFilterBar } from '@/components/board/board-filter-bar';
 import { CreateTaskSheet } from '@/components/board/create-task-sheet';
 import { KanbanColumn } from '@/components/board/kanban-column';
 import { ProjectSwitcher } from '@/components/board/project-switcher';
 import { TaskDetailSheet } from '@/components/board/task-detail-sheet';
 import { Button } from '@/components/ui/button';
 import { useKanbanBoard } from '@/hooks/use-kanban-board';
+import {
+    DEFAULT_BOARD_FILTERS,
+    filterBoardColumns,
+    hasActiveBoardFilters,
+} from '@/lib/board-utils';
 import { findTaskById } from '@/lib/task-form';
+import type { PageProps } from '@/types';
+import type { BoardFilters } from '@/types/board';
 
 export default function BoardShow() {
     const board = useKanbanBoard();
+    const currentUserId = usePage<PageProps>().props.auth?.user?.id ?? null;
     const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
     const [createOpen, setCreateOpen] = useState(false);
     const [createColumnId, setCreateColumnId] = useState<number | null>(null);
+    const [filters, setFilters] = useState<BoardFilters>(DEFAULT_BOARD_FILTERS);
+
+    // Drag-and-drop positions refer to full-column indices, so editing is
+    // disabled while quick filters are active.
+    const canDrag = board.canEdit && !hasActiveBoardFilters(filters);
+
+    const visibleColumns = useMemo(
+        () => filterBoardColumns(board.columns, filters, currentUserId),
+        [board.columns, filters, currentUserId],
+    );
 
     // Derive the selected task from board columns so the drawer always
     // reflects the freshest server state after Inertia reloads.
@@ -48,12 +67,19 @@ export default function BoardShow() {
                         </Button>
                     )}
                 </div>
+                <BoardFilterBar
+                    filters={filters}
+                    onChange={setFilters}
+                    members={board.members}
+                    epics={board.epics}
+                />
                 <div className="flex flex-1 items-start gap-4 overflow-x-auto pb-4">
-                    {board.columns.map((column) => (
+                    {visibleColumns.map((column) => (
                         <KanbanColumn
                             key={column.id}
                             column={column}
                             board={board}
+                            canEdit={canDrag}
                             onSelectTask={setSelectedTaskId}
                             onAddTask={() => openCreateSheet(column.id)}
                         />

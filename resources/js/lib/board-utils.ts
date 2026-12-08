@@ -11,9 +11,101 @@ import {
 import type {
     BoardColumnColor,
     BoardColumnItem,
+    BoardFilters,
+    BoardTask,
     TaskPriority,
     TaskType,
 } from '@/types/board';
+
+export const DEFAULT_BOARD_FILTERS: BoardFilters = {
+    search: '',
+    myIssuesOnly: false,
+    assigneeId: 'all',
+    type: 'all',
+    epicId: 'all',
+};
+
+/**
+ * Whether any board quick filter currently deviates from its default.
+ */
+export function hasActiveBoardFilters(filters: BoardFilters): boolean {
+    return (
+        filters.search.trim() !== '' ||
+        filters.myIssuesOnly ||
+        filters.assigneeId !== 'all' ||
+        filters.type !== 'all' ||
+        filters.epicId !== 'all'
+    );
+}
+
+/**
+ * Match a single task against the active board filters.
+ */
+function taskMatchesFilters(
+    task: BoardTask,
+    filters: BoardFilters,
+    currentUserId: number | null,
+): boolean {
+    const search = filters.search.trim().toLowerCase();
+
+    if (
+        search !== '' &&
+        !task.key.toLowerCase().includes(search) &&
+        !task.title.toLowerCase().includes(search)
+    ) {
+        return false;
+    }
+
+    if (
+        filters.myIssuesOnly &&
+        currentUserId !== null &&
+        task.assignee_id !== currentUserId
+    ) {
+        return false;
+    }
+
+    if (filters.assigneeId === 'unassigned') {
+        if (task.assignee_id !== null) {
+            return false;
+        }
+    } else if (filters.assigneeId !== 'all') {
+        if (task.assignee_id !== Number(filters.assigneeId)) {
+            return false;
+        }
+    }
+
+    if (filters.type !== 'all' && task.type !== filters.type) {
+        return false;
+    }
+
+    if (filters.epicId === 'none') {
+        if (task.epic_id !== null) {
+            return false;
+        }
+    } else if (filters.epicId !== 'all') {
+        if (task.epic_id !== Number(filters.epicId)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * Return columns whose tasks match the active board filters.
+ */
+export function filterBoardColumns(
+    columns: BoardColumnItem[],
+    filters: BoardFilters,
+    currentUserId: number | null,
+): BoardColumnItem[] {
+    return columns.map((column) => ({
+        ...column,
+        tasks: column.tasks.filter((task) =>
+            taskMatchesFilters(task, filters, currentUserId),
+        ),
+    }));
+}
 
 export type WipStatus = 'normal' | 'warning' | 'exceeded';
 
