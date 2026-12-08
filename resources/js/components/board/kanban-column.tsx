@@ -20,6 +20,16 @@ type Props = {
     onAddTask: () => void;
 };
 
+function DropIndicator() {
+    return (
+        <div className="pointer-events-none absolute -top-1.5 right-0 left-0 z-10 flex items-center">
+            <span className="-ml-0.5 size-2 shrink-0 rounded-full bg-primary" />
+            <div className="h-0.5 flex-1 rounded bg-primary" />
+            <span className="-mr-0.5 size-2 shrink-0 rounded-full bg-primary" />
+        </div>
+    );
+}
+
 export function KanbanColumn({
     column,
     board,
@@ -28,20 +38,25 @@ export function KanbanColumn({
     onAddTask,
 }: Props) {
     const [overIndex, setOverIndex] = useState<number | null>(null);
+    const [isColumnOver, setIsColumnOver] = useState(false);
     const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
 
     const { canEdit: boardCanEdit, dragState } = board;
     const canEdit = canEditOverride ?? boardCanEdit;
     const draggingTask = dragState?.kind === 'task' ? dragState : null;
+    const draggingColumn = dragState?.kind === 'column' ? dragState : null;
     const isDragActive =
         dragState !== null &&
-        !(dragState.kind === 'column' && dragState.columnId === column.id);
+        !(draggingColumn !== null && draggingColumn.columnId === column.id);
 
     useEffect(() => {
         if (draggingTask === null) {
             setOverIndex(null);
         }
-    }, [draggingTask]);
+        if (draggingColumn === null) {
+            setIsColumnOver(false);
+        }
+    }, [draggingTask, draggingColumn]);
 
     const wipStatus = getWipStatus(column.tasks.length, column.wip_limit);
 
@@ -71,15 +86,22 @@ export function KanbanColumn({
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
 
-        if (isDragActive && draggingTask !== null) {
+        if (!isDragActive) {
+            return;
+        }
+
+        if (draggingTask !== null) {
             const nextIndex = resolveDropIndex(event.clientY);
             setOverIndex((prev) => (prev === nextIndex ? prev : nextIndex));
+        } else if (draggingColumn !== null) {
+            setIsColumnOver(true);
         }
     };
 
     const handleColumnDragLeave = (event: DragEvent<HTMLDivElement>): void => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
             setOverIndex(null);
+            setIsColumnOver(false);
         }
     };
 
@@ -101,7 +123,7 @@ export function KanbanColumn({
             if (Number.isFinite(taskId)) {
                 board.dropTask(taskId, column.id, targetIndex);
             }
-        } else if (dragState?.kind === 'column') {
+        } else if (draggingColumn !== null) {
             board.dropColumn(column.id);
         } else if (raw.startsWith('column:')) {
             const columnId = Number(raw.slice('column:'.length));
@@ -112,13 +134,20 @@ export function KanbanColumn({
         }
 
         setOverIndex(null);
+        setIsColumnOver(false);
     };
 
     const activeOverIndex = draggingTask !== null ? overIndex : null;
+    const isDropTarget =
+        activeOverIndex !== null || (draggingColumn !== null && isColumnOver);
 
     return (
         <div
-            className="flex w-72 shrink-0 flex-col rounded-lg border bg-muted/40"
+            className={cn(
+                'flex w-72 shrink-0 flex-col rounded-lg border bg-muted/40 transition-colors',
+                isDropTarget &&
+                    'border-primary/60 bg-primary/5 ring-2 ring-primary/20',
+            )}
             onDragOver={handleColumnDragOver}
             onDragLeave={handleColumnDragLeave}
             onDrop={handleDrop}
@@ -168,11 +197,12 @@ export function KanbanColumn({
                         ref={(el) => {
                             cardRefs.current[index] = el;
                         }}
-                        className="relative"
-                    >
-                        {activeOverIndex === index && (
-                            <div className="pointer-events-none absolute -top-1.5 right-0 left-0 z-10 h-0.5 rounded bg-primary" />
+                        className={cn(
+                            'relative transition-opacity',
+                            draggingTask?.taskId === task.id && 'opacity-40',
                         )}
+                    >
+                        {activeOverIndex === index && <DropIndicator />}
                         <TaskCard
                             task={task}
                             isCompleted={column.is_completed}
@@ -191,7 +221,7 @@ export function KanbanColumn({
                 {activeOverIndex !== null &&
                     activeOverIndex === column.tasks.length && (
                         <div className="relative">
-                            <div className="pointer-events-none absolute -top-1.5 right-0 left-0 z-10 h-0.5 rounded bg-primary" />
+                            <DropIndicator />
                         </div>
                     )}
                 {canEdit && (
