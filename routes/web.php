@@ -15,6 +15,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('board/{project}/tasks/reorder', [BoardController::class, 'reorderTasks'])->name('board.tasks.reorder');
     Route::patch('board/{project}/tasks/{task}', [BoardController::class, 'update'])->name('board.tasks.update');
     Route::delete('board/{project}/tasks/{task}', [BoardController::class, 'destroy'])->name('board.tasks.destroy');
+    Route::post('board/{project}/tasks/{task}/comments', [BoardController::class, 'storeComment'])->name('board.tasks.comments.store');
+    Route::delete('board/{project}/tasks/{task}/comments/{comment}', [BoardController::class, 'destroyComment'])->name('board.tasks.comments.destroy');
     Route::patch('board/{project}/columns/reorder', [BoardController::class, 'reorderColumns'])->name('board.columns.reorder');
 });
 

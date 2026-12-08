@@ -8,9 +8,11 @@ use App\Enums\TaskPriority;
 use App\Enums\TaskType;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
  * @property-read TaskPriority $priority
  * @property-read TaskType $type
  * @property-read Carbon|null $due_date
+ * @property-read Collection<int, TaskComment> $comments
  */
 #[Fillable(['project_id', 'epic_id', 'team_id', 'assignee_id', 'reporter_id', 'board_column_id', 'key', 'title', 'description', 'priority', 'type', 'due_date', 'position'])]
 class Task extends Model
@@ -142,5 +145,15 @@ class Task extends Model
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reporter_id');
+    }
+
+    /**
+     * The comments that belong to the task, ordered oldest first.
+     *
+     * @return HasMany<TaskComment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(TaskComment::class)->oldest();
     }
 }

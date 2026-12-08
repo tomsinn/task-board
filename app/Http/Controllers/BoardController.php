@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBoardTaskRequest;
+use App\Http\Requests\StoreTaskCommentRequest;
 use App\Http\Requests\UpdateBoardTaskRequest;
 use App\Models\BoardColumn;
 use App\Models\Epic;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\TaskComment;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -56,6 +58,7 @@ class BoardController extends Controller
             'boardColumns.tasks.reporter',
             'boardColumns.tasks.epic',
             'boardColumns.tasks.team',
+            'boardColumns.tasks.comments.author',
             'epics',
             'teams.users',
         ]);
@@ -220,6 +223,45 @@ class BoardController extends Controller
     }
 
     /**
+     * Store a comment on a task displayed on the board.
+     */
+    public function storeComment(StoreTaskCommentRequest $request, Project $project, Task $task): RedirectResponse
+    {
+        $this->authorize('updateBoard', $project);
+
+        abort_if($task->project_id !== $project->getKey(), 404);
+
+        $task->comments()->create([
+            'user_id' => $request->user()->id,
+            'body' => $request->validated()['body'],
+        ]);
+
+        return back();
+    }
+
+    /**
+     * Delete a comment on a task displayed on the board.
+     */
+    public function destroyComment(Request $request, Project $project, Task $task, TaskComment $comment): RedirectResponse
+    {
+        $this->authorize('updateBoard', $project);
+
+        abort_if($task->project_id !== $project->getKey(), 404);
+
+        abort_if($comment->task_id !== $task->getKey(), 404);
+
+        $user = $request->user();
+        $isAuthor = $comment->user_id === $user->id;
+        $isAdministrator = $user->hasAnyRole(['admin', 'super-admin']);
+
+        abort_if(! $isAuthor && ! $isAdministrator, 403);
+
+        $comment->delete();
+
+        return back();
+    }
+
+    /**
      * Get the projects visible to the given user, with board data eager loaded.
      *
      * @return Collection<int, Project>
@@ -240,7 +282,7 @@ class BoardController extends Controller
         }
 
         return $query
-            ->with('boardColumns.tasks.assignee', 'boardColumns.tasks.reporter', 'boardColumns.tasks.epic', 'boardColumns.tasks.team')
+            ->with('boardColumns.tasks.assignee', 'boardColumns.tasks.reporter', 'boardColumns.tasks.epic', 'boardColumns.tasks.team', 'boardColumns.tasks.comments.author')
             ->orderBy('name')
             ->get();
     }
@@ -302,6 +344,18 @@ class BoardController extends Controller
                 'id' => (int) $task->assignee->getKey(),
                 'name' => $task->assignee->name,
             ] : null,
+            'comments' => $task->relationLoaded('comments') ? $task->comments
+                ->map(fn (TaskComment $comment): array => [
+                    'id' => (int) $comment->getKey(),
+                    'body' => $comment->body,
+                    'created_at' => $comment->created_at?->toIso8601String(),
+                    'author' => [
+                        'id' => (int) $comment->author->getKey(),
+                        'name' => $comment->author->name,
+                    ],
+                ])
+                ->values()
+                ->all() : [],
         ];
     }
 
