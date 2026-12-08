@@ -11,11 +11,11 @@ import {
 } from '@/components/ui/select';
 import { taskPriorityBadge, taskTypeBadge } from '@/lib/board-utils';
 import { NONE_VALUE, UNASSIGNED_VALUE } from '@/lib/task-form';
-import type { UseTaskDetailReturn } from '@/hooks/use-task-detail';
 import type {
     BoardColumnItem,
     BoardEpic,
     BoardMember,
+    TaskFormValues,
     TaskPriority,
     TaskType,
 } from '@/types/board';
@@ -25,32 +25,45 @@ type Props = {
     epics: BoardEpic[];
     members: BoardMember[];
     canEdit: boolean;
-    detail: UseTaskDetailReturn;
+    values: TaskFormValues;
+    errors: Partial<Record<keyof TaskFormValues, string>>;
+    processing: boolean;
+    setValue: <K extends keyof TaskFormValues>(
+        key: K,
+        value: TaskFormValues[K],
+    ) => void;
+    onSubmit: () => void;
+    submitLabel: string;
+    canSubmit: boolean;
 };
 
 const TASK_TYPES: TaskType[] = ['story', 'task', 'bug', 'subtask'];
 const TASK_PRIORITIES: TaskPriority[] = ['low', 'medium', 'high'];
 
 /**
- * Editable fields for the task detail drawer. All state and mutations come
- * from the useTaskDetail hook; this component only renders inputs.
+ * Editable task fields shared by the detail drawer and the quick-create
+ * sheet. All state and mutations come from the caller; this component only
+ * renders inputs.
  */
 export function TaskDetailForm({
     columns,
     epics,
     members,
     canEdit,
-    detail,
+    values,
+    errors,
+    processing,
+    setValue,
+    onSubmit,
+    submitLabel,
+    canSubmit,
 }: Props) {
-    const { values, errors, processing, isDirty, setValue, submitUpdate } =
-        detail;
-
     return (
         <form
             className="flex flex-col gap-4 p-4"
             onSubmit={(event) => {
                 event.preventDefault();
-                submitUpdate();
+                onSubmit();
             }}
             data-testid="task-detail-form"
         >
@@ -226,10 +239,10 @@ export function TaskDetailForm({
             {canEdit && (
                 <Button
                     type="submit"
-                    disabled={!isDirty || processing}
+                    disabled={!canSubmit || processing}
                     data-testid="task-detail-save"
                 >
-                    {processing ? 'Saving…' : 'Save changes'}
+                    {processing ? 'Saving…' : submitLabel}
                 </Button>
             )}
         </form>

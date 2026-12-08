@@ -1,5 +1,6 @@
 import { useState, type DragEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { TaskCard } from '@/components/board/task-card';
 import type { UseKanbanBoardReturn } from '@/hooks/use-kanban-board';
 import {
@@ -14,9 +15,15 @@ type Props = {
     column: BoardColumnItem;
     board: UseKanbanBoardReturn;
     onSelectTask: (taskId: number) => void;
+    onAddTask: () => void;
 };
 
-export function KanbanColumn({ column, board, onSelectTask }: Props) {
+export function KanbanColumn({
+    column,
+    board,
+    onSelectTask,
+    onAddTask,
+}: Props) {
     const [overIndex, setOverIndex] = useState<number | null>(null);
 
     const { canEdit, dragState } = board;
@@ -135,6 +142,17 @@ export function KanbanColumn({ column, board, onSelectTask }: Props) {
                 ))}
                 {overIndex !== null && overIndex === column.tasks.length && (
                     <div className="h-0.5 rounded bg-primary" />
+                )}
+                {canEdit && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mt-1 justify-start text-muted-foreground"
+                        onClick={onAddTask}
+                        data-testid={`kanban-add-task-${column.id}`}
+                    >
+                        + Add task
+                    </Button>
                 )}
             </div>
         </div>

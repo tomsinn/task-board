@@ -124,7 +124,13 @@ export function TaskDetailSheet({ task, board, onClose }: Props) {
                     epics={board.epics}
                     members={board.members}
                     canEdit={board.canEdit}
-                    detail={detail}
+                    values={detail.values}
+                    errors={detail.errors}
+                    processing={detail.processing}
+                    setValue={detail.setValue}
+                    onSubmit={() => detail.submitUpdate()}
+                    submitLabel="Save changes"
+                    canSubmit={detail.isDirty}
                 />
             </SheetContent>
         </Sheet>

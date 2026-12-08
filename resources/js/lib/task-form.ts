@@ -4,6 +4,26 @@ export const NONE_VALUE = 'none';
 export const UNASSIGNED_VALUE = 'unassigned';
 
 /**
+ * Build empty form values for the quick-create flow, optionally
+ * pre-selecting the column the user clicked "+ Add task" in.
+ */
+export function defaultTaskFormValues(
+    defaultColumnId: number | null,
+): TaskFormValues {
+    return {
+        title: '',
+        description: '',
+        type: 'task',
+        priority: 'medium',
+        board_column_id:
+            defaultColumnId !== null ? String(defaultColumnId) : NONE_VALUE,
+        epic_id: NONE_VALUE,
+        assignee_id: UNASSIGNED_VALUE,
+        due_date: '',
+    };
+}
+
+/**
  * Convert a board task into select-safe form values for the detail drawer.
  */
 export function taskToFormValues(task: BoardTask): TaskFormValues {
