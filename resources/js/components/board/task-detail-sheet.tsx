@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { TaskDetailForm } from '@/components/board/task-detail-form';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,15 +12,15 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { useInitials } from '@/hooks/use-initials';
+import type { UseKanbanBoardReturn } from '@/hooks/use-kanban-board';
 import {
     useTaskDetail,
     type UseTaskDetailReturn,
 } from '@/hooks/use-task-detail';
-import type { UseKanbanBoardReturn } from '@/hooks/use-kanban-board';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import type { BoardTask } from '@/types/board';
 
 type Props = {
+    projectId: number;
     task: BoardTask;
     board: UseKanbanBoardReturn;
     onClose: () => void;
@@ -29,20 +30,11 @@ type Props = {
  * Slide-over drawer for inspecting and editing a single board task.
  * Thin shell: header (key badge, reporter) + delete confirmation + form.
  */
-export function TaskDetailSheet({ task, board, onClose }: Props) {
+export function TaskDetailSheet({ projectId, task, board, onClose }: Props) {
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const getInitials = useInitials();
 
-    // Only mounted when a project is selected (the board page renders the
-    // empty state instead), so currentProject is always present here.
-    if (board.currentProject === null) {
-        return null;
-    }
-
-    const detail: UseTaskDetailReturn = useTaskDetail(
-        task,
-        board.currentProject.id,
-    );
+    const detail: UseTaskDetailReturn = useTaskDetail(task, projectId);
 
     const handleDelete = (): void => {
         detail.deleteTask(() => onClose());

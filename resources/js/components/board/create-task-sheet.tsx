@@ -8,8 +8,10 @@ import {
 } from '@/components/ui/sheet';
 import { useCreateTask } from '@/hooks/use-create-task';
 import type { UseKanbanBoardReturn } from '@/hooks/use-kanban-board';
+import type { BoardProject } from '@/types/board';
 
 type Props = {
+    project: BoardProject;
     board: UseKanbanBoardReturn;
     defaultColumnId: number | null;
     open: boolean;
@@ -21,22 +23,13 @@ type Props = {
  * with the column the user clicked "+ Add task" in.
  */
 export function CreateTaskSheet({
+    project,
     board,
     defaultColumnId,
     open,
     onClose,
 }: Props) {
-    // Only mounted when a project is selected (the board page renders the
-    // empty state instead), so currentProject is always present here.
-    if (board.currentProject === null) {
-        return null;
-    }
-
-    const create = useCreateTask(
-        board.currentProject.id,
-        defaultColumnId,
-        open,
-    );
+    const create = useCreateTask(project.id, defaultColumnId, open);
 
     const handleSubmit = (): void => {
         create.submitCreate(() => onClose());
@@ -58,7 +51,7 @@ export function CreateTaskSheet({
                 <SheetHeader className="gap-1 border-b p-4">
                     <SheetTitle className="text-base">Create task</SheetTitle>
                     <SheetDescription>
-                        Add a new task to {board.currentProject.name}.
+                        Add a new task to {project.name}.
                     </SheetDescription>
                 </SheetHeader>
 
