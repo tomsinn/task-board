@@ -1,30 +1,34 @@
 # Context
 
-"Laravel 12 + Filament v5 + Inertia React + Tailwind Jira clone with Team, Project, BoardColumn, Epic, Task"
-Cline and Qwen4-35B
+"Vite + Laravel 13 + Laravel Boost + Filament v5 + Inertia React + Tailwind + Cline, Strata and Qwen4-35B +
+Jira clone with Team Project, BoardColumn, Epic, Task"
+
+# Opening Command
+
+Follow @.clinerules and @AGENTS.md.
+Activate the ??? skills.
 
 # Summary
 
-Your Kanban board already has its core view, project switcher, WIP limit badges, and drag-and-drop card/column reordering—what is left to make it a complete, daily-usable Jira board are interactive CRUD actions, board filtering, and empty-state safety.
+Every single feature on your original Kanban roadmap is now built, modularized, and wired up cleanly:
 
-# Remaining Kanban Features (Prioritized)
+- Drag-and-drop card & column reordering with optimistic updates and WIP limit badges
+- Click-to-open Task Detail Drawer (Sheet) with inline edit and delete
+- Quick "+ Create Task" from both the board header and individual columns
+- Client-side Search & Quick Filters (My issues, Assignee, Type, Epic) with drag-and-drop safety
+- Empty-Projects Guard for newly onboarded users
+- Task Comments with relative timestamps (formatCommentTimestamp), author avatars, and author/admin deletion
 
-1. Click-to-Open Task Detail Drawer / Modal (Highest Value):
-   • Currently, clicking a TaskCard does nothing—users have to jump into /admin just to read a task's description or change its assignee, priority, type, epic, or due date.
-   • What to add: Clicking a card opens a slide-over Sheet or Dialog showing full task details (key, title, description, type, priority, assignee, reporter, epic, due_date, board_column_id) with inline editing (PATCH /board/{project}/tasks/{task}) and delete (DELETE /board/{project}/tasks/{task}).
-2. Quick "+ Create Task" on the Board:
-   • Add a + Create Task button in the board header (and/or + Add card at the bottom of each KanbanColumn pre-selecting that column) posting to POST /board/{project}/tasks (Task::creating() already auto-generates key, reporter_id, and position).
-3. Board Search & Quick Filters:
-   • Add a lightweight filter bar next to ProjectSwitcher (search by key/title, assignee, type, epic, or "My Issues" toggle) using pure helper functions in resources/js/lib/board-utils.ts so teams can slice crowded boards instantly.
-4. Empty-Projects Guard (BoardController::show):
-   • Right now, abort_if($projects->isEmpty(), 404); throws a 404 if a new user isn't assigned to any team/project yet. Returning currentProject: null and rendering a friendly "No projects assigned yet" state in board/show.tsx prevents dead-end 404s.
-5. Task Comments & Activity Log (Optional Jira Polish):
-   • A TaskComment model (task_id, user_id, body) rendered inside the Task Detail Drawer so team members can discuss tickets directly on the board.
+# Suggested Next Steps (Optional Polish)
 
-# Potential Options
+If you want to keep expanding the Jira clone, here are three high-impact directions:
 
-If you'd like to build the next piece in a fresh chat thread (for snappy browser performance), let me know which one you want to tackle first:
+1. Filament v5 Admin Parity: Ensure your Filament /admin panel has full Resources/RelationManagers for Team, Project, BoardColumn (including wip_limit and is_completed), Epic, Task, and TaskComment.
+2. Real-Time Multi-User Updates (Laravel Reverb): Broadcast TaskMoved, TaskUpdated, TaskCreated, and TaskCommented events on a private project.{id} channel so teammates see live board changes without refreshing.
+3. Browser / E2E Tests (Pest v4 Browser Testing): Add end-to-end tests covering drag-and-drop, drawer editing, quick filters, and commenting in a real headless browser.
 
-- Task Detail Drawer + Inline Edit/Delete
-- Quick "+ Create Task" Modal / Column Add
-- Board Search & Quick Filters (My Issues, Assignee, Type, Epic)
+## Short Hand Next Steps
+
+- Filament v5 admin resources (Team, Project, BoardColumn, Epic)
+- Real-time board updates with Laravel Reverb
+- Pest browser tests for the Kanban UI
