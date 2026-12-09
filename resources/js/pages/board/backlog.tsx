@@ -147,7 +147,7 @@ export default function BoardBacklog() {
                     sprint={completingSprint}
                     columns={columns}
                     planningSprints={planningSprints}
-                    open={completingSprint !== null}
+                    open={true}
                     onOpenChange={(open) => {
                         if (!open) {
                             setCompletingSprint(null);
