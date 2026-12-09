@@ -25,20 +25,24 @@ class SprintController extends Controller
     use AuthorizesRequests;
 
     /**
-     * Display the backlog for the given project.
+     * Display the backlog and sprint planning view for the given or first visible project.
      */
     public function index(
         Request $request,
-        Project $project,
         BuildBacklogPropsAction $buildBacklogProps,
+        ?Project $project = null,
     ): Response {
-        $this->authorize('view', $project);
-
         $user = $request->user();
         $visibleProjects = Project::query()
             ->visibleTo($user)
             ->orderBy('name')
             ->get(['id', 'name', 'key']);
+
+        if ($project !== null && $project->exists) {
+            $this->authorize('view', $project);
+        } else {
+            $project = $visibleProjects->first();
+        }
 
         return Inertia::render(
             'board/backlog',
@@ -47,7 +51,7 @@ class SprintController extends Controller
     }
 
     /**
-     * Create a sprint for the project.
+     * Create a new planning sprint in the project.
      */
     public function store(StoreSprintRequest $request, Project $project): RedirectResponse
     {
@@ -59,7 +63,7 @@ class SprintController extends Controller
     }
 
     /**
-     * Start a planning sprint of the project.
+     * Start a planning sprint, rejecting if another sprint is already active.
      */
     public function start(Project $project, Sprint $sprint, StartSprintAction $startSprint): RedirectResponse
     {
@@ -71,7 +75,7 @@ class SprintController extends Controller
     }
 
     /**
-     * Complete a sprint, rolling unfinished tasks over to the target sprint or backlog.
+     * Complete an active sprint and roll unfinished tasks into the target sprint or backlog.
      */
     public function complete(
         CompleteSprintRequest $request,
@@ -81,13 +85,19 @@ class SprintController extends Controller
     ): RedirectResponse {
         $this->authorize('updateBoard', $project);
 
-        $completeSprint->execute($project, $sprint, $request->integer('target_sprint_id') ?: null);
+        $targetSprintId = $request->validated()['target_sprint_id'] ?? null;
+
+        $completeSprint->execute(
+            project: $project,
+            sprint: $sprint,
+            targetSprintId: $targetSprintId !== null ? (int) $targetSprintId : null,
+        );
 
         return back();
     }
 
     /**
-     * Assign a task to a sprint, or move it to the backlog when no sprint is given.
+     * Assign or unassign a task's sprint.
      */
     public function assignTask(
         AssignTaskSprintRequest $request,
@@ -97,8 +107,10 @@ class SprintController extends Controller
     ): RedirectResponse {
         $this->authorize('updateBoard', $project);
 
-        $sprintId = $request->input('sprint_id');
-        $sprint = $sprintId !== null ? Sprint::find((int) $sprintId) : null;
+        $sprintId = $request->validated()['sprint_id'] ?? null;
+        $sprint = $sprintId !== null
+            ? $project->sprints()->whereKey((int) $sprintId)->first()
+            : null;
 
         $assignTaskSprint->execute($project, $task, $sprint);
 

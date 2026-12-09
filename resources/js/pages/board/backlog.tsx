@@ -1,5 +1,6 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { BoardEmptyState } from '@/components/board/board-empty-state';
 import { BoardNavToggle } from '@/components/board/board-nav-toggle';
 import { ProjectSwitcher } from '@/components/board/project-switcher';
 import { CompleteSprintDialog } from '@/components/backlog/complete-sprint-dialog';
@@ -9,8 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useBacklog } from '@/hooks/use-backlog';
 import { formatSprintDateRange } from '@/lib/sprint-utils';
 import type { PageProps } from '@/types';
-import type { SprintItem } from '@/types/sprint';
-import type { BacklogPageProps } from '@/types/sprint';
+import type { BacklogPageProps, SprintItem } from '@/types/sprint';
 import boardRoutes from '@/routes/board';
 
 export default function BoardBacklog() {
@@ -23,15 +23,13 @@ export default function BoardBacklog() {
         columns,
         canEdit,
     } = usePage<PageProps & BacklogPageProps>().props;
-    const backlog = useBacklog(currentProject.id);
+    const backlog = useBacklog(currentProject?.id ?? 0);
 
     const [createOpen, setCreateOpen] = useState(false);
     const [completingSprint, setCompletingSprint] = useState<SprintItem | null>(
         null,
     );
 
-    // Sprints a backlog task can be moved to: the active sprint plus all
-    // planning sprints.
     const sprintOptions = useMemo<SprintItem[]>(() => {
         const options: SprintItem[] = [];
 
@@ -42,6 +40,15 @@ export default function BoardBacklog() {
         return [...options, ...planningSprints];
     }, [activeSprint, planningSprints]);
 
+    if (currentProject === null) {
+        return (
+            <>
+                <Head title="Backlog" />
+                <BoardEmptyState />
+            </>
+        );
+    }
+
     return (
         <>
             <Head title={`Backlog — ${currentProject.name}`} />
@@ -50,6 +57,13 @@ export default function BoardBacklog() {
                     <ProjectSwitcher
                         projects={projects}
                         currentProject={currentProject}
+                        onSelectProject={(projectId) =>
+                            router.get(
+                                boardRoutes.backlog.url({
+                                    project: projectId,
+                                }),
+                            )
+                        }
                     />
                     <BoardNavToggle
                         boardUrl={boardRoutes.show.url({
@@ -149,7 +163,7 @@ BoardBacklog.layout = {
     breadcrumbs: [
         {
             title: 'Backlog',
-            href: boardRoutes.show.url(),
+            href: boardRoutes.backlog.url(),
         },
     ],
 };

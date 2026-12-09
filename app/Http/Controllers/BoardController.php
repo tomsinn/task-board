@@ -36,7 +36,7 @@ class BoardController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'key']);
 
-        if ($project !== null) {
+        if ($project !== null && $project->exists) {
             $this->authorize('view', $project);
         } else {
             $project = $visibleProjects->first();
