@@ -1,0 +1,155 @@
+import { Head, usePage } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import { BoardNavToggle } from '@/components/board/board-nav-toggle';
+import { ProjectSwitcher } from '@/components/board/project-switcher';
+import { CompleteSprintDialog } from '@/components/backlog/complete-sprint-dialog';
+import { CreateSprintDialog } from '@/components/backlog/create-sprint-dialog';
+import { SprintSection } from '@/components/backlog/sprint-section';
+import { Button } from '@/components/ui/button';
+import { useBacklog } from '@/hooks/use-backlog';
+import { formatSprintDateRange } from '@/lib/sprint-utils';
+import type { PageProps } from '@/types';
+import type { SprintItem } from '@/types/sprint';
+import type { BacklogPageProps } from '@/types/sprint';
+import boardRoutes from '@/routes/board';
+
+export default function BoardBacklog() {
+    const {
+        projects,
+        currentProject,
+        activeSprint,
+        planningSprints,
+        backlogTasks,
+        columns,
+        canEdit,
+    } = usePage<PageProps & BacklogPageProps>().props;
+    const backlog = useBacklog(currentProject.id);
+
+    const [createOpen, setCreateOpen] = useState(false);
+    const [completingSprint, setCompletingSprint] = useState<SprintItem | null>(
+        null,
+    );
+
+    // Sprints a backlog task can be moved to: the active sprint plus all
+    // planning sprints.
+    const sprintOptions = useMemo<SprintItem[]>(() => {
+        const options: SprintItem[] = [];
+
+        if (activeSprint !== null) {
+            options.push(activeSprint);
+        }
+
+        return [...options, ...planningSprints];
+    }, [activeSprint, planningSprints]);
+
+    return (
+        <>
+            <Head title={`Backlog — ${currentProject.name}`} />
+            <div className="flex h-full flex-1 flex-col gap-4 p-4">
+                <div className="flex items-center gap-2">
+                    <ProjectSwitcher
+                        projects={projects}
+                        currentProject={currentProject}
+                    />
+                    <BoardNavToggle
+                        boardUrl={boardRoutes.show.url({
+                            project: currentProject.id,
+                        })}
+                        backlogUrl={boardRoutes.backlog.url({
+                            project: currentProject.id,
+                        })}
+                        active="backlog"
+                    />
+                    {canEdit && (
+                        <Button
+                            variant="outline"
+                            onClick={() => setCreateOpen(true)}
+                            data-testid="backlog-create-sprint"
+                        >
+                            + Create sprint
+                        </Button>
+                    )}
+                </div>
+
+                <div className="flex flex-1 flex-col gap-3 overflow-y-auto pb-4">
+                    {activeSprint !== null && (
+                        <SprintSection
+                            title={activeSprint.name}
+                            tasks={activeSprint.tasks}
+                            columns={columns}
+                            sprintOptions={sprintOptions}
+                            canEdit={canEdit}
+                            goal={activeSprint.goal}
+                            dateRange={formatSprintDateRange(
+                                activeSprint.starts_at,
+                                activeSprint.ends_at,
+                            )}
+                            showComplete={canEdit}
+                            onComplete={() => setCompletingSprint(activeSprint)}
+                            onAssignTask={backlog.assignTaskSprint}
+                        />
+                    )}
+
+                    {planningSprints.map((sprint) => (
+                        <SprintSection
+                            key={sprint.id}
+                            title={sprint.name}
+                            tasks={sprint.tasks}
+                            columns={columns}
+                            sprintOptions={sprintOptions}
+                            canEdit={canEdit}
+                            goal={sprint.goal}
+                            dateRange={formatSprintDateRange(
+                                sprint.starts_at,
+                                sprint.ends_at,
+                            )}
+                            defaultOpen={false}
+                            showStart={canEdit}
+                            onStart={() => backlog.startSprint(sprint.id)}
+                            onAssignTask={backlog.assignTaskSprint}
+                        />
+                    ))}
+
+                    <SprintSection
+                        title="Backlog"
+                        tasks={backlogTasks}
+                        columns={columns}
+                        sprintOptions={sprintOptions}
+                        canEdit={canEdit}
+                        onAssignTask={backlog.assignTaskSprint}
+                    />
+                </div>
+            </div>
+
+            <CreateSprintDialog
+                projectId={currentProject.id}
+                open={createOpen}
+                onOpenChange={setCreateOpen}
+            />
+
+            {completingSprint !== null && (
+                <CompleteSprintDialog
+                    projectId={currentProject.id}
+                    sprint={completingSprint}
+                    columns={columns}
+                    planningSprints={planningSprints}
+                    open={completingSprint !== null}
+                    onOpenChange={(open) => {
+                        if (!open) {
+                            setCompletingSprint(null);
+                        }
+                    }}
+                />
+            )}
+        </>
+    );
+}
+
+BoardBacklog.layout = {
+    breadcrumbs: [
+        {
+            title: 'Backlog',
+            href: boardRoutes.show.url(),
+        },
+    ],
+};

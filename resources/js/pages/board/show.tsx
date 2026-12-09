@@ -2,6 +2,7 @@ import { Head, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import { BoardEmptyState } from '@/components/board/board-empty-state';
 import { BoardFilterBar } from '@/components/board/board-filter-bar';
+import { BoardNavToggle } from '@/components/board/board-nav-toggle';
 import { CreateTaskSheet } from '@/components/board/create-task-sheet';
 import { KanbanColumn } from '@/components/board/kanban-column';
 import { ProjectSwitcher } from '@/components/board/project-switcher';
@@ -13,6 +14,10 @@ import {
     filterBoardColumns,
     hasActiveBoardFilters,
 } from '@/lib/board-utils';
+import {
+    filterColumnsBySprint,
+    formatSprintDateRange,
+} from '@/lib/sprint-utils';
 import { findTaskById } from '@/lib/task-form';
 import type { PageProps } from '@/types';
 import type { BoardFilters } from '@/types/board';
@@ -25,15 +30,28 @@ export default function BoardShow() {
     const [createOpen, setCreateOpen] = useState(false);
     const [createColumnId, setCreateColumnId] = useState<number | null>(null);
     const [filters, setFilters] = useState<BoardFilters>(DEFAULT_BOARD_FILTERS);
+    const [activeSprintOnly, setActiveSprintOnly] = useState(false);
+
+    const activeSprint = board.currentProject?.active_sprint ?? null;
 
     // Drag-and-drop positions refer to full-column indices, so editing is
-    // disabled while quick filters are active.
-    const canDrag = board.canEdit && !hasActiveBoardFilters(filters);
+    // disabled while quick filters or sprint filtering are active.
+    const canDrag =
+        board.canEdit && !hasActiveBoardFilters(filters) && !activeSprintOnly;
 
-    const visibleColumns = useMemo(
-        () => filterBoardColumns(board.columns, filters, currentUserId),
-        [board.columns, filters, currentUserId],
-    );
+    const visibleColumns = useMemo(() => {
+        const filtered = filterBoardColumns(
+            board.columns,
+            filters,
+            currentUserId,
+        );
+
+        if (activeSprint === null || !activeSprintOnly) {
+            return filtered;
+        }
+
+        return filterColumnsBySprint(filtered, activeSprint.id);
+    }, [board.columns, filters, currentUserId, activeSprint, activeSprintOnly]);
 
     // Derive the selected task from board columns so the drawer always
     // reflects the freshest server state after Inertia reloads.
@@ -68,6 +86,15 @@ export default function BoardShow() {
                         projects={board.projects}
                         currentProject={board.currentProject}
                     />
+                    <BoardNavToggle
+                        boardUrl={boardRoutes.show.url({
+                            project: board.currentProject.id,
+                        })}
+                        backlogUrl={boardRoutes.backlog.url({
+                            project: board.currentProject.id,
+                        })}
+                        active="board"
+                    />
                     {board.canEdit && (
                         <Button
                             variant="outline"
@@ -78,6 +105,48 @@ export default function BoardShow() {
                         </Button>
                     )}
                 </div>
+                {activeSprint !== null && (
+                    <div
+                        className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3"
+                        data-testid="active-sprint-banner"
+                    >
+                        <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold">
+                                {activeSprint.name}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                {formatSprintDateRange(
+                                    activeSprint.starts_at,
+                                    activeSprint.ends_at,
+                                )}
+                                {activeSprint.goal !== null &&
+                                    ` · ${activeSprint.goal}`}
+                            </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                            <Button
+                                size="sm"
+                                variant={
+                                    activeSprintOnly ? 'secondary' : 'outline'
+                                }
+                                onClick={() => setActiveSprintOnly(true)}
+                                data-testid="sprint-filter-active"
+                            >
+                                Active sprint only
+                            </Button>
+                            <Button
+                                size="sm"
+                                variant={
+                                    activeSprintOnly ? 'outline' : 'secondary'
+                                }
+                                onClick={() => setActiveSprintOnly(false)}
+                                data-testid="sprint-filter-all"
+                            >
+                                All tasks
+                            </Button>
+                        </div>
+                    </div>
+                )}
                 <BoardFilterBar
                     filters={filters}
                     onChange={setFilters}

@@ -1,4 +1,5 @@
 import type { User } from './auth';
+import type { ActiveSprintSummary } from './sprint';
 
 export type TaskType = 'story' | 'task' | 'bug' | 'subtask';
 
@@ -48,6 +49,7 @@ export type BoardTask = {
     due_date: string | null;
     position: number;
     board_column_id: number | null;
+    sprint_id: number | null;
     epic_id: number | null;
     assignee_id: number | null;
     comments: BoardTaskComment[];
@@ -96,6 +98,7 @@ export type BoardFilters = {
 
 export type BoardProject = BoardProjectSummary & {
     board_columns: BoardColumnItem[];
+    active_sprint: ActiveSprintSummary | null;
 };
 
 export type BoardPageProps = {

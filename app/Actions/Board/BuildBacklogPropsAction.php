@@ -52,8 +52,14 @@ final class BuildBacklogPropsAction
             'boardColumns.tasks.team',
             'epics',
             'teams.users',
-            'activeSprint',
-            'sprints',
+            'activeSprint.tasks.assignee',
+            'activeSprint.tasks.epic',
+            'activeSprint.tasks.team',
+            'activeSprint.tasks.reporter',
+            'sprints.tasks.assignee',
+            'sprints.tasks.epic',
+            'sprints.tasks.team',
+            'sprints.tasks.reporter',
         ]);
 
         return [
@@ -63,11 +69,13 @@ final class BuildBacklogPropsAction
                 'name' => $project->name,
                 'key' => $project->key,
             ],
-            'activeSprint' => $project->activeSprint !== null ? $this->serializeSprint($project->activeSprint) : null,
+            'activeSprint' => $project->activeSprint !== null
+                ? $this->serializeSprint($project->activeSprint, $request)
+                : null,
             'planningSprints' => $project->sprints
                 ->filter(fn (Sprint $sprint): bool => $sprint->status === SprintStatus::Planning)
                 ->values()
-                ->map(fn (Sprint $sprint): array => $this->serializeSprint($sprint))
+                ->map(fn (Sprint $sprint): array => $this->serializeSprint($sprint, $request))
                 ->all(),
             'backlogTasks' => TaskResource::collection(
                 $project->tasks()
@@ -91,11 +99,11 @@ final class BuildBacklogPropsAction
     }
 
     /**
-     * Serialize a sprint for Inertia props.
+     * Serialize a sprint, including its tasks, for Inertia props.
      *
      * @return array<string, mixed>
      */
-    private function serializeSprint(Sprint $sprint): array
+    private function serializeSprint(Sprint $sprint, Request $request): array
     {
         return [
             'id' => (int) $sprint->getKey(),
@@ -104,6 +112,7 @@ final class BuildBacklogPropsAction
             'status' => $sprint->status->value,
             'starts_at' => $sprint->starts_at?->toDateString(),
             'ends_at' => $sprint->ends_at?->toDateString(),
+            'tasks' => TaskResource::collection($sprint->tasks)->resolve($request),
         ];
     }
 

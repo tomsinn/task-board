@@ -59,7 +59,7 @@ test('a member can view the backlog for a project', function (): void {
 
     $sprint = Sprint::factory()->for($project)->create();
     $backlogTask = Task::factory()->for($project)->create(['board_column_id' => $todo->id, 'position' => 1]);
-    Task::factory()->for($project)->create(['board_column_id' => $todo->id, 'position' => 2, 'sprint_id' => $sprint->id]);
+    $sprintTask = Task::factory()->for($project)->create(['board_column_id' => $todo->id, 'position' => 2, 'sprint_id' => $sprint->id]);
     Task::factory()->for($project)->create(['board_column_id' => $done->id, 'position' => 1]);
 
     $this->actingAs($user)->get(route('board.backlog', $project))->assertOk()
@@ -70,6 +70,8 @@ test('a member can view the backlog for a project', function (): void {
             ->has('planningSprints', 1)
             ->where('planningSprints.0.id', $sprint->id)
             ->where('planningSprints.0.status', 'planning')
+            ->has('planningSprints.0.tasks', 1)
+            ->where('planningSprints.0.tasks.0.id', $sprintTask->id)
             ->has('backlogTasks', 1)
             ->where('backlogTasks.0.id', $backlogTask->id)
             ->where('backlogTasks.0.sprint_id', null)
@@ -101,7 +103,9 @@ test('a member can start a planning sprint and the board exposes it', function (
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject($user);
+    [$todo] = sprintBacklogColumns($project);
     $sprint = Sprint::factory()->for($project)->create();
+    $sprintTask = Task::factory()->for($project)->create(['board_column_id' => $todo->id, 'sprint_id' => $sprint->id]);
 
     $this->actingAs($user)->patch(route('board.sprints.start', ['project' => $project->id, 'sprint' => $sprint->id]))
         ->assertRedirect()
@@ -117,6 +121,14 @@ test('a member can start a planning sprint and the board exposes it', function (
             ->component('board/show', false)
             ->where('currentProject.active_sprint.id', $sprint->id)
             ->where('currentProject.active_sprint.status', 'active'));
+
+    $this->actingAs($user)->get(route('board.backlog', $project))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('board/backlog', false)
+            ->where('activeSprint.id', $sprint->id)
+            ->where('activeSprint.status', 'active')
+            ->has('activeSprint.tasks', 1)
+            ->where('activeSprint.tasks.0.id', $sprintTask->id));
 });
 
 test('a project cannot have two simultaneous active sprints', function (): void {
