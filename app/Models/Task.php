@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Auth;
  * @property-read Carbon|null $due_date
  * @property-read Collection<int, TaskComment> $comments
  * @property-read Collection<int, TaskActivity> $activities
+ * @property-read Collection<int, TaskSubtask> $subtasks
  */
 #[Fillable(['project_id', 'epic_id', 'team_id', 'assignee_id', 'reporter_id', 'board_column_id', 'sprint_id', 'key', 'title', 'description', 'priority', 'type', 'due_date', 'position'])]
 #[ObservedBy([TaskObserver::class])]
@@ -179,5 +180,15 @@ class Task extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(TaskActivity::class)->latest('id');
+    }
+
+    /**
+     * The subtasks (checklist items) that belong to the task, ordered by position.
+     *
+     * @return HasMany<TaskSubtask, $this>
+     */
+    public function subtasks(): HasMany
+    {
+        return $this->hasMany(TaskSubtask::class)->orderBy('position')->orderBy('id');
     }
 }

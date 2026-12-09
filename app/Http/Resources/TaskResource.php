@@ -7,6 +7,7 @@ namespace App\Http\Resources;
 use App\Models\Task;
 use App\Models\TaskActivity;
 use App\Models\TaskComment;
+use App\Models\TaskSubtask;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -62,6 +63,17 @@ class TaskResource extends JsonResource
                             'id' => (int) $comment->author->getKey(),
                             'name' => $comment->author->name,
                         ],
+                    ])
+                    ->values()
+                    ->all()
+                : [],
+            'subtasks' => $this->relationLoaded('subtasks')
+                ? $this->subtasks
+                    ->map(fn (TaskSubtask $subtask): array => [
+                        'id' => (int) $subtask->getKey(),
+                        'title' => $subtask->title,
+                        'is_completed' => (bool) $subtask->is_completed,
+                        'position' => (int) $subtask->position,
                     ])
                     ->values()
                     ->all()

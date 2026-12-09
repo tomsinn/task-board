@@ -39,6 +39,13 @@ export type BoardTaskComment = {
     author: BoardMember;
 };
 
+export type BoardTaskSubtask = {
+    id: number;
+    title: string;
+    is_completed: boolean;
+    position: number;
+};
+
 /**
  * A single tracked field change stored on a task activity entry. Values are
  * pre-resolved human-readable labels (or null) so history stays readable
@@ -72,6 +79,7 @@ export type BoardTask = {
     epic_id: number | null;
     assignee_id: number | null;
     comments: BoardTaskComment[];
+    subtasks: BoardTaskSubtask[];
     activities: BoardTaskActivity[];
     reporter: BoardMember | null;
     epic: BoardEpic | null;

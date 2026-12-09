@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { TaskActivityTimeline } from '@/components/board/task-activity-timeline';
 import { TaskCommentsSection } from '@/components/board/task-comments-section';
 import { TaskDetailForm } from '@/components/board/task-detail-form';
+import { TaskSubtasksSection } from '@/components/board/task-subtasks-section';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -131,6 +132,12 @@ export function TaskDetailSheet({ projectId, task, board, onClose }: Props) {
                     onSubmit={() => detail.submitUpdate()}
                     submitLabel="Save changes"
                     canSubmit={detail.isDirty}
+                />
+
+                <TaskSubtasksSection
+                    task={task}
+                    projectId={projectId}
+                    canEdit={board.canEdit}
                 />
 
                 <TaskCommentsSection

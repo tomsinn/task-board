@@ -6,6 +6,7 @@ use App\Http\Controllers\BoardController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SprintController;
 use App\Http\Controllers\TaskCommentController;
+use App\Http\Controllers\TaskSubtaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -26,6 +27,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::post('tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
             Route::delete('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->name('tasks.comments.destroy');
+
+            Route::post('tasks/{task}/subtasks', [TaskSubtaskController::class, 'store'])->name('tasks.subtasks.store');
+            Route::patch('tasks/{task}/subtasks/{subtask}/toggle', [TaskSubtaskController::class, 'toggle'])->name('tasks.subtasks.toggle');
+            Route::delete('tasks/{task}/subtasks/{subtask}', [TaskSubtaskController::class, 'destroy'])->name('tasks.subtasks.destroy');
 
             Route::patch('columns/reorder', [BoardController::class, 'reorderColumns'])->name('columns.reorder');
 

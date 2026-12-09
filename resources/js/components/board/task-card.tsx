@@ -1,4 +1,4 @@
-import { CalendarDays, Flag } from 'lucide-react';
+import { CalendarDays, CheckSquare, Flag } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useInitials } from '@/hooks/use-initials';
 import {
@@ -32,6 +32,11 @@ export function TaskCard({
     const TypeIcon = type.icon;
     const PriorityIcon = priority.icon;
     const overdue = isTaskOverdue(task.due_date, isCompleted);
+    const subtaskTotal = task.subtasks?.length ?? 0;
+    const subtaskCompleted =
+        task.subtasks?.filter((s) => s.is_completed).length ?? 0;
+    const allSubtasksComplete =
+        subtaskTotal > 0 && subtaskCompleted === subtaskTotal;
 
     return (
         <div
@@ -90,6 +95,20 @@ export function TaskCard({
                         >
                             <CalendarDays className="size-3" />
                             {task.due_date}
+                        </span>
+                    )}
+                    {subtaskTotal > 0 && (
+                        <span
+                            className={cn(
+                                'inline-flex shrink-0 items-center gap-1 text-xs',
+                                allSubtasksComplete
+                                    ? 'font-medium text-emerald-600'
+                                    : 'text-muted-foreground',
+                            )}
+                            data-testid={`task-card-subtasks-${task.id}`}
+                        >
+                            <CheckSquare className="size-3" />
+                            {subtaskCompleted}/{subtaskTotal}
                         </span>
                     )}
                 </div>
