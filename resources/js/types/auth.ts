@@ -1,3 +1,5 @@
+import type { AppNotificationsState } from './notifications';
+
 export type User = {
     id: number;
     name: string;
@@ -26,6 +28,7 @@ export type Passkey = {
 
 export interface PageProps {
     auth: Auth;
+    notifications?: AppNotificationsState;
     [key: string]: unknown;
 }
 

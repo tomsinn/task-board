@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, SquareKanban } from 'lucide-react';
+import {BookOpen, FolderGit2, LayoutGrid, ListChecks, SquareKanban} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -27,6 +27,11 @@ const mainNavItems: NavItem[] = [
         title: 'Board',
         href: boardRoutes.show.url(),
         icon: SquareKanban,
+    },
+    {
+        title: 'Backlog',
+        href: boardRoutes.backlog.url(),
+        icon: ListChecks,
     },
 ];
 

@@ -6,6 +6,9 @@ namespace App\Observers;
 
 use App\Actions\Task\RecordTaskActivityAction;
 use App\Models\Task;
+use App\Models\User;
+use App\Notifications\TaskAssignedNotification;
+use Illuminate\Support\Facades\Auth;
 
 final class TaskObserver
 {
@@ -17,6 +20,7 @@ final class TaskObserver
     public function created(Task $task): void
     {
         $this->recordTaskActivity->recordCreated($task);
+        $this->notifyAssignedUser($task);
     }
 
     /**
@@ -25,5 +29,36 @@ final class TaskObserver
     public function updated(Task $task): void
     {
         $this->recordTaskActivity->recordUpdated($task, $task->getOriginal());
+
+        if ($task->wasChanged('assignee_id')) {
+            $this->notifyAssignedUser($task);
+        }
+    }
+
+    /**
+     * Notify the assigned user about a task assignment, skipping unassigned
+     * tasks and self-assignments made by the acting user.
+     */
+    private function notifyAssignedUser(Task $task): void
+    {
+        $assigneeId = $task->assignee_id;
+
+        if ($assigneeId === null) {
+            return;
+        }
+
+        $actor = Auth::user();
+
+        if ($actor !== null && $actor->getKey() === (int) $assigneeId) {
+            return;
+        }
+
+        $assignee = User::find((int) $assigneeId);
+
+        if ($assignee === null) {
+            return;
+        }
+
+        $assignee->notify(new TaskAssignedNotification($task, $actor));
     }
 }

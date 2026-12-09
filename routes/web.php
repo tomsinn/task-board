@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SprintController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskSubtaskController;
@@ -14,7 +15,11 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
+    Route::patch('notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+
     Route::get('board/{project?}', [BoardController::class, 'show'])->name('board.show');
+    Route::get('backlog/{project?}', [SprintController::class, 'index'])->name('board.backlog');
 
     Route::prefix('board/{project}')
         ->name('board.')
@@ -34,7 +39,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::patch('columns/reorder', [BoardController::class, 'reorderColumns'])->name('columns.reorder');
 
-            Route::get('backlog', [SprintController::class, 'index'])->name('backlog');
             Route::post('sprints', [SprintController::class, 'store'])->name('sprints.store');
             Route::patch('sprints/{sprint}/start', [SprintController::class, 'start'])->name('sprints.start');
             Route::patch('sprints/{sprint}/complete', [SprintController::class, 'complete'])->name('sprints.complete');

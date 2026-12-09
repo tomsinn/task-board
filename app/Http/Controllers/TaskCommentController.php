@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Task\NotifyTaskCommentedAction;
 use App\Http\Requests\StoreTaskCommentRequest;
 use App\Models\Project;
 use App\Models\Task;
@@ -15,6 +16,8 @@ class TaskCommentController extends Controller
 {
     use AuthorizesRequests;
 
+    public function __construct(private readonly NotifyTaskCommentedAction $notifyTaskCommented) {}
+
     /**
      * Store a comment on a task displayed on the board.
      */
@@ -22,10 +25,12 @@ class TaskCommentController extends Controller
     {
         $this->authorize('updateBoard', $project);
 
-        $task->comments()->create([
+        $comment = $task->comments()->create([
             'user_id' => $request->user()->getKey(),
             'body' => $request->validated()['body'],
         ]);
+
+        $this->notifyTaskCommented->handle($task, $comment);
 
         return back();
     }
