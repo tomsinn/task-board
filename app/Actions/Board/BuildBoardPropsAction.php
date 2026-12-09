@@ -55,6 +55,7 @@ final class BuildBoardPropsAction
             'boardColumns.tasks.comments.author',
             'epics',
             'teams.users',
+            'activeSprint',
         ]);
 
         return [
@@ -64,6 +65,14 @@ final class BuildBoardPropsAction
                 'name' => $project->name,
                 'key' => $project->key,
                 'board_columns' => BoardColumnResource::collection($project->boardColumns)->resolve($request),
+                'active_sprint' => $project->activeSprint !== null ? [
+                    'id' => (int) $project->activeSprint->getKey(),
+                    'name' => $project->activeSprint->name,
+                    'goal' => $project->activeSprint->goal,
+                    'status' => $project->activeSprint->status->value,
+                    'starts_at' => $project->activeSprint->starts_at?->toDateString(),
+                    'ends_at' => $project->activeSprint->ends_at?->toDateString(),
+                ] : null,
             ],
             'epics' => $project->epics
                 ->map(fn (Epic $epic): array => [

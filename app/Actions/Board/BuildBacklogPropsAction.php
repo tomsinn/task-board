@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Board;
+
+use App\Enums\SprintStatus;
+use App\Http\Resources\BoardColumnResource;
+use App\Http\Resources\TaskResource;
+use App\Models\Epic;
+use App\Models\Project;
+use App\Models\Sprint;
+use App\Models\Team;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
+
+final class BuildBacklogPropsAction
+{
+    /**
+     * Build the Inertia page props for the backlog view.
+     *
+     * @param  Collection<int, Project>  $visibleProjects
+     * @return array{
+     *     projects: array<int, array{id: int, name: string, key: string}>,
+     *     currentProject: array{id: int, name: string, key: string},
+     *     activeSprint: array<string, mixed>|null,
+     *     planningSprints: array<int, array<string, mixed>>,
+     *     backlogTasks: array<int, array<string, mixed>>,
+     *     columns: array<int, array<string, mixed>>,
+     *     epics: array<int, array{id: int, name: string}>,
+     *     members: array<int, array{id: int, name: string}>,
+     *     canEdit: bool,
+     * }
+     */
+    public function execute(Request $request, User $user, Collection $visibleProjects, Project $project): array
+    {
+        $projectsList = $visibleProjects
+            ->map(fn (Project $item): array => [
+                'id' => (int) $item->getKey(),
+                'name' => $item->name,
+                'key' => $item->key,
+            ])
+            ->values()
+            ->all();
+
+        $project->loadMissing([
+            'boardColumns.tasks.assignee',
+            'boardColumns.tasks.reporter',
+            'boardColumns.tasks.epic',
+            'boardColumns.tasks.team',
+            'epics',
+            'teams.users',
+            'activeSprint',
+            'sprints',
+        ]);
+
+        return [
+            'projects' => $projectsList,
+            'currentProject' => [
+                'id' => (int) $project->getKey(),
+                'name' => $project->name,
+                'key' => $project->key,
+            ],
+            'activeSprint' => $project->activeSprint !== null ? $this->serializeSprint($project->activeSprint) : null,
+            'planningSprints' => $project->sprints
+                ->filter(fn (Sprint $sprint): bool => $sprint->status === SprintStatus::Planning)
+                ->values()
+                ->map(fn (Sprint $sprint): array => $this->serializeSprint($sprint))
+                ->all(),
+            'backlogTasks' => TaskResource::collection(
+                $project->tasks()
+                    ->whereNull('sprint_id')
+                    ->whereDoesntHave('boardColumn', fn (Builder $query): Builder => $query->where('is_completed', true))
+                    ->with(['assignee', 'epic', 'team', 'reporter'])
+                    ->orderBy('position')
+                    ->get()
+            )->resolve($request),
+            'columns' => BoardColumnResource::collection($project->boardColumns)->resolve($request),
+            'epics' => $project->epics
+                ->map(fn (Epic $epic): array => [
+                    'id' => (int) $epic->getKey(),
+                    'name' => $epic->name,
+                ])
+                ->values()
+                ->all(),
+            'members' => $this->extractMembers($project),
+            'canEdit' => $user->can('updateBoard', $project),
+        ];
+    }
+
+    /**
+     * Serialize a sprint for Inertia props.
+     *
+     * @return array<string, mixed>
+     */
+    private function serializeSprint(Sprint $sprint): array
+    {
+        return [
+            'id' => (int) $sprint->getKey(),
+            'name' => $sprint->name,
+            'goal' => $sprint->goal,
+            'status' => $sprint->status->value,
+            'starts_at' => $sprint->starts_at?->toDateString(),
+            'ends_at' => $sprint->ends_at?->toDateString(),
+        ];
+    }
+
+    /**
+     * Extract a sorted, unique list of members across all teams assigned to the project.
+     *
+     * @return array<int, array{id: int, name: string}>
+     */
+    private function extractMembers(Project $project): array
+    {
+        return $project->teams
+            ->flatMap(fn (Team $team): Collection => $team->users)
+            ->unique('id')
+            ->sortBy('name')
+            ->values()
+            ->map(fn (User $member): array => [
+                'id' => (int) $member->getKey(),
+                'name' => $member->name,
+            ])
+            ->all();
+    }
+}

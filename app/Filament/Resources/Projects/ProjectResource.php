@@ -9,6 +9,7 @@ use App\Filament\Resources\Projects\Pages\EditProject;
 use App\Filament\Resources\Projects\Pages\ListProjects;
 use App\Filament\Resources\Projects\RelationManagers\BoardColumnsRelationManager;
 use App\Filament\Resources\Projects\RelationManagers\EpicsRelationManager;
+use App\Filament\Resources\Projects\RelationManagers\SprintsRelationManager;
 use App\Filament\Resources\Projects\RelationManagers\TasksRelationManager;
 use App\Filament\Resources\Projects\RelationManagers\TeamsRelationManager;
 use App\Filament\Resources\Projects\Schemas\ProjectForm;
@@ -48,6 +49,7 @@ class ProjectResource extends Resource
             TeamsRelationManager::class,
             BoardColumnsRelationManager::class,
             EpicsRelationManager::class,
+            SprintsRelationManager::class,
             TasksRelationManager::class,
         ];
     }

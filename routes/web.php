@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SprintController;
 use App\Http\Controllers\TaskCommentController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->name('tasks.comments.destroy');
 
             Route::patch('columns/reorder', [BoardController::class, 'reorderColumns'])->name('columns.reorder');
+
+            Route::get('backlog', [SprintController::class, 'index'])->name('backlog');
+            Route::post('sprints', [SprintController::class, 'store'])->name('sprints.store');
+            Route::patch('sprints/{sprint}/start', [SprintController::class, 'start'])->name('sprints.start');
+            Route::patch('sprints/{sprint}/complete', [SprintController::class, 'complete'])->name('sprints.complete');
+            Route::patch('tasks/{task}/sprint', [SprintController::class, 'assignTask'])->name('tasks.sprint.update');
         });
 });
 

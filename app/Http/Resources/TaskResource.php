@@ -31,6 +31,7 @@ class TaskResource extends JsonResource
             'due_date' => $this->due_date?->format('Y-m-d'),
             'position' => (int) $this->position,
             'board_column_id' => $this->board_column_id !== null ? (int) $this->board_column_id : null,
+            'sprint_id' => $this->sprint_id !== null ? (int) $this->sprint_id : null,
             'epic_id' => $this->epic_id !== null ? (int) $this->epic_id : null,
             'team_id' => $this->team_id !== null ? (int) $this->team_id : null,
             'assignee_id' => $this->assignee_id !== null ? (int) $this->assignee_id : null,

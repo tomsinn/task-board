@@ -72,8 +72,9 @@ I recommend building Sprints & Backlog Planning first, followed by Activity Audi
 
 Recommended Roadmap for Business Domain Features
 
-Priority	Feature	Core Models & Changes	Business Value
-1. Sprints & Backlog	Time-boxed sprints (planning, active, completed) + a Backlog view for unassigned tasks	Sprint model (project_id, name, goal, starts_at, ends_at, status), nullable sprint_id on Task, Backlog page + active sprint filter on board/show	Separates unscheduled backlog items from active sprint work; enables sprint completion rollovers.
-2. Task Activity Log	Immutable audit trail of status moves, assignee changes, priority shifts, and edits	TaskActivity model (task_id, user_id, action, changes JSON) via TaskObserver, rendered in TaskDetailSheet	Gives managers and teammates full accountability on why a task moved or slipped.
-3. Subtasks / Checklists	Lightweight actionable steps inside a task card	Subtask model (task_id, title, is_completed, position), progress badge (2/5) on TaskCard	Breaks stories into granular daily steps without cluttering the main board columns.
-4. In-App Notifications	Alerts when a user is assigned a task, mentioned, or receives a comment	Laravel DatabaseNotification + bell popover in header (notifications table)	Keeps team members responsive without manually checking every board.
+Priority Feature Core Models & Changes Business Value
+
+1. Sprints & Backlog Time-boxed sprints (planning, active, completed) + a Backlog view for unassigned tasks Sprint model (project_id, name, goal, starts_at, ends_at, status), nullable sprint_id on Task, Backlog page + active sprint filter on board/show Separates unscheduled backlog items from active sprint work; enables sprint completion rollovers.
+2. Task Activity Log Immutable audit trail of status moves, assignee changes, priority shifts, and edits TaskActivity model (task_id, user_id, action, changes JSON) via TaskObserver, rendered in TaskDetailSheet Gives managers and teammates full accountability on why a task moved or slipped.
+3. Subtasks / Checklists Lightweight actionable steps inside a task card Subtask model (task_id, title, is_completed, position), progress badge (2/5) on TaskCard Breaks stories into granular daily steps without cluttering the main board columns.
+4. In-App Notifications Alerts when a user is assigned a task, mentioned, or receives a comment Laravel DatabaseNotification + bell popover in header (notifications table) Keeps team members responsive without manually checking every board.

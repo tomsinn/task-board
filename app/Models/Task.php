@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Auth;
  * @property-read Carbon|null $due_date
  * @property-read Collection<int, TaskComment> $comments
  */
-#[Fillable(['project_id', 'epic_id', 'team_id', 'assignee_id', 'reporter_id', 'board_column_id', 'key', 'title', 'description', 'priority', 'type', 'due_date', 'position'])]
+#[Fillable(['project_id', 'epic_id', 'team_id', 'assignee_id', 'reporter_id', 'board_column_id', 'sprint_id', 'key', 'title', 'description', 'priority', 'type', 'due_date', 'position'])]
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
@@ -105,6 +105,16 @@ class Task extends Model
     public function boardColumn(): BelongsTo
     {
         return $this->belongsTo(BoardColumn::class);
+    }
+
+    /**
+     * The sprint that the task belongs to, if any.
+     *
+     * @return BelongsTo<Sprint, $this>
+     */
+    public function sprint(): BelongsTo
+    {
+        return $this->belongsTo(Sprint::class);
     }
 
     /**
