@@ -41,3 +41,9 @@ sail composer ci:check
 ```bash
 sail composer ci:fix
 ```
+
+## Refresh Frontend
+
+```bash
+sail artisan wayfinder:generate
+```
