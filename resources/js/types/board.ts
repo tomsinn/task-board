@@ -39,6 +39,25 @@ export type BoardTaskComment = {
     author: BoardMember;
 };
 
+/**
+ * A single tracked field change stored on a task activity entry. Values are
+ * pre-resolved human-readable labels (or null) so history stays readable
+ * even if related records are deleted later.
+ */
+export type TaskActivityChange = {
+    field: string;
+    from: string | null;
+    to: string | null;
+};
+
+export type BoardTaskActivity = {
+    id: number;
+    action: 'created' | 'updated' | 'column_moved';
+    changes: TaskActivityChange[] | null;
+    created_at: string | null;
+    actor: BoardMember | null;
+};
+
 export type BoardTask = {
     id: number;
     key: string;
@@ -53,6 +72,7 @@ export type BoardTask = {
     epic_id: number | null;
     assignee_id: number | null;
     comments: BoardTaskComment[];
+    activities: BoardTaskActivity[];
     reporter: BoardMember | null;
     epic: BoardEpic | null;
     team: BoardTeam | null;

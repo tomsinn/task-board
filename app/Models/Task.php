@@ -6,8 +6,10 @@ namespace App\Models;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskType;
+use App\Observers\TaskObserver;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,8 +23,10 @@ use Illuminate\Support\Facades\Auth;
  * @property-read TaskType $type
  * @property-read Carbon|null $due_date
  * @property-read Collection<int, TaskComment> $comments
+ * @property-read Collection<int, TaskActivity> $activities
  */
 #[Fillable(['project_id', 'epic_id', 'team_id', 'assignee_id', 'reporter_id', 'board_column_id', 'sprint_id', 'key', 'title', 'description', 'priority', 'type', 'due_date', 'position'])]
+#[ObservedBy([TaskObserver::class])]
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
@@ -165,5 +169,15 @@ class Task extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(TaskComment::class)->oldest();
+    }
+
+    /**
+     * The activity entries recorded for the task, newest first.
+     *
+     * @return HasMany<TaskActivity, $this>
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(TaskActivity::class)->latest('id');
     }
 }

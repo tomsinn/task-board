@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Actions\Board;
 
+use App\Actions\Task\RecordTaskActivityAction;
 use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Support\Facades\DB;
 
 final class ReorderBoardTasksAction
 {
+    public function __construct(private readonly RecordTaskActivityAction $recordTaskActivity) {}
+
     /**
      * Move a task into a target column at a specific position (or at the end if null)
      * and re-sequence affected columns.
@@ -43,6 +46,8 @@ final class ReorderBoardTasksAction
             }
 
             if ($sourceColumnId !== null && $sourceColumnId !== $targetColumnId) {
+                $this->recordTaskActivity->recordColumnMoved($task, $sourceColumnId, $targetColumnId);
+
                 $this->resequenceColumn($project, $sourceColumnId);
             }
         });

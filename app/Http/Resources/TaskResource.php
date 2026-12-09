@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\Task;
+use App\Models\TaskActivity;
 use App\Models\TaskComment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -61,6 +62,21 @@ class TaskResource extends JsonResource
                             'id' => (int) $comment->author->getKey(),
                             'name' => $comment->author->name,
                         ],
+                    ])
+                    ->values()
+                    ->all()
+                : [],
+            'activities' => $this->relationLoaded('activities')
+                ? $this->activities
+                    ->map(fn (TaskActivity $activity): array => [
+                        'id' => (int) $activity->getKey(),
+                        'action' => $activity->action,
+                        'changes' => $activity->changes,
+                        'created_at' => $activity->created_at?->toIso8601String(),
+                        'actor' => $activity->actor !== null ? [
+                            'id' => (int) $activity->actor->getKey(),
+                            'name' => $activity->actor->name,
+                        ] : null,
                     ])
                     ->values()
                     ->all()

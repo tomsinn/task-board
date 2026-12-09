@@ -53,6 +53,7 @@ final class BuildBoardPropsAction
             'boardColumns.tasks.epic',
             'boardColumns.tasks.team',
             'boardColumns.tasks.comments.author',
+            'boardColumns.tasks.activities.actor',
             'epics',
             'teams.users',
             'activeSprint',

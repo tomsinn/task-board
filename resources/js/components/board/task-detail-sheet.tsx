@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
+import { TaskActivityTimeline } from '@/components/board/task-activity-timeline';
 import { TaskCommentsSection } from '@/components/board/task-comments-section';
 import { TaskDetailForm } from '@/components/board/task-detail-form';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -137,6 +138,10 @@ export function TaskDetailSheet({ projectId, task, board, onClose }: Props) {
                     projectId={projectId}
                     canEdit={board.canEdit}
                 />
+
+                <div className="border-t px-4 pt-4 pb-6">
+                    <TaskActivityTimeline activities={task.activities ?? []} />
+                </div>
             </SheetContent>
         </Sheet>
     );
