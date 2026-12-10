@@ -1,6 +1,7 @@
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { GlobalSearchDialog } from '@/components/global-search-dialog';
 import { NotificationsBell } from '@/components/notifications-bell';
+import { GlobalTimerWidget } from '@/components/time-tracking/global-timer-widget';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
@@ -16,6 +17,7 @@ export function AppSidebarHeader({
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
             <div className="ml-auto flex items-center gap-2">
+                <GlobalTimerWidget />
                 <GlobalSearchDialog />
                 <NotificationsBell />
             </div>

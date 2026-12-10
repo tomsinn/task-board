@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import {
     BookOpen,
+    Clock,
     FolderGit2,
     LayoutGrid,
     ListChecks,
@@ -21,6 +22,7 @@ import {
 } from '@/components/ui/sidebar';
 import boardRoutes from '@/routes/board';
 import { dashboard } from '@/routes';
+import timeEntriesRoutes from '@/routes/time-entries';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -38,6 +40,11 @@ const mainNavItems: NavItem[] = [
         title: 'Backlog',
         href: boardRoutes.backlog.url(),
         icon: ListChecks,
+    },
+    {
+        title: 'Time Tracking',
+        href: timeEntriesRoutes.index(),
+        icon: Clock,
     },
 ];
 

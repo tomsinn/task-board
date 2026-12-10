@@ -6,3 +6,4 @@ export type * from './search';
 export type * from './ui';
 export type * from './dashboard';
 export type * from './sprint';
+export type * from './time-tracking';

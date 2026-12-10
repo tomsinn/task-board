@@ -1,9 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, Menu } from 'lucide-react';
+import { BookOpen, Clock, Folder, LayoutGrid, Menu } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { GlobalSearchDialog } from '@/components/global-search-dialog';
+import { GlobalTimerWidget } from '@/components/time-tracking/global-timer-widget';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,6 +36,7 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useInitials } from '@/hooks/use-initials';
 import { cn, toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
+import timeEntriesRoutes from '@/routes/time-entries';
 import type { BreadcrumbItem, NavItem } from '@/types';
 
 type Props = {
@@ -46,6 +48,11 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Time Tracking',
+        href: timeEntriesRoutes.index(),
+        icon: Clock,
     },
 ];
 
@@ -179,6 +186,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                     </div>
 
                     <div className="ml-auto flex items-center space-x-2">
+                        <GlobalTimerWidget />
                         <NotificationsBell />
                         <div className="relative flex items-center space-x-1">
                             <GlobalSearchDialog variant="header" />
