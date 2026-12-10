@@ -1,5 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { BoardEmptyState } from '@/components/board/board-empty-state';
 import { BoardFilterBar } from '@/components/board/board-filter-bar';
 import { BoardNavToggle } from '@/components/board/board-nav-toggle';
@@ -8,6 +8,7 @@ import { KanbanColumn } from '@/components/board/kanban-column';
 import { ProjectSwitcher } from '@/components/board/project-switcher';
 import { TaskDetailSheet } from '@/components/board/task-detail-sheet';
 import { Button } from '@/components/ui/button';
+import { useBoardShortcuts } from '@/hooks/use-board-shortcuts';
 import { useKanbanBoard } from '@/hooks/use-kanban-board';
 import {
     DEFAULT_BOARD_FILTERS,
@@ -63,10 +64,21 @@ export default function BoardShow() {
         [board.columns, selectedTaskId],
     );
 
-    const openCreateSheet = (columnId: number | null): void => {
+    const openCreateSheet = useCallback((columnId: number | null): void => {
         setCreateColumnId(columnId);
         setCreateOpen(true);
-    };
+    }, []);
+
+    const handleShortcutCreateTask = useCallback((): void => {
+        openCreateSheet(null);
+    }, [openCreateSheet]);
+
+    // "C" opens the create task sheet while the board is interactive.
+    useBoardShortcuts({
+        canEdit: board.canEdit,
+        isBlocked: createOpen || selectedTask !== null,
+        onCreateTask: handleShortcutCreateTask,
+    });
 
     if (board.currentProject === null) {
         return (
@@ -99,6 +111,7 @@ export default function BoardShow() {
                         <Button
                             variant="outline"
                             onClick={() => openCreateSheet(null)}
+                            title="Create task (C)"
                             data-testid="board-create-task"
                         >
                             + Create task

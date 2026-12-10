@@ -16,10 +16,10 @@ type Props = {
 };
 
 export function ProjectSwitcher({
-                                    projects,
-                                    currentProject,
-                                    onSelectProject,
-                                }: Props) {
+    projects,
+    currentProject,
+    onSelectProject,
+}: Props) {
     const handleSelect = (value: string): void => {
         const projectId = Number(value);
 
