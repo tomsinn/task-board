@@ -1,5 +1,3 @@
-# Start Development Server
-
 ## Laravel Sail
 
 ```bash
