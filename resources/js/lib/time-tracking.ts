@@ -204,24 +204,44 @@ export function formatTimeOfDay(iso: string): string {
 }
 
 /**
- * Convert an ISO timestamp to the value accepted by an input of type
- * "datetime-local", e.g. "2026-12-10T14:30".
+ * Extract the local calendar date (YYYY-MM-DD) and clock time (HH:mm,
+ * 24-hour) from an ISO timestamp. When no timestamp is given (new manual
+ * entry), defaults to today's local date and an empty, optional time.
  */
-export function toDatetimeLocalValue(iso: string): string {
-    const date = new Date(iso);
+export function extractLocalDateAndTime(isoString?: string | null): {
+    date: string;
+    time: string;
+} {
+    const date =
+        isoString !== undefined && isoString !== null
+            ? new Date(isoString)
+            : new Date();
 
     if (Number.isNaN(date.getTime())) {
-        return '';
+        return { date: toLocalDateKey(new Date()), time: '' };
     }
 
-    return `${toLocalDateKey(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    return {
+        date: toLocalDateKey(date),
+        time: `${pad(date.getHours())}:${pad(date.getMinutes())}`,
+    };
 }
 
 /**
- * The current local time formatted for an input of type "datetime-local".
+ * Combine a YYYY-MM-DD date with an optional HH:mm time into an ISO
+ * timestamp. A blank time defaults to 09:00 local. Date-time strings
+ * without an offset are interpreted as local time, so the returned ISO
+ * string is the exact UTC instant of the local selection.
  */
-export function currentDatetimeLocalValue(): string {
-    return toDatetimeLocalValue(new Date().toISOString());
+export function combineDateAndOptionalTimeToIso(
+    date: string,
+    time?: string,
+): string {
+    const parsedTime = (time ?? '').trim().match(/^(\d{1,2}):(\d{2})$/);
+    const hours = parsedTime !== null ? Number(parsedTime[1]) : 9;
+    const minutes = parsedTime !== null ? Number(parsedTime[2]) : 0;
+
+    return new Date(`${date}T${pad(hours)}:${pad(minutes)}:00`).toISOString();
 }
 
 /**

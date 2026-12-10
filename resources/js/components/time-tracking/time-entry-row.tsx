@@ -45,7 +45,9 @@ export function TimeEntryRow({ entry, onEdit, onDelete }: Props) {
             )}
 
             <span className="hidden shrink-0 text-xs text-muted-foreground md:inline">
-                {formatTimeOfDay(entry.started_at)}
+                {entry.ended_at !== null
+                    ? `${formatTimeOfDay(entry.started_at)} \u2013 ${formatTimeOfDay(entry.ended_at)}`
+                    : formatTimeOfDay(entry.started_at)}
             </span>
 
             <span className="shrink-0 font-mono text-sm tabular-nums">

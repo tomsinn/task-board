@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import {
     Dialog,
     DialogContent,
@@ -139,37 +140,74 @@ export function TimeEntryFormDialog({
 
                     <div className="grid gap-1.5 sm:grid-cols-2">
                         <div className="grid gap-1.5">
-                            <Label htmlFor="entry-started-at">Started at</Label>
+                            <Label htmlFor="entry-date">Date</Label>
                             <Input
-                                id="entry-started-at"
-                                type="datetime-local"
-                                value={values.started_at}
+                                id="entry-date"
+                                type="date"
+                                required
+                                value={values.date}
                                 onChange={(event) =>
-                                    setValue('started_at', event.target.value)
+                                    setValue('date', event.target.value)
                                 }
                             />
-                            {errors.started_at !== undefined && (
+                            {errors.date !== undefined && (
                                 <p className="text-xs text-destructive">
-                                    {errors.started_at}
+                                    {errors.date}
                                 </p>
                             )}
                         </div>
                         <div className="grid gap-1.5">
-                            <Label htmlFor="entry-duration">Duration</Label>
-                            <Input
-                                id="entry-duration"
-                                value={values.duration}
-                                onChange={(event) =>
-                                    setValue('duration', event.target.value)
-                                }
-                                placeholder="1h 30m"
-                            />
-                            {errors.duration !== undefined && (
-                                <p className="text-xs text-destructive">
-                                    {errors.duration}
-                                </p>
-                            )}
+                            <Label htmlFor="entry-start-time">Start time</Label>
+                            <div className="flex items-center gap-1">
+                                <Input
+                                    id="entry-start-time"
+                                    type="time"
+                                    className="flex-1"
+                                    value={values.start_time}
+                                    onChange={(event) =>
+                                        setValue(
+                                            'start_time',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                                {values.start_time !== '' && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-8 shrink-0 text-muted-foreground hover:text-foreground"
+                                        onClick={() =>
+                                            setValue('start_time', '')
+                                        }
+                                        aria-label="Clear start time"
+                                        data-testid="time-entry-clear-start-time"
+                                    >
+                                        <X className="size-3.5" />
+                                    </Button>
+                                )}
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                Optional — defaults to 9:00 AM.
+                            </p>
                         </div>
+                    </div>
+
+                    <div className="grid gap-1.5">
+                        <Label htmlFor="entry-duration">Duration</Label>
+                        <Input
+                            id="entry-duration"
+                            value={values.duration}
+                            onChange={(event) =>
+                                setValue('duration', event.target.value)
+                            }
+                            placeholder="1h 30m"
+                        />
+                        {errors.duration !== undefined && (
+                            <p className="text-xs text-destructive">
+                                {errors.duration}
+                            </p>
+                        )}
                     </div>
 
                     <div className="flex items-center gap-2">

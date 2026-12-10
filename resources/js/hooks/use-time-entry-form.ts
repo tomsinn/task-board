@@ -3,10 +3,10 @@ import { useCallback, useEffect, useMemo } from 'react';
 import TimeEntryController from '@/actions/App/Http/Controllers/TimeEntryController';
 import { NONE_VALUE } from '@/lib/task-form';
 import {
-    currentDatetimeLocalValue,
+    combineDateAndOptionalTimeToIso,
+    extractLocalDateAndTime,
     formatDurationHuman,
     parseDurationInput,
-    toDatetimeLocalValue,
 } from '@/lib/time-tracking';
 import type {
     TimeEntry,
@@ -41,12 +41,15 @@ function buildTimeEntryFormValues(
     entry: TimeEntry | null,
     projects: TimerProject[],
 ): TimeEntryFormValues {
+    const { date, time } = extractLocalDateAndTime(entry?.started_at);
+
     if (entry !== null) {
         return {
             project_id: String(entry.project.id),
             task_id: entry.task !== null ? String(entry.task.id) : NONE_VALUE,
             description: entry.description ?? '',
-            started_at: toDatetimeLocalValue(entry.started_at),
+            date,
+            start_time: time,
             duration:
                 entry.duration_seconds > 0
                     ? formatDurationHuman(entry.duration_seconds)
@@ -61,7 +64,8 @@ function buildTimeEntryFormValues(
         project_id: firstProject !== null ? String(firstProject.id) : '',
         task_id: NONE_VALUE,
         description: '',
-        started_at: currentDatetimeLocalValue(),
+        date,
+        start_time: time,
         duration: '',
         is_billable: true,
     };
@@ -141,8 +145,8 @@ export function useTimeEntryForm({
                 return;
             }
 
-            if (form.data.started_at === '') {
-                form.setError('started_at', 'Enter when the work started.');
+            if (form.data.date === '') {
+                form.setError('date', 'Choose a date.');
 
                 return;
             }
@@ -157,7 +161,10 @@ export function useTimeEntryForm({
                     form.data.description.trim() === ''
                         ? null
                         : form.data.description.trim(),
-                started_at: form.data.started_at,
+                started_at: combineDateAndOptionalTimeToIso(
+                    form.data.date,
+                    form.data.start_time,
+                ),
                 duration_seconds: durationSeconds,
                 is_billable: form.data.is_billable,
             }));

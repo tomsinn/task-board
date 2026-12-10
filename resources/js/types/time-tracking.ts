@@ -142,13 +142,16 @@ export type TimeTrackingPageProps = PageProps & {
 
 /**
  * Form values for the log/edit time entry dialog. Select fields are kept
- * as strings for Radix Select compatibility.
+ * as strings for Radix Select compatibility. `date` is a YYYY-MM-DD key and
+ * `start_time` an optional HH:mm value; both are combined into an ISO
+ * `started_at` on submit.
  */
 export type TimeEntryFormValues = {
     project_id: string;
     task_id: string;
     description: string;
-    started_at: string;
+    date: string;
+    start_time: string;
     duration: string;
     is_billable: boolean;
 };

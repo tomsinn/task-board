@@ -97,14 +97,15 @@ test('a user can log time manually', function (): void {
         'project_id' => $project->getKey(),
         'task_id' => $task->getKey(),
         'description' => 'Fixed the login bug',
-        'started_at' => '2026-12-07 09:00:00',
+        'started_at' => '2026-12-07T09:00:00.000Z',
         'duration_seconds' => 3600,
         'is_billable' => false,
     ])->assertRedirect();
 
     $entry = TimeEntry::query()->where('user_id', $user->getKey())->firstOrFail();
 
-    expect($entry->ended_at?->toDateTimeString())->toBe('2026-12-07 10:00:00')
+    expect($entry->started_at?->toIso8601String())->toBe('2026-12-07T09:00:00+00:00')
+        ->and($entry->ended_at?->toIso8601String())->toBe('2026-12-07T10:00:00+00:00')
         ->and($entry->duration_seconds)->toBe(3600)
         ->and($entry->is_billable)->toBeFalse()
         ->and($entry->task_id)->toBe($task->getKey());
@@ -126,7 +127,7 @@ test('a user can update and delete their own time entry', function (): void {
         'project_id' => $project->getKey(),
         'task_id' => $task->getKey(),
         'description' => 'Updated description',
-        'started_at' => '2026-12-08 10:00:00',
+        'started_at' => '2026-12-08T10:00:00.000Z',
         'duration_seconds' => 7200,
         'is_billable' => true,
     ])->assertRedirect();
@@ -136,7 +137,8 @@ test('a user can update and delete their own time entry', function (): void {
     expect($entry->description)->toBe('Updated description')
         ->and($entry->task_id)->toBe($task->getKey())
         ->and($entry->duration_seconds)->toBe(7200)
-        ->and($entry->ended_at?->toDateTimeString())->toBe('2026-12-08 12:00:00');
+        ->and($entry->started_at?->toIso8601String())->toBe('2026-12-08T10:00:00+00:00')
+        ->and($entry->ended_at?->toIso8601String())->toBe('2026-12-08T12:00:00+00:00');
 
     $this->actingAs($user)->delete(route('time-entries.destroy', $entry))->assertRedirect();
 
