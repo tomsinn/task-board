@@ -2,21 +2,38 @@
 - Always read and follow `@AGENTS.md` and activate relevant domain skills in `**/skills/**` before writing code or tests.
 
 # Project Stack & Architecture
-- **Backend:** PHP 8.3+, Laravel 13, Filament v5 (`app/Filament`), Fortify auth, strict typing (`declare(strict_types=1);`).
+- **Backend:** PHP 8.5, Laravel 13, Filament v5 (`app/Filament`), Fortify auth, strict typing (`declare(strict_types=1);`).
 - **Packages:** Spatie Laravel Permission (`^8.5`) for roles/permissions (`teams => false`); Spatie Laravel Query Builder (`^7.3`) for API/list filtering, sorting, and includes.
-- **Frontend:** React + TypeScript with Inertia.js v3 (`@inertiajs/react`), Laravel Wayfinder (`laravel/wayfinder`) for type-safe route generation, and shadcn/ui (`resources/js/components/ui`) + Tailwind CSS.
-- **Environment:** Docker via Laravel Sail. Prefix all PHP, Artisan, Composer, and Pest commands with `./vendor/bin/sail` (e.g., `./vendor/bin/sail composer test`).
+- **Frontend:** React 19 + TypeScript with Inertia.js v3 (`@inertiajs/react`), Laravel Wayfinder (`laravel/wayfinder`) for type-safe route generation, and shadcn/ui (`resources/js/components/ui`) + Tailwind CSS v4.
+- **Environment:** Docker via Laravel Sail. Prefix all PHP, Artisan, Composer, Node, and Pest commands with `./vendor/bin/sail` (e.g., `./vendor/bin/sail composer test`).
 
 # Domain Model & Relationships
-- **Core Entities:** `Team`, `Project`, `Epic`, and `Task` (using PHP Enums `TaskStatus` and `TaskPriority` with strict typing).
-- **Relationships:**
+- **Core Entities:** `Team`, `Project`, `BoardColumn`, `Epic`, `Sprint`, `Task`, `TaskComment`, `TaskSubtask`, and `TaskActivity` (using PHP Enums `SprintStatus`, `TaskPriority`, and `TaskType` with strict typing).
+- **Relationships & Visibility:**
   - `Team` <-> `User` (`team_user` pivot) and `Team` <-> `Project` (`project_team` pivot).
-  - `Project` has many `Epics` and `Tasks`.
-  - `Task` belongs to `Project` (required) and has nullable `epic_id`, `team_id`, and `assignee_id` (`users.id`).
+  - `Project::visibleTo($user)` scopes projects to the user's team memberships (bypassed for `admin` and `super-admin` via `ProjectPolicy`). Board mutations authorize `updateBoard` on `$project`.
+  - `Project` has many `BoardColumns`, `Epics`, `Sprints` (with `activeSprint()` HasOne), and `Tasks`.
+  - `Task` belongs to `Project` (required) and has nullable `board_column_id`, `sprint_id`, `epic_id`, `team_id`, `assignee_id`, and `reporter_id` (`users.id`), plus `comments()`, `subtasks()` (ordered by `position`, `id`), and `activities()` (`latest('id')`).
+- **Observers & Notifications:**
+  - `Task` uses `#[ObservedBy([TaskObserver::class])]` to record `TaskActivity` audit entries and dispatch database notifications (`TaskAssignedNotification`, `TaskCommentedNotification`).
+  - Bulk query updates (`->update([...])`, such as in `ReorderBoardTasksAction`) bypass Eloquent model events—explicitly invoke `RecordTaskActivityAction` whenever bulk updates change tracked fields.
+
+# Backend & Frontend Architecture Patterns
+- **Thin Controllers & Single-Responsibility Actions:** Keep controllers focused on HTTP authorization (`$this->authorize(...)`), `FormRequest` validation, delegating domain logic/props assembly to `app/Actions/<Domain>/*Action.php` (`BuildBoardPropsAction`, `BuildBacklogPropsAction`, `BuildDashboardPropsAction`, `StartSprintAction`, `CompleteSprintAction`, etc.), and returning `Inertia::render(...)` or `back()`.
+- **Inertia Payload Serialization:** Always serialize models for Inertia props through `app/Http/Resources/*Resource.php` (never pass raw Eloquent models directly to Inertia) and eager-load all nested relations in `Build*PropsAction` to prevent N+1 queries.
+- **Route Model Binding & Optional Parameters:**
+  - Group project-nested mutation routes under `Route::prefix('board/{project}')->name('board.')->scopeBindings()` so cross-project child IDs automatically return `404`.
+  - On optional route parameters (`{project?}`, e.g. `board/{project?}` and `backlog/{project?}`), always check `$project !== null && $project->exists` because Laravel resolves omitted optional bindings to an unpersisted model instance (`exists === false`).
+- **Eloquent & Filament v5 Conventions:**
+  - Use PHP 8.4+ `#[Fillable([...])]` attributes and `protected function casts(): array` methods on all models.
+  - Place Filament relation managers under `app/Filament/Resources/<Resource>/RelationManagers/` and use unified `Filament\Schemas\Schema` for forms.
+- **Modular Frontend Structure:**
+  - Keep pages (`resources/js/pages/**/*.tsx`) as thin shells. Extract pure helpers/formatters into `resources/js/lib/*.ts`, Inertia mutations/state into `resources/js/hooks/use-*.ts`, and UI blocks into focused components under `resources/js/components/<domain>/`.
+  - Disable board drag-and-drop (`canDrag = false`) whenever quick filters or active-sprint filters are active so column position indices always match full-column server state.
 
 # Agent Workflow & Quality Gates
 1. **Explore & use Laravel Boost first:** Before writing migrations, queries, or routes, use `database-schema` to inspect live tables/columns, `list-routes` to check existing endpoints, and `search-docs` for Laravel 13 / Filament v5 / Inertia v3 APIs. Inspect `app/Filament`, `routes/web.php`, and `resources/js/` before creating files, and reuse existing shadcn/ui components.
-2. **Wayfinder & Inertia:** Use Wayfinder generated route actions/functions in React instead of hardcoding URLs. Pass page data via Inertia props rather than ad-hoc JSON endpoints unless requested.
+2. **Wayfinder & Inertia:** Use Wayfinder generated route actions/functions (`@/actions/...` and `@/routes/...`) in React instead of hardcoding URLs, and run `./vendor/bin/sail artisan wayfinder:generate` whenever `routes/web.php` changes. Pass page data via Inertia props (or `HandleInertiaRequests` shared props for global UI like `notifications`) rather than ad-hoc JSON endpoints unless requested.
 3. **Authorization & Queries:** Use Spatie Permission (`teams => false`—never use `setPermissionsTeamId()`; roles are global per user). Enforce project/team access in Laravel Policies via Eloquent relationships (`project_team` / `team_user`), and use `QueryBuilder::for(...)` for filtered/sorted index queries.
 4. **Tests:** Write tests using Pest (`tests/Feature`, `tests/Unit`)—never legacy PHPUnit class syntax. Chain multiple assertions in a single test using `->and(...)` instead of calling `expect()` multiple times or wrapping assertions in `array_map` (e.g., `expect($a)->toBe('one')->and($b)->toBe('two')`).
 5. **Run project scripts before finishing:**
