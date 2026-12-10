@@ -1,40 +1,105 @@
-# Project Overview & Key Features
+# B2B Project Management, Scrum & Time Tracking Suite
 
-Give a high-level summary of the B2B Kanban & Scrum capabilities so readers don't have to dig through code to see what's built:
+A full-stack B2B Kanban, Scrum, and Time Tracking workspace built with **Laravel 13**, **PHP 8.5**, **React 19**, **Inertia.js v3**, and **Filament v5**. Designed around strict modularity, type-safe routing, and single-responsibility backend actions.
 
-- Kanban Board: Drag-and-drop columns and tasks, WIP limits, quick filters, keyboard shortcuts (C, Cmd+K / Ctrl+K), and slide-over task drawers.
-- Scrum & Backlog: Sprint lifecycle management (planning, active, completed), rollover logic for unfinished tasks, and sprint filtering.
-- Task Collaboration: Checklists/subtasks with live progress, comment threads, human-readable activity audit logs, and real-time in-app notifications.
-- Workspace & Admin: Team-scoped project visibility, executive dashboard KPIs, and a Filament v5 admin panel (/admin).
+---
 
-# Tech Stack
+## Project Overview & Key Features
 
-Highlight the modern versions and architectural choices:
+### Kanban Board & Task Management
+* **Interactive Board (`board/{project?}`)**: Drag-and-drop columns and tasks with column WIP (Work-In-Progress) limits and quick filters (`BoardFilterBar`).
+* **Slide-Over Task Drawer (`TaskDetailSheet`)**: Inspect and update task details, checklists/subtasks with live progress indicators, threaded comments, and chronological activity logs without leaving the board.
+* **Keyboard Shortcuts & Global Search**: Quick-create tasks with `C` and search tasks, projects, and epics across visible teams from anywhere via `Cmd+K` / `Ctrl+K`.
 
-- Backend: PHP 8.5, Laravel 13, Filament v5, Fortify, Spatie Permission, Spatie Query Builder.
-- Frontend: React 19, TypeScript, Inertia.js v3, Tailwind CSS v4, shadcn/ui, Laravel Wayfinder.
-- Quality & Tooling: Laravel Sail (Docker), Pest, Larastan/PHPStan, Laravel Pint, ESLint + Prettier.
+### Scrum & Backlog Management
+* **Sprint Lifecycle (`backlog/{project?}`)**: Create, start, and complete sprints (`planning`, `active`, `completed`) with automatic enforcement of a single active sprint per project.
+* **Rollover & Filtering**: Roll unfinished tasks back to the backlog or into an upcoming planning sprint upon completion, and filter the active board by sprint.
 
-# Architecture Highlights
+### Time Tracking & Reporting
+* **Global Live Timer**: Start and stop a live ticking timer (`HH:MM:SS`) from the top navigation bar on any page, automatically stopping any previously running timer.
+* **Manual Time Logs & Weekly Timesheets (`time-entries`)**: Log or edit manual entries with date and optional start time, mark billable vs. non-billable hours, and review weekly totals and daily breakdowns.
 
-Briefly explain the patterns codified in .clinerules—this is especially helpful for onboarding collaborators or showcasing engineering rigor:
+### Collaboration, Workspace & Admin
+* **Audit Trail & Notifications**: Automatic human-readable activity logs (`TaskObserver`) and in-app database notifications for task assignments and comments.
+* **Team-Scoped Visibility & Dashboard (`dashboard`)**: Executive KPI cards, priority assigned-task queues, and project progress rollups scoped to user team memberships.
+* **Filament v5 Admin Panel (`/admin`)**: Full administrative management for teams, projects, board columns, epics, tasks, comments, and time entries.
 
-- Action-Driven Backend: Thin controllers delegating to single-responsibility Action classes and JsonResource serializers.
-- Type-Safe Routing: End-to-end route typing via Laravel Wayfinder.
-- Modular React: Thin page shells backed by custom Inertia hooks (use-*) and domain-grouped UI components.
+---
 
-# Local Setup & Seeded Credentials
+## Tech Stack
 
-Expand your current Sail section into a zero-to-running guide:
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | PHP 8.5, Laravel 13, Filament v5, Laravel Fortify, Spatie Permission, Spatie Query Builder |
+| **Frontend** | React 19, TypeScript, Inertia.js v3, Tailwind CSS v4, shadcn/ui, Laravel Wayfinder |
+| **Environment & QA** | Laravel Sail (Docker), Pest, Larastan / PHPStan, Laravel Pint, ESLint, Prettier |
 
-- Prerequisites (Docker Desktop, Composer/PHP or Sail alias).
-- First-time setup steps (cp .env.example .env, ./vendor/bin/sail up -d, composer install, npm install, key:generate, migrate:fresh --seed, wayfinder:generate).
-- Default seeded login credentials (if your DatabaseSeeder creates an admin/demo user) and URLs (http://localhost and http://localhost/admin).
+---
 
-# Development & CI Commands
+## Architecture Highlights
 
-Keep your existing cheat sheet organized into a clean reference table covering:
+This codebase enforces strict separation of concerns across both backend and frontend layers:
 
-- Dev server (sail composer run dev or sail npm run dev).
-- Code quality & testing (sail composer ci:fix, ci:check, lint, types:check, test).
-- Code generation (sail artisan wayfinder:generate).
+* **Thin Controllers & Single-Responsibility Actions**: Controllers handle policy authorization and typed `FormRequest` validation, delegating all business logic and prop assembly to dedicated `app/Actions/<Domain>/*Action.php` classes.
+* **Explicit Payload Serialization**: All Eloquent models passed to Inertia are serialized through `app/Http/Resources/*Resource.php` with eager-loaded relations to eliminate N+1 queries.
+* **End-to-End Type-Safe Routing**: Laravel Wayfinder generates TypeScript route and controller action helpers (`@/actions/...`, `@/routes/...`), eliminating hardcoded URLs.
+* **Modular React Architecture**: Pages (`resources/js/pages/**/*.tsx`) act as thin composition shells backed by framework-agnostic helpers (`resources/js/lib/*.ts`), custom Inertia state/mutation hooks (`resources/js/hooks/use-*.ts`), and domain-scoped UI components (`resources/js/components/<domain>/`).
+
+---
+
+## Local Setup (Laravel Sail)
+
+### Prerequisites
+* Docker Desktop (running)
+* PHP 8.4+ and Composer locally (or an existing `sail` shell alias: `alias sail='[ -f sail ] && sh sail || sh vendor/bin/sail'`)
+
+### First-Time Installation
+
+1. **Clone the repository and copy environment variables:**
+   ```bash
+   cp .env.example .env
+   ```
+
+2. **Install PHP dependencies and start Sail containers:**
+   ```bash
+   composer install
+   ./vendor/bin/sail up -d
+   ```
+
+3. **Generate the application key, run migrations with seed data, and install frontend packages:**
+   ```bash
+   ./vendor/bin/sail artisan key:generate
+   ./vendor/bin/sail artisan migrate:fresh --seed
+   ./vendor/bin/sail npm install
+   ```
+
+4. **Generate Wayfinder TypeScript routes and build frontend assets:**
+   ```bash
+   ./vendor/bin/sail artisan wayfinder:generate
+   ./vendor/bin/sail npm run build
+   ```
+
+### Application URLs & Seeded Accounts
+* **Workspace App:** `http://localhost`
+* **Filament Admin Panel:** `http://localhost/admin`
+* **Seeded Users:** Check `database/seeders/DatabaseSeeder.php` for default admin and team member credentials created by `migrate:fresh --seed`.
+
+---
+
+## Development & CI Commands
+
+All commands should be executed inside the Docker environment via `./vendor/bin/sail`:
+
+| Task | Command | Description |
+| :--- | :--- | :--- |
+| **Start Containers** | `./vendor/bin/sail up -d` | Start all Docker services in detached mode |
+| **Stop Containers** | `./vendor/bin/sail down` | Stop and remove running Sail containers |
+| **Dev Server (Full)** | `./vendor/bin/sail composer run dev` | Run Vite, queue worker, and log tail concurrently |
+| **Dev Server (Vite)** | `./vendor/bin/sail npm run dev` | Start the Vite frontend dev server with HMR |
+| **Reset Database** | `./vendor/bin/sail artisan migrate:fresh --seed` | Drop all tables, re-run migrations, and seed demo data |
+| **Wayfinder Sync** | `./vendor/bin/sail artisan wayfinder:generate` | Regenerate TypeScript route definitions after editing `routes/web.php` |
+| **Format Code** | `./vendor/bin/sail composer lint` | Auto-format PHP files using Laravel Pint |
+| **Static Analysis** | `./vendor/bin/sail composer types:check` | Run Larastan / PHPStan static analysis |
+| **Run Test Suite** | `./vendor/bin/sail artisan test` | Execute all Pest feature and unit tests |
+| **CI Check (Read-Only)** | `./vendor/bin/sail composer ci:check` | Verify formatting, ESLint/Prettier, `tsc`, PHPStan, and Pest tests |
+| **CI Fix (Auto-Format)** | `./vendor/bin/sail composer ci:fix` | Auto-fix formatting/linting and run full type checks and Pest tests |
