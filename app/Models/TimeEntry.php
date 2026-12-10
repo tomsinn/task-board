@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Database\Factories\TimeEntryFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property-read Carbon $started_at
+ * @property-read Carbon|null $ended_at
+ * @property-read User|null $user
+ * @property-read Project $project
+ * @property-read Task|null $task
+ */
+#[Fillable(['user_id', 'project_id', 'task_id', 'description', 'started_at', 'ended_at', 'duration_seconds', 'is_billable'])]
+class TimeEntry extends Model
+{
+    /** @use HasFactory<TimeEntryFactory> */
+    use HasFactory;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'started_at' => 'datetime',
+            'ended_at' => 'datetime',
+            'duration_seconds' => 'integer',
+            'is_billable' => 'boolean',
+        ];
+    }
+
+    /**
+     * Scope a query to only include entries with a running timer.
+     *
+     * @param  Builder<TimeEntry>  $query
+     * @return Builder<TimeEntry>
+     */
+    #[Scope]
+    protected function running(Builder $query): Builder
+    {
+        return $query->whereNull('ended_at');
+    }
+
+    /**
+     * Determine whether the timer for this entry is still running.
+     */
+    public function isRunning(): bool
+    {
+        return $this->ended_at === null;
+    }
+
+    /**
+     * The user who tracked the time.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The project the time was tracked against.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * The task the time was tracked against, if any.
+     *
+     * @return BelongsTo<Task, $this>
+     */
+    public function task(): BelongsTo
+    {
+        return $this->belongsTo(Task::class);
+    }
+}

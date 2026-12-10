@@ -9,6 +9,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SprintController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskSubtaskController;
+use App\Http\Controllers\TimeEntryController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -47,6 +48,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('sprints/{sprint}/complete', [SprintController::class, 'complete'])->name('sprints.complete');
             Route::patch('tasks/{task}/sprint', [SprintController::class, 'assignTask'])->name('tasks.sprint.update');
         });
+
+    Route::prefix('time-entries')->name('time-entries.')->group(function () {
+        Route::get('/', [TimeEntryController::class, 'index'])->name('index');
+        Route::post('/', [TimeEntryController::class, 'store'])->name('store');
+        Route::post('start', [TimeEntryController::class, 'start'])->name('start');
+        Route::patch('{timeEntry}', [TimeEntryController::class, 'update'])->name('update');
+        Route::post('{timeEntry}/stop', [TimeEntryController::class, 'stop'])->name('stop');
+        Route::delete('{timeEntry}', [TimeEntryController::class, 'destroy'])->name('destroy');
+    });
 });
 
 require __DIR__.'/settings.php';

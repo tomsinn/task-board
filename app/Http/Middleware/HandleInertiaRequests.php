@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Http\Resources\TimeEntryResource;
+use App\Models\Project;
+use App\Models\Task;
+use App\Models\TimeEntry;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Middleware;
@@ -54,9 +59,69 @@ class HandleInertiaRequests extends Middleware
 
         if ($user !== null) {
             $shared['notifications'] = $this->notifications($user);
+            $shared['activeTimer'] = $this->activeTimer($request, $user);
+            $shared['timerProjects'] = $this->timerProjects($user);
         }
 
         return $shared;
+    }
+
+    /**
+     * Build the shared active timer payload for a user.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function activeTimer(Request $request, User $user): ?array
+    {
+        $entry = TimeEntry::query()
+            ->running()
+            ->where('user_id', $user->getKey())
+            ->with(['project', 'task', 'user'])
+            ->latest('started_at')
+            ->first();
+
+        return $entry !== null ? (array) TimeEntryResource::make($entry)->resolve($request) : null;
+    }
+
+    /**
+     * Build the lightweight projects and open tasks payload for quick timer starts.
+     *
+     * @return array<int, array{id: int, name: string, key: string, tasks: array<int, array{id: int, key: string|null, title: string}>}>
+     */
+    private function timerProjects(User $user): array
+    {
+        $projects = Project::query()
+            ->visibleTo($user)
+            ->orderBy('name')
+            ->get(['id', 'name', 'key']);
+
+        $tasks = Task::query()
+            ->select(['id', 'project_id', 'key', 'title'])
+            ->whereIn('project_id', $projects->pluck('id'))
+            ->where(fn (Builder $query): Builder => $query
+                ->whereNull('board_column_id')
+                ->orWhereHas('boardColumn', fn (Builder $columnQuery): Builder => $columnQuery->where('is_completed', false)))
+            ->orderBy('title')
+            ->get()
+            ->groupBy('project_id');
+
+        return $projects
+            ->map(fn (Project $project): array => [
+                'id' => (int) $project->getKey(),
+                'name' => $project->name,
+                'key' => $project->key,
+                'tasks' => $tasks
+                    ->get($project->getKey(), collect())
+                    ->map(fn (Task $task): array => [
+                        'id' => (int) $task->getKey(),
+                        'key' => $task->key,
+                        'title' => $task->title,
+                    ])
+                    ->values()
+                    ->all(),
+            ])
+            ->values()
+            ->all();
     }
 
     /**

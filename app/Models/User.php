@@ -49,6 +49,16 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
     }
 
     /**
+     * The time entries tracked by the user.
+     *
+     * @return HasMany<TimeEntry, $this>
+     */
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class);
+    }
+
+    /**
      * Determines what roles can access admin panel.
      */
     public function canAccessPanel(Panel $panel): bool

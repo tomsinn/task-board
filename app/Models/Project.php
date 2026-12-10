@@ -135,6 +135,16 @@ class Project extends Model
     }
 
     /**
+     * The time entries logged against the project.
+     *
+     * @return HasMany<TimeEntry, $this>
+     */
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class);
+    }
+
+    /**
      * Generate a unique 3-4 character uppercase key from the project name.
      */
     public function generateUniqueKey(): string
