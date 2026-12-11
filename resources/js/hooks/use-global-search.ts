@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
 import SearchController from '@/actions/App/Http/Controllers/SearchController';
 import boardRoutes from '@/routes/board';
-import type { GlobalSearchResults } from '@/types';
+import type { GlobalSearchResults, GlobalSearchWiki } from '@/types';
 
 const MIN_QUERY_LENGTH = 2;
 
@@ -12,6 +12,7 @@ const EMPTY_RESULTS: GlobalSearchResults = {
     projects: [],
     epics: [],
     tasks: [],
+    wiki: [],
 };
 
 export type UseGlobalSearchReturn = {
@@ -22,13 +23,15 @@ export type UseGlobalSearchReturn = {
     results: GlobalSearchResults;
     isSearching: boolean;
     selectResult: (projectId: number) => void;
+    selectWikiResult: (page: GlobalSearchWiki) => void;
 };
 
 /**
  * Owns the global search command palette state: a Cmd/Ctrl+K keydown toggle,
- * a debounced fetch of the matching projects/epics/tasks, and navigation to
- * the board of a selected result's project. Closing the palette resets the
- * query and results.
+ * a debounced fetch of the matching projects/epics/tasks/wiki pages, and
+ * navigation to a selected result (board for project-scoped results, wiki
+ * page view for wiki results). Closing the palette resets the query and
+ * results.
  */
 export function useGlobalSearch(): UseGlobalSearchReturn {
     const [open, setOpen] = useState(false);
@@ -106,6 +109,11 @@ export function useGlobalSearch(): UseGlobalSearchReturn {
         router.visit(boardRoutes.show.url({ project: projectId }));
     }, []);
 
+    const selectWikiResult = useCallback((page: GlobalSearchWiki): void => {
+        setOpen(false);
+        router.visit(page.url);
+    }, []);
+
     return {
         open,
         setOpen,
@@ -114,5 +122,6 @@ export function useGlobalSearch(): UseGlobalSearchReturn {
         results,
         isSearching,
         selectResult,
+        selectWikiResult,
     };
 }

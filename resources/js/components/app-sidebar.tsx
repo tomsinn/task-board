@@ -5,6 +5,7 @@ import {
     FolderGit2,
     LayoutGrid,
     ListChecks,
+    NotebookPen,
     SquareKanban,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -23,6 +24,7 @@ import {
 import boardRoutes from '@/routes/board';
 import { dashboard } from '@/routes';
 import timeEntriesRoutes from '@/routes/time-entries';
+import wikiRoutes from '@/routes/wiki';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -45,6 +47,11 @@ const mainNavItems: NavItem[] = [
         title: 'Time Tracking',
         href: timeEntriesRoutes.index(),
         icon: Clock,
+    },
+    {
+        title: 'Wiki',
+        href: wikiRoutes.index(),
+        icon: NotebookPen,
     },
 ];
 

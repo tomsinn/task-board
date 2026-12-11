@@ -1,4 +1,4 @@
-import { BookOpen, Folder, Search, SquareKanban } from 'lucide-react';
+import { BookOpen, FileText, Folder, Search, SquareKanban } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,8 +34,9 @@ function GroupLabel({ children }: { children: string }) {
 
 /**
  * Global search command palette: opens on Cmd/Ctrl+K (or the trigger button)
- * and shows matching projects, epics, and tasks across every project visible
- * to the user. Selecting a result visits the matching project's board.
+ * and shows matching projects, epics, tasks, and wiki pages across everything
+ * visible to the user. Selecting a result visits the matching board or wiki
+ * page.
  */
 export function GlobalSearchDialog({ variant = 'sidebar' }: Props) {
     const {
@@ -46,12 +47,16 @@ export function GlobalSearchDialog({ variant = 'sidebar' }: Props) {
         results,
         isSearching,
         selectResult,
+        selectWikiResult,
     } = useGlobalSearch();
 
     const trimmed = query.trim();
     const hasQuery = trimmed.length >= MIN_QUERY_LENGTH;
     const totalResults =
-        results.projects.length + results.epics.length + results.tasks.length;
+        results.projects.length +
+        results.epics.length +
+        results.tasks.length +
+        results.wiki.length;
 
     return (
         <>
@@ -83,8 +88,8 @@ export function GlobalSearchDialog({ variant = 'sidebar' }: Props) {
                 <DialogContent className="top-[15%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
                     <DialogTitle className="sr-only">Search</DialogTitle>
                     <DialogDescription className="sr-only">
-                        Search projects, epics, and tasks across your visible
-                        projects.
+                        Search projects, epics, tasks, and wiki pages across
+                        everything visible to you.
                     </DialogDescription>
                     <div className="flex items-center gap-2 border-b px-4">
                         <Search className="size-4 shrink-0 text-muted-foreground" />
@@ -92,7 +97,7 @@ export function GlobalSearchDialog({ variant = 'sidebar' }: Props) {
                             autoFocus
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Search projects, epics, and tasks…"
+                            placeholder="Search projects, epics, tasks, wiki…"
                             className="border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                         />
                         {isSearching && hasQuery && (
@@ -205,6 +210,29 @@ export function GlobalSearchDialog({ variant = 'sidebar' }: Props) {
                                                 >
                                                     {task.project_key}
                                                 </Badge>
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                                {results.wiki.length > 0 && (
+                                    <div>
+                                        <GroupLabel>Wiki</GroupLabel>
+                                        {results.wiki.map((page) => (
+                                            <button
+                                                key={page.id}
+                                                type="button"
+                                                className={resultRowClassName}
+                                                onClick={() =>
+                                                    selectWikiResult(page)
+                                                }
+                                            >
+                                                <FileText className="size-4 shrink-0 text-muted-foreground" />
+                                                <span className="flex-1 truncate">
+                                                    {page.title}
+                                                </span>
+                                                <span className="shrink-0 text-xs text-muted-foreground">
+                                                    {page.team_name}
+                                                </span>
                                             </button>
                                         ))}
                                     </div>

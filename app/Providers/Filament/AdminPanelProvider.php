@@ -61,6 +61,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Access Control')
                     ->collapsed(),
                 NavigationGroup::make('Project Management'),
+                NavigationGroup::make('Knowledge Base'),
             ]);
     }
 }

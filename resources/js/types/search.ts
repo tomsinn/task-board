@@ -26,8 +26,18 @@ export type GlobalSearchTask = {
     column_name: string | null;
 };
 
+export type GlobalSearchWiki = {
+    id: number;
+    title: string;
+    slug: string;
+    team_id: number;
+    team_name: string;
+    url: string;
+};
+
 export type GlobalSearchResults = {
     projects: GlobalSearchProject[];
     epics: GlobalSearchEpic[];
     tasks: GlobalSearchTask[];
+    wiki: GlobalSearchWiki[];
 };
