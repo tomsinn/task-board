@@ -1,6 +1,8 @@
 import { Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { ClientFormDialog } from '@/components/invoicing/client-form-dialog';
+import { ClientsPanel } from '@/components/invoicing/clients-panel';
 import { GenerateInvoiceDialog } from '@/components/invoicing/generate-invoice-dialog';
 import { InvoicesTable } from '@/components/invoicing/invoices-table';
 import { InvoicingSummaryBar } from '@/components/invoicing/invoicing-summary-bar';
@@ -15,7 +17,12 @@ import {
 } from '@/components/ui/select';
 import { useInvoicingFilter } from '@/hooks/use-invoicing-filter';
 import invoicesRoutes from '@/routes/invoices';
-import type { InvoiceStatus, InvoicingIndexProps } from '@/types/invoicing';
+import type { PageProps } from '@/types';
+import type {
+    Client,
+    InvoiceStatus,
+    InvoicingIndexProps,
+} from '@/types/invoicing';
 
 const STATUS_ALL = 'all';
 
@@ -29,8 +36,24 @@ const STATUS_OPTIONS: { value: InvoiceStatus; label: string }[] = [
 export default function Invoices() {
     const { clients, projects, unbilled_entries, unbilled_totals, invoices } =
         usePage<InvoicingIndexProps>().props;
+    const { teams } = usePage<PageProps>().props;
     const { status, setStatus } = useInvoicingFilter();
     const [generateOpen, setGenerateOpen] = useState(false);
+    const [clientDialogOpen, setClientDialogOpen] = useState(false);
+    const [editingClient, setEditingClient] = useState<Client | null>(null);
+
+    const openEditDialog = (client: Client): void => {
+        setEditingClient(client);
+        setClientDialogOpen(true);
+    };
+
+    const closeClientDialog = (open: boolean): void => {
+        setClientDialogOpen(open);
+
+        if (!open) {
+            setEditingClient(null);
+        }
+    };
 
     return (
         <>
@@ -75,6 +98,14 @@ export default function Invoices() {
                             </Select>
                         </div>
                         <Button
+                            variant="outline"
+                            onClick={() => closeClientDialog(true)}
+                            data-testid="new-client-button"
+                        >
+                            <Plus className="size-4" />
+                            New client
+                        </Button>
+                        <Button
                             onClick={() => setGenerateOpen(true)}
                             disabled={unbilled_entries.length === 0}
                             data-testid="generate-invoice-button"
@@ -90,7 +121,17 @@ export default function Invoices() {
                     invoices={invoices}
                 />
 
-                <InvoicesTable invoices={invoices} />
+                <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                    <InvoicesTable invoices={invoices} />
+                    <ClientsPanel clients={clients} onEdit={openEditDialog} />
+                </div>
+
+                <ClientFormDialog
+                    open={clientDialogOpen}
+                    onOpenChange={closeClientDialog}
+                    teams={teams ?? []}
+                    client={editingClient}
+                />
 
                 <GenerateInvoiceDialog
                     open={generateOpen}
@@ -98,6 +139,7 @@ export default function Invoices() {
                     clients={clients}
                     projects={projects}
                     entries={unbilled_entries}
+                    teams={teams ?? []}
                 />
             </div>
         </>

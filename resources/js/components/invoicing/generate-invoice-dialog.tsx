@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import {
     Dialog,
     DialogContent,
@@ -17,9 +19,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { ClientFormDialog } from '@/components/invoicing/client-form-dialog';
 import { useInvoiceGenerator } from '@/hooks/use-invoice-generator';
 import { formatCents, formatInvoiceDate } from '@/lib/invoicing';
 import { formatDurationHuman } from '@/lib/time-tracking';
+import type { SharedTeam } from '@/types/auth';
 import type {
     Client,
     InvoicingProjectOption,
@@ -32,6 +36,7 @@ type Props = {
     clients: Client[];
     projects: InvoicingProjectOption[];
     entries: UnbilledTimeEntry[];
+    teams: SharedTeam[];
 };
 
 const NO_PROJECT = 'none';
@@ -47,7 +52,9 @@ export function GenerateInvoiceDialog({
     clients,
     projects,
     entries,
+    teams,
 }: Props) {
+    const [createClientOpen, setCreateClientOpen] = useState(false);
     const {
         values,
         errors,
@@ -87,26 +94,52 @@ export function GenerateInvoiceDialog({
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-1.5">
                             <Label htmlFor="invoice-client">Client</Label>
-                            <Select
-                                value={values.client_id}
-                                onValueChange={(value) =>
-                                    setValue('client_id', value)
-                                }
-                            >
-                                <SelectTrigger id="invoice-client">
-                                    <SelectValue placeholder="Select a client" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {clients.map((client) => (
-                                        <SelectItem
-                                            key={client.id}
-                                            value={String(client.id)}
-                                        >
-                                            {client.company_name ?? client.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            {clients.length === 0 ? (
+                                <div
+                                    className="grid gap-2 rounded-md border border-dashed px-3 py-4 text-center"
+                                    data-testid="generator-no-clients"
+                                >
+                                    <p className="text-sm text-muted-foreground">
+                                        No clients yet. Create one to bill this
+                                        time.
+                                    </p>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        className="justify-self-center"
+                                        onClick={() =>
+                                            setCreateClientOpen(true)
+                                        }
+                                        data-testid="create-first-client-button"
+                                    >
+                                        <Plus className="size-4" />
+                                        Create your first client
+                                    </Button>
+                                </div>
+                            ) : (
+                                <Select
+                                    value={values.client_id}
+                                    onValueChange={(value) =>
+                                        setValue('client_id', value)
+                                    }
+                                >
+                                    <SelectTrigger id="invoice-client">
+                                        <SelectValue placeholder="Select a client" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {clients.map((client) => (
+                                            <SelectItem
+                                                key={client.id}
+                                                value={String(client.id)}
+                                            >
+                                                {client.company_name ??
+                                                    client.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            )}
                             {errors.client_id !== undefined && (
                                 <p className="text-xs text-destructive">
                                     {errors.client_id}
@@ -365,6 +398,12 @@ export function GenerateInvoiceDialog({
                         </Button>
                     </DialogFooter>
                 </form>
+
+                <ClientFormDialog
+                    open={createClientOpen}
+                    onOpenChange={setCreateClientOpen}
+                    teams={teams}
+                />
             </DialogContent>
         </Dialog>
     );

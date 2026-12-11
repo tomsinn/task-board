@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import InvoiceController from '@/actions/App/Http/Controllers/InvoiceController';
 import {
+    centsToDollarsInput,
     dollarsToCents,
     estimateInvoicePreview,
     percentToBps,
@@ -101,11 +102,33 @@ export function useInvoiceGenerator({
             key: K,
             value: InvoiceGeneratorFormValues[K],
         ): void => {
-            form.setData((current) => ({ ...current, [key]: value }));
+            form.setData((current) => {
+                const next = { ...current, [key]: value };
+
+                // Pre-fill the hourly rate override with the selected
+                // client's default rate so the live preview reflects it
+                // immediately, unless the user already typed an override.
+                if (key === 'client_id' && current.rate_dollars === '') {
+                    const client = clients.find(
+                        (candidate) => candidate.id === Number(value),
+                    );
+
+                    if (
+                        client !== undefined &&
+                        client.default_hourly_rate_cents > 0
+                    ) {
+                        next.rate_dollars = centsToDollarsInput(
+                            client.default_hourly_rate_cents,
+                        );
+                    }
+                }
+
+                return next;
+            });
             form.clearErrors(key);
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [],
+        [clients],
     );
 
     const toggleEntry = useCallback((entryId: number): void => {

@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             TeamSeeder::class,
             ProjectSeeder::class,
+            ClientSeeder::class,
             EpicSeeder::class,
             TaskSeeder::class,
         ]);
