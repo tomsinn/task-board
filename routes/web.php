@@ -10,6 +10,7 @@ use App\Http\Controllers\SprintController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskSubtaskController;
 use App\Http\Controllers\TimeEntryController;
+use App\Http\Controllers\WikiPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -56,6 +57,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('{timeEntry}', [TimeEntryController::class, 'update'])->name('update');
         Route::post('{timeEntry}/stop', [TimeEntryController::class, 'stop'])->name('stop');
         Route::delete('{timeEntry}', [TimeEntryController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('wiki')->name('wiki.')->group(function () {
+        Route::get('/', [WikiPageController::class, 'index'])->name('index');
+        Route::post('/', [WikiPageController::class, 'store'])->name('store');
+        Route::patch('{wikiPage}', [WikiPageController::class, 'update'])->name('update');
+        Route::delete('{wikiPage}', [WikiPageController::class, 'destroy'])->name('destroy');
     });
 });
 

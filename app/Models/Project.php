@@ -145,6 +145,16 @@ class Project extends Model
     }
 
     /**
+     * The wiki pages scoped to the project.
+     *
+     * @return HasMany<WikiPage, $this>
+     */
+    public function wikiPages(): HasMany
+    {
+        return $this->hasMany(WikiPage::class);
+    }
+
+    /**
      * Generate a unique 3-4 character uppercase key from the project name.
      */
     public function generateUniqueKey(): string

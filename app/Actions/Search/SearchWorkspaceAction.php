@@ -8,6 +8,7 @@ use App\Models\Epic;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use App\Models\WikiPage;
 use Illuminate\Database\Eloquent\Builder;
 
 final class SearchWorkspaceAction
@@ -20,8 +21,10 @@ final class SearchWorkspaceAction
 
     private const TASK_LIMIT = 8;
 
+    private const WIKI_LIMIT = 5;
+
     /**
-     * Search projects, epics, and tasks visible to the given user.
+     * Search projects, epics, tasks, and wiki pages visible to the given user.
      *
      * Queries shorter than two characters return empty result groups.
      *
@@ -29,6 +32,7 @@ final class SearchWorkspaceAction
      *     projects: array<int, array{id: int, name: string, key: string}>,
      *     epics: array<int, array{id: int, name: string, project_id: int, project_name: string, project_key: string}>,
      *     tasks: array<int, array{id: int, key: string, title: string, type: string, priority: string, project_id: int, project_name: string, project_key: string, column_name: string|null}>,
+     *     wiki: array<int, array{id: int, title: string, slug: string, team_id: int, team_name: string, url: string}>,
      * }
      */
     public function execute(User $user, string $query): array
@@ -40,6 +44,7 @@ final class SearchWorkspaceAction
                 'projects' => [],
                 'epics' => [],
                 'tasks' => [],
+                'wiki' => [],
             ];
         }
 
@@ -102,10 +107,31 @@ final class SearchWorkspaceAction
             ])
             ->all();
 
+        $wikiPages = WikiPage::query()
+            ->visibleTo($user)
+            ->where(fn (Builder $query): Builder => $query
+                ->where('title', 'like', $like)
+                ->orWhere('slug', 'like', $like)
+                ->orWhere('content', 'like', $like))
+            ->with('team:id,name')
+            ->orderBy('title')
+            ->limit(self::WIKI_LIMIT)
+            ->get()
+            ->map(fn (WikiPage $page): array => [
+                'id' => (int) $page->getKey(),
+                'title' => $page->title,
+                'slug' => $page->slug,
+                'team_id' => (int) $page->team_id,
+                'team_name' => $page->team->name,
+                'url' => route('wiki.index', ['team_id' => $page->team_id, 'page' => $page->slug]),
+            ])
+            ->all();
+
         return [
             'projects' => $projects,
             'epics' => $epics,
             'tasks' => $tasks,
+            'wiki' => $wikiPages,
         ];
     }
 

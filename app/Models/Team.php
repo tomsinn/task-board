@@ -47,4 +47,14 @@ class Team extends Model
     {
         return $this->hasMany(Task::class);
     }
+
+    /**
+     * The wiki pages that belong to the team.
+     *
+     * @return HasMany<WikiPage, $this>
+     */
+    public function wikiPages(): HasMany
+    {
+        return $this->hasMany(WikiPage::class);
+    }
 }
