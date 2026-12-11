@@ -25,6 +25,12 @@ class ProjectsTable
                     ->searchable()
                     ->sortable(),
 
+                TextColumn::make('client.name')
+                    ->label('Client')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(),
+
                 TextColumn::make('teams_count')
                     ->counts('teams')
                     ->label('Teams')

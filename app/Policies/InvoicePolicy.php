@@ -21,9 +21,9 @@ class InvoicePolicy
         return $this->isMemberOfTeam($user, (int) $invoice->team_id);
     }
 
-    public function create(User $user, Team $team): bool
+    public function create(User $user, ?Team $team = null): bool
     {
-        return $this->isMemberOfTeam($user, (int) $team->getKey());
+        return $this->isAdmin($user) || ($team !== null && $this->isMemberOfTeam($user, (int) $team->getKey()));
     }
 
     /**

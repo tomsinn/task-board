@@ -20,9 +20,9 @@ class ClientPolicy
         return $this->isMemberOfTeam($user, (int) $client->team_id);
     }
 
-    public function create(User $user, Team $team): bool
+    public function create(User $user, ?Team $team = null): bool
     {
-        return $this->isMemberOfTeam($user, (int) $team->getKey());
+        return $this->isAdmin($user) || ($team !== null && $this->isMemberOfTeam($user, (int) $team->getKey()));
     }
 
     public function update(User $user, Client $client): bool

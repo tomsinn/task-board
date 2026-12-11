@@ -6,6 +6,7 @@ import {
     LayoutGrid,
     ListChecks,
     NotebookPen,
+    Receipt,
     SquareKanban,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -23,6 +24,7 @@ import {
 } from '@/components/ui/sidebar';
 import boardRoutes from '@/routes/board';
 import { dashboard } from '@/routes';
+import invoicesRoutes from '@/routes/invoices';
 import timeEntriesRoutes from '@/routes/time-entries';
 import wikiRoutes from '@/routes/wiki';
 import type { NavItem } from '@/types';
@@ -47,6 +49,11 @@ const mainNavItems: NavItem[] = [
         title: 'Time Tracking',
         href: timeEntriesRoutes.index(),
         icon: Clock,
+    },
+    {
+        title: 'Invoices',
+        href: invoicesRoutes.index(),
+        icon: Receipt,
     },
     {
         title: 'Wiki',

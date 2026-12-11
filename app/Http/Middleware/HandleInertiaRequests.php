@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Http\Resources\TimeEntryResource;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\Team;
 use App\Models\TimeEntry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -61,6 +62,7 @@ class HandleInertiaRequests extends Middleware
             $shared['notifications'] = $this->notifications($user);
             $shared['activeTimer'] = $this->activeTimer($request, $user);
             $shared['timerProjects'] = $this->timerProjects($user);
+            $shared['teams'] = $this->teams($user);
         }
 
         return $shared;
@@ -119,6 +121,23 @@ class HandleInertiaRequests extends Middleware
                     ])
                     ->values()
                     ->all(),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Build the shared teams payload for a user (id/name pairs).
+     *
+     * @return array<int, array{id: int, name: string}>
+     */
+    private function teams(User $user): array
+    {
+        return $user->teams()
+            ->get(['teams.id', 'teams.name'])
+            ->map(fn (Team $team): array => [
+                'id' => (int) $team->getKey(),
+                'name' => $team->name,
             ])
             ->values()
             ->all();

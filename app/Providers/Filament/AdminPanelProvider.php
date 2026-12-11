@@ -62,6 +62,7 @@ class AdminPanelProvider extends PanelProvider
                     ->collapsed(),
                 NavigationGroup::make('Project Management'),
                 NavigationGroup::make('Knowledge Base'),
+                NavigationGroup::make('Invoicing'),
             ]);
     }
 }

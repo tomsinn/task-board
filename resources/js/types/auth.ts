@@ -26,9 +26,18 @@ export type Passkey = {
     last_used_at_diff: string | null;
 };
 
+/**
+ * A team summary exposed by the HandleInertiaRequests shared props.
+ */
+export type SharedTeam = {
+    id: number;
+    name: string;
+};
+
 export interface PageProps {
     auth: Auth;
     notifications?: AppNotificationsState;
+    teams?: SharedTeam[];
     [key: string]: unknown;
 }
 
