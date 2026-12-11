@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Actions\Invoicing\BuildInvoicingPropsAction;
+use App\Actions\Invoicing\DeleteDraftInvoiceAction;
+use App\Actions\Invoicing\GenerateInvoiceFromTimeEntriesAction;
+use App\Actions\Invoicing\TransitionInvoiceStatusAction;
+use App\Enums\InvoiceStatus;
+use App\Http\Requests\Invoicing\GenerateInvoiceRequest;
+use App\Http\Requests\Invoicing\InvoicesIndexRequest;
+use App\Http\Requests\Invoicing\UpdateInvoiceStatusRequest;
+use App\Http\Resources\InvoiceResource;
+use App\Models\Client;
+use App\Models\Invoice;
+use App\Models\Team;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class InvoiceController extends Controller
+{
+    use AuthorizesRequests;
+
+    /**
+     * Display the invoicing overview with clients, unbilled time, and invoices.
+     */
+    public function index(InvoicesIndexRequest $request, BuildInvoicingPropsAction $buildInvoicingProps): Response
+    {
+        $this->authorize('viewAny', Invoice::class);
+
+        $validated = $request->validated();
+
+        return Inertia::render(
+            'invoices/index',
+            $buildInvoicingProps->execute(
+                $request,
+                $request->user(),
+                isset($validated['team_id']) ? (int) $validated['team_id'] : null,
+                isset($validated['status']) ? (string) $validated['status'] : null,
+            ),
+        );
+    }
+
+    /**
+     * Display a single invoice.
+     */
+    public function show(Invoice $invoice): Response
+    {
+        $this->authorize('view', $invoice);
+
+        return Inertia::render('invoices/show', [
+            'invoice' => new InvoiceResource($invoice->load(['items', 'client', 'project', 'createdBy'])),
+        ]);
+    }
+
+    /**
+     * Generate a draft invoice from the selected unbilled time entries.
+     */
+    public function generate(GenerateInvoiceRequest $request, GenerateInvoiceFromTimeEntriesAction $generateInvoice): RedirectResponse
+    {
+        $team = Team::findOrFail($request->integer('team_id'));
+        $client = Client::findOrFail($request->integer('client_id'));
+
+        $this->authorize('create', [Invoice::class, $team]);
+
+        $invoice = $generateInvoice->execute(
+            $request->user(),
+            $team,
+            $client,
+            $request->validated()['time_entry_ids'],
+            $request->validated(),
+        );
+
+        return back()->with('success', sprintf('Invoice %s generated.', $invoice->invoice_number));
+    }
+
+    /**
+     * Transition the given invoice to a new status.
+     */
+    public function updateStatus(UpdateInvoiceStatusRequest $request, Invoice $invoice, TransitionInvoiceStatusAction $transitionStatus): RedirectResponse
+    {
+        $this->authorize('updateStatus', $invoice);
+
+        $transitionStatus->execute($invoice, InvoiceStatus::from($request->string('status')->toString()));
+
+        return back();
+    }
+
+    /**
+     * Delete the given draft invoice, returning its time entries to the unbilled pool.
+     */
+    public function destroy(Invoice $invoice, DeleteDraftInvoiceAction $deleteDraftInvoice): RedirectResponse
+    {
+        $this->authorize('delete', $invoice);
+
+        $deleteDraftInvoice->execute($invoice);
+
+        return back();
+    }
+}

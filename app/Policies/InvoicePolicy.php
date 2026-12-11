@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Policies;
+
+use App\Enums\InvoiceStatus;
+use App\Models\Invoice;
+use App\Models\Team;
+use App\Models\User;
+
+class InvoicePolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $this->isAdmin($user) || $user->teams()->exists();
+    }
+
+    public function view(User $user, Invoice $invoice): bool
+    {
+        return $this->isMemberOfTeam($user, (int) $invoice->team_id);
+    }
+
+    public function create(User $user, Team $team): bool
+    {
+        return $this->isMemberOfTeam($user, (int) $team->getKey());
+    }
+
+    /**
+     * Status transitions are validated by TransitionInvoiceStatusAction;
+     * any team member may move an invoice through its lifecycle.
+     */
+    public function updateStatus(User $user, Invoice $invoice): bool
+    {
+        return $this->isMemberOfTeam($user, (int) $invoice->team_id);
+    }
+
+    /**
+     * Only draft invoices can be deleted.
+     */
+    public function delete(User $user, Invoice $invoice): bool
+    {
+        return $this->isMemberOfTeam($user, (int) $invoice->team_id)
+            && $invoice->status === InvoiceStatus::Draft;
+    }
+
+    private function isMemberOfTeam(User $user, int $teamId): bool
+    {
+        return $this->isAdmin($user) || $user->teams()->whereKey($teamId)->exists();
+    }
+
+    private function isAdmin(User $user): bool
+    {
+        return $user->hasAnyRole(['super-admin', 'admin']);
+    }
+}

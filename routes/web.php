@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SprintController;
@@ -64,6 +66,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/', [WikiPageController::class, 'store'])->name('store');
         Route::patch('{wikiPage}', [WikiPageController::class, 'update'])->name('update');
         Route::delete('{wikiPage}', [WikiPageController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('clients')->name('clients.')->group(function () {
+        Route::get('/', [ClientController::class, 'index'])->name('index');
+        Route::post('/', [ClientController::class, 'store'])->name('store');
+        Route::patch('{client}', [ClientController::class, 'update'])->name('update');
+        Route::delete('{client}', [ClientController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('invoices')->name('invoices.')->group(function () {
+        Route::get('/', [InvoiceController::class, 'index'])->name('index');
+        Route::post('generate', [InvoiceController::class, 'generate'])->name('generate');
+        Route::get('{invoice}', [InvoiceController::class, 'show'])->name('show');
+        Route::patch('{invoice}/status', [InvoiceController::class, 'updateStatus'])->name('status.update');
+        Route::delete('{invoice}', [InvoiceController::class, 'destroy'])->name('destroy');
     });
 });
 

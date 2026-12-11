@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property-read Project $project
  * @property-read Task|null $task
  */
-#[Fillable(['user_id', 'project_id', 'task_id', 'description', 'started_at', 'ended_at', 'duration_seconds', 'is_billable'])]
+#[Fillable(['user_id', 'project_id', 'task_id', 'description', 'started_at', 'ended_at', 'duration_seconds', 'is_billable', 'invoice_id'])]
 class TimeEntry extends Model
 {
     /** @use HasFactory<TimeEntryFactory> */
@@ -51,6 +51,21 @@ class TimeEntry extends Model
     protected function running(Builder $query): Builder
     {
         return $query->whereNull('ended_at');
+    }
+
+    /**
+     * Scope a query to only include completed billable entries that have not been invoiced yet.
+     *
+     * @param  Builder<TimeEntry>  $query
+     * @return Builder<TimeEntry>
+     */
+    #[Scope]
+    protected function unbilled(Builder $query): Builder
+    {
+        return $query
+            ->where('is_billable', true)
+            ->whereNotNull('ended_at')
+            ->whereNull('invoice_id');
     }
 
     /**
@@ -89,5 +104,15 @@ class TimeEntry extends Model
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);
+    }
+
+    /**
+     * The invoice the entry was billed on, if any.
+     *
+     * @return BelongsTo<Invoice, $this>
+     */
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
     }
 }

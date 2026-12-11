@@ -11,16 +11,29 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
-#[Fillable(['name', 'key'])]
+#[Fillable(['name', 'key', 'client_id', 'hourly_rate_cents'])]
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'hourly_rate_cents' => 'integer',
+        ];
+    }
 
     /**
      * The "booted" method of the model.
@@ -82,6 +95,16 @@ class Project extends Model
         return $this->teams()
             ->whereHas('users', fn (Builder $query): Builder => $query->whereKey($user))
             ->exists();
+    }
+
+    /**
+     * The client the project is billed to, if any.
+     *
+     * @return BelongsTo<Client, $this>
+     */
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
     }
 
     /**
