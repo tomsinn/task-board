@@ -5,6 +5,7 @@ import AppLogoIcon from '@/components/app-logo-icon';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { GlobalSearchDialog } from '@/components/global-search-dialog';
 import { GlobalTimerWidget } from '@/components/time-tracking/global-timer-widget';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -187,6 +188,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
 
                     <div className="ml-auto flex items-center space-x-2">
                         <GlobalTimerWidget />
+                        <ThemeToggle />
                         <NotificationsBell />
                         <div className="relative flex items-center space-x-1">
                             <GlobalSearchDialog variant="header" />
