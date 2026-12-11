@@ -1,6 +1,6 @@
-# B2B Project Management, Scrum & Time Tracking Suite
+# B2B Project Management, Scrum, Time Tracking & Wiki Suite
 
-A full-stack B2B Kanban, Scrum, and Time Tracking workspace built with **Laravel 13**, **PHP 8.5**, **React 19**, **Inertia.js v3**, and **Filament v5**. Designed around strict modularity, type-safe routing, and single-responsibility backend actions.
+A full-stack B2B Kanban, Scrum, Time Tracking, and Internal Knowledge Base workspace built with **Laravel 13**, **PHP 8.5**, **React 19**, **Inertia.js v3**, and **Filament v5**. Designed around strict modularity, type-safe routing, and single-responsibility backend actions.
 
 ---
 
@@ -9,8 +9,8 @@ A full-stack B2B Kanban, Scrum, and Time Tracking workspace built with **Laravel
 ### Kanban Board & Task Management
 
 - **Interactive Board (`board/{project?}`)**: Drag-and-drop columns and tasks with column WIP (Work-In-Progress) limits and quick filters (`BoardFilterBar`).
-- **Slide-Over Task Drawer (`TaskDetailSheet`)**: Inspect and update task details, checklists/subtasks with live progress indicators, threaded comments, and chronological activity logs without leaving the board.
-- **Keyboard Shortcuts & Global Search**: Quick-create tasks with `C` and search tasks, projects, and epics across visible teams from anywhere via `Cmd+K` / `Ctrl+K`.
+- **Slide-Over Task Drawer (`TaskDetailSheet`)**: Inspect and update task details, checklists/subtasks with live progress indicators, logged time entries, threaded comments, and chronological activity logs without leaving the board, plus deep-linking via `?task={id}`.
+- **Logged-Hours Badges & Shortcuts**: View logged hours and active timer indicators directly on `TaskCard`, quick-create tasks with `C`, and search tasks, projects, epics, and wiki pages across visible teams via `Cmd+K` / `Ctrl+K`.
 
 ### Scrum & Backlog Management
 
@@ -19,14 +19,19 @@ A full-stack B2B Kanban, Scrum, and Time Tracking workspace built with **Laravel
 
 ### Time Tracking & Reporting
 
-- **Global Live Timer**: Start and stop a live ticking timer (`HH:MM:SS`) from the top navigation bar on any page, automatically stopping any previously running timer.
+- **Global Live Timer**: Start and stop a live ticking timer (`HH:MM:SS`) from the top navigation bar on any page (or directly inside `TaskDetailSheet`), automatically stopping any previously running timer.
 - **Manual Time Logs & Weekly Timesheets (`time-entries`)**: Log or edit manual entries with date and optional start time, mark billable vs. non-billable hours, and review weekly totals and daily breakdowns.
+
+### Internal Wiki & Knowledge Base
+
+- **Hierarchical Team & Project Docs (`wiki`)**: Organize documentation in a collapsible nested page tree scoped by team and optional project, complete with pinned pages, reading-time estimates, and breadcrumb navigation.
+- **Markdown Editor & Emoji Picker**: Author documentation with a Write/Preview Markdown editor, reusable emoji picker (`WikiIconPicker`), and instant `Cmd+K` / `Ctrl+K` Global Search indexing.
 
 ### Collaboration, Workspace & Admin
 
-- **Audit Trail & Notifications**: Automatic human-readable activity logs (`TaskObserver`) and in-app database notifications for task assignments and comments.
-- **Team-Scoped Visibility & Dashboard (`dashboard`)**: Executive KPI cards, priority assigned-task queues, and project progress rollups scoped to user team memberships.
-- **Filament v5 Admin Panel (`/admin`)**: Full administrative management for teams, projects, board columns, epics, tasks, comments, and time entries.
+- **Audit Trail & Notifications**: Automatic human-readable activity logs (`TaskObserver`) and in-app database notifications that deep-link straight to the relevant task drawer.
+- **Team-Scoped Visibility & Dashboard (`dashboard`)**: Executive KPI cards, priority assigned-task queues, project progress rollups, and header light/dark/system theme switching (`ThemeToggle`).
+- **Filament v5 Admin Panel (`/admin`)**: Full administrative management for teams, projects, board columns, epics, tasks, comments, time entries, and wiki pages.
 
 ---
 
@@ -82,6 +87,7 @@ This codebase enforces strict separation of concerns across both backend and fro
     ```
 
 4. **Generate Wayfinder TypeScript routes and build frontend assets:**
+
     ```bash
     ./vendor/bin/sail artisan wayfinder:generate
     ./vendor/bin/sail npm run build
