@@ -8,6 +8,42 @@ import type {
 /** Rough reading speed (words per minute) used for the reading-time estimate. */
 const WORDS_PER_MINUTE = 200;
 
+/** Curated emoji presets for wiki page icons (B2B documentation oriented). */
+export const WIKI_ICON_PRESETS: string[] = [
+    '📄',
+    '📚',
+    '🚀',
+    '💡',
+    '⚙️',
+    '🛠️',
+    '📋',
+    '✅',
+    '🔒',
+    '📊',
+    '🧭',
+    '🐛',
+    '✨',
+    '📌',
+    '📁',
+    '💬',
+    '🎯',
+    '🧪',
+    '📦',
+    '🔑',
+    '📝',
+    '🌐',
+    '⚡',
+    '🛡️',
+    '📈',
+    '🗺️',
+    '🧩',
+    '🚦',
+    '📣',
+    '🤝',
+    '🏁',
+    '🧠',
+];
+
 /**
  * Build empty form values for the wiki create flow, optionally pre-selecting
  * the parent page the user clicked "New subpage" under.

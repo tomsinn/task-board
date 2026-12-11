@@ -18,6 +18,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { WikiIconPicker } from '@/components/wiki/wiki-icon-picker';
 import { useCreateWikiPage } from '@/hooks/use-create-wiki-page';
 import { NONE_VALUE } from '@/lib/task-form';
 import { flattenWikiTreeOptions } from '@/lib/wiki';
@@ -115,14 +116,12 @@ export function CreateWikiPageDialog({
 
                         <div className="grid gap-1.5">
                             <Label htmlFor="create-wiki-icon">Icon</Label>
-                            <Input
+                            <WikiIconPicker
                                 id="create-wiki-icon"
                                 value={create.values.icon}
-                                maxLength={16}
-                                onChange={(event) =>
-                                    create.setValue('icon', event.target.value)
+                                onChange={(icon) =>
+                                    create.setValue('icon', icon)
                                 }
-                                placeholder="Optional emoji, e.g. 📘"
                             />
                             <InputError message={create.errors.icon} />
                         </div>

@@ -11,6 +11,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { WikiIconPicker } from '@/components/wiki/wiki-icon-picker';
 import { NONE_VALUE } from '@/lib/task-form';
 import { flattenWikiTreeOptions } from '@/lib/wiki';
 import type { WikiPage, WikiPageFormValues } from '@/types/wiki';
@@ -86,14 +87,10 @@ export function WikiPageEditor({
 
                 <div className="grid gap-1.5">
                     <Label htmlFor="wiki-icon">Icon</Label>
-                    <Input
+                    <WikiIconPicker
                         id="wiki-icon"
                         value={values.icon}
-                        maxLength={16}
-                        onChange={(event) =>
-                            setValue('icon', event.target.value)
-                        }
-                        placeholder="Optional emoji, e.g. 📘"
+                        onChange={(icon) => setValue('icon', icon)}
                     />
                     <InputError message={errors.icon} />
                 </div>
