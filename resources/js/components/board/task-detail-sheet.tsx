@@ -4,6 +4,7 @@ import { TaskActivityTimeline } from '@/components/board/task-activity-timeline'
 import { TaskCommentsSection } from '@/components/board/task-comments-section';
 import { TaskDetailForm } from '@/components/board/task-detail-form';
 import { TaskSubtasksSection } from '@/components/board/task-subtasks-section';
+import { TaskTimeTrackingSection } from '@/components/time-tracking/task-time-tracking-section';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -145,6 +146,8 @@ export function TaskDetailSheet({ projectId, task, board, onClose }: Props) {
                     projectId={projectId}
                     canEdit={board.canEdit}
                 />
+
+                <TaskTimeTrackingSection task={task} />
 
                 <div className="border-t px-4 pt-4 pb-6">
                     <TaskActivityTimeline activities={task.activities ?? []} />

@@ -223,3 +223,57 @@ test('the time tracking index filters entries by week, project and billability',
             ->has('entries', 1)
             ->where('summary.total_seconds', 900));
 });
+
+test('board props summarize logged time on tasks', function (): void {
+    timeTrackingRole('member');
+    $user = User::factory()->create();
+    $user->assignRole('member');
+    $project = timeTrackingMemberProject($user);
+    $task = Task::factory()->for($project)->create();
+
+    TimeEntry::factory()->for($user)->for($project)->for($task)->create([
+        'started_at' => '2026-12-08 09:00:00',
+        'duration_seconds' => 3600,
+    ]);
+    TimeEntry::factory()->for($user)->for($project)->for($task)->create([
+        'started_at' => '2026-12-08 11:00:00',
+        'duration_seconds' => 1800,
+    ]);
+    TimeEntry::factory()->running()->for($user)->for($project)->for($task)->create([
+        'started_at' => now()->subMinutes(10),
+    ]);
+
+    $this->actingAs($user)->get(route('board.show', $project))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('board/show', false)
+            ->has('currentProject.board_columns.0.tasks.0.time_entries', 3)
+            ->where('currentProject.board_columns.0.tasks.0.project_id', $project->getKey())
+            ->where('currentProject.board_columns.0.tasks.0.logged_seconds', 5400)
+            ->where('currentProject.board_columns.0.tasks.0.time_entries.0.is_running', true));
+});
+
+test('logging time manually from the board updates the task summary without touching its audit trail', function (): void {
+    timeTrackingRole('member');
+    $user = User::factory()->create();
+    $user->assignRole('member');
+    $project = timeTrackingMemberProject($user);
+    $task = Task::factory()->for($project)->create();
+    $activitiesBefore = $task->activities()->count();
+
+    $this->actingAs($user)->post(route('time-entries.store'), [
+        'project_id' => $project->getKey(),
+        'task_id' => $task->getKey(),
+        'description' => 'Board follow-up',
+        'started_at' => '2026-12-08T14:00:00.000Z',
+        'duration_seconds' => 900,
+        'is_billable' => true,
+    ])->assertRedirect();
+
+    expect($task->activities()->count())->toBe($activitiesBefore);
+
+    $this->actingAs($user)->get(route('board.show', $project))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('currentProject.board_columns.0.tasks.0.time_entries', 1)
+            ->where('currentProject.board_columns.0.tasks.0.logged_seconds', 900)
+            ->where('currentProject.board_columns.0.tasks.0.time_entries.0.task.id', $task->getKey()));
+});

@@ -8,6 +8,7 @@ use App\Models\Task;
 use App\Models\TaskActivity;
 use App\Models\TaskComment;
 use App\Models\TaskSubtask;
+use App\Models\TimeEntry;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -36,6 +37,7 @@ class TaskResource extends JsonResource
             'sprint_id' => $this->sprint_id !== null ? (int) $this->sprint_id : null,
             'epic_id' => $this->epic_id !== null ? (int) $this->epic_id : null,
             'team_id' => $this->team_id !== null ? (int) $this->team_id : null,
+            'project_id' => (int) $this->project_id,
             'assignee_id' => $this->assignee_id !== null ? (int) $this->assignee_id : null,
             'reporter' => $this->reporter !== null ? [
                 'id' => (int) $this->reporter->getKey(),
@@ -92,6 +94,14 @@ class TaskResource extends JsonResource
                     ])
                     ->values()
                     ->all()
+                : [],
+            'logged_seconds' => $this->relationLoaded('timeEntries')
+                ? (int) $this->timeEntries
+                    ->reject(fn (TimeEntry $entry): bool => $entry->isRunning())
+                    ->sum('duration_seconds')
+                : 0,
+            'time_entries' => $this->relationLoaded('timeEntries')
+                ? TimeEntryResource::collection($this->timeEntries)->resolve($request)
                 : [],
         ];
     }

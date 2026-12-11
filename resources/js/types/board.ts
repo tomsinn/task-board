@@ -1,5 +1,6 @@
 import type { User } from './auth';
 import type { ActiveSprintSummary } from './sprint';
+import type { TimeEntry } from './time-tracking';
 
 export type TaskType = 'story' | 'task' | 'bug' | 'subtask';
 
@@ -67,6 +68,7 @@ export type BoardTaskActivity = {
 
 export type BoardTask = {
     id: number;
+    project_id: number;
     key: string;
     title: string;
     description: string | null;
@@ -81,6 +83,10 @@ export type BoardTask = {
     comments: BoardTaskComment[];
     subtasks: BoardTaskSubtask[];
     activities: BoardTaskActivity[];
+    // Seconds of completed time entries and the recent entries themselves.
+    // Only serialized by views that eager-load `tasks.timeEntries` (board).
+    logged_seconds?: number;
+    time_entries?: TimeEntry[];
     reporter: BoardMember | null;
     epic: BoardEpic | null;
     team: BoardTeam | null;

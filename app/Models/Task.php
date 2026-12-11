@@ -194,12 +194,12 @@ class Task extends Model
     }
 
     /**
-     * The time entries logged against the task.
+     * The time entries logged against the task, newest first.
      *
      * @return HasMany<TimeEntry, $this>
      */
     public function timeEntries(): HasMany
     {
-        return $this->hasMany(TimeEntry::class);
+        return $this->hasMany(TimeEntry::class)->latest('started_at');
     }
 }

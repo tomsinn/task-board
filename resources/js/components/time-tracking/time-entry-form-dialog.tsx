@@ -27,23 +27,31 @@ type Props = {
     onOpenChange: (open: boolean) => void;
     projects: TimerProject[];
     entry?: TimeEntry | null;
+    defaultProjectId?: number | null;
+    defaultTaskId?: number | null;
 };
 
 /**
  * Dialog for logging a manual time entry or editing an existing one.
- * Duration accepts human formats like "1h 30m", "90m" or "01:30".
+ * Duration accepts human formats like "1h 30m", "90m" or "01:30". When no
+ * entry is given, defaultProjectId/defaultTaskId preselect the project
+ * and task of the new entry.
  */
 export function TimeEntryFormDialog({
     open,
     onOpenChange,
     projects,
     entry = null,
+    defaultProjectId = null,
+    defaultTaskId = null,
 }: Props) {
     const { values, errors, processing, taskOptions, setValue, submit } =
         useTimeEntryForm({
             projects,
             entry,
             open,
+            defaultProjectId,
+            defaultTaskId,
             onSubmitted: () => onOpenChange(false),
         });
 

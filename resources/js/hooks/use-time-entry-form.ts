@@ -19,6 +19,8 @@ export type UseTimeEntryFormOptions = {
     projects: TimerProject[];
     entry?: TimeEntry | null;
     open?: boolean;
+    defaultProjectId?: number | null;
+    defaultTaskId?: number | null;
     onSubmitted?: () => void;
 };
 
@@ -35,11 +37,16 @@ export type UseTimeEntryFormReturn = {
 };
 
 /**
- * Build the initial form values for the log/edit time entry dialog.
+ * Build the initial form values for the log/edit time entry dialog. When
+ * creating a new entry, the given defaults preselect its project and task.
  */
 function buildTimeEntryFormValues(
     entry: TimeEntry | null,
     projects: TimerProject[],
+    defaults: {
+        project_id?: number | null;
+        task_id?: number | null;
+    } = {},
 ): TimeEntryFormValues {
     const { date, time } = extractLocalDateAndTime(entry?.started_at);
 
@@ -59,10 +66,17 @@ function buildTimeEntryFormValues(
     }
 
     const firstProject = projects[0] ?? null;
+    const defaultProjectId = defaults.project_id ?? null;
+    const defaultTaskId = defaults.task_id ?? null;
 
     return {
-        project_id: firstProject !== null ? String(firstProject.id) : '',
-        task_id: NONE_VALUE,
+        project_id:
+            defaultProjectId !== null
+                ? String(defaultProjectId)
+                : firstProject !== null
+                  ? String(firstProject.id)
+                  : '',
+        task_id: defaultTaskId !== null ? String(defaultTaskId) : NONE_VALUE,
         description: '',
         date,
         start_time: time,
@@ -79,11 +93,17 @@ export function useTimeEntryForm({
     projects,
     entry = null,
     open = true,
+    defaultProjectId = null,
+    defaultTaskId = null,
     onSubmitted,
 }: UseTimeEntryFormOptions): UseTimeEntryFormReturn {
     const initialValues = useMemo(
-        () => buildTimeEntryFormValues(entry, projects),
-        [entry, projects],
+        () =>
+            buildTimeEntryFormValues(entry, projects, {
+                project_id: defaultProjectId,
+                task_id: defaultTaskId,
+            }),
+        [entry, projects, defaultProjectId, defaultTaskId],
     );
     const form = useForm<TimeEntryFormValues>(initialValues);
 
