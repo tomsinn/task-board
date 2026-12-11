@@ -8,21 +8,22 @@
 - **Environment:** Docker via Laravel Sail. Prefix all PHP, Artisan, Composer, Node, and Pest commands with `./vendor/bin/sail` (e.g., `./vendor/bin/sail composer test`).
 
 # Domain Model & Relationships
-- **Core Entities:** `Team`, `Project`, `BoardColumn`, `Epic`, `Sprint`, `Task`, `TaskComment`, `TaskSubtask`, `TaskActivity`, `TimeEntry`, and `WikiPage` (using PHP Enums `SprintStatus`, `TaskPriority`, and `TaskType` with strict typing).
+- **Core Entities:** `Team`, `Project`, `BoardColumn`, `Epic`, `Sprint`, `Task`, `TaskComment`, `TaskSubtask`, `TaskActivity`, `TimeEntry`, `WikiPage`, `Client`, `Invoice`, and `InvoiceItem` (using PHP Enums `SprintStatus`, `TaskPriority`, `TaskType`, and `InvoiceStatus` with strict typing).
 - **Relationships & Visibility:**
   - `Team` <-> `User` (`team_user` pivot) and `Team` <-> `Project` (`project_team` pivot).
   - `Project::visibleTo($user)` scopes projects to the user's team memberships (bypassed for `admin` and `super-admin` via `ProjectPolicy`). Board mutations authorize `updateBoard` on `$project`.
-  - `WikiPage::visibleTo($user)` scopes wiki pages to the user's `team_user` memberships (bypassed for `admin` and `super-admin` via `WikiPagePolicy`).
-  - `Project` has many `BoardColumns`, `Epics`, `Sprints` (with `activeSprint()` HasOne), `Tasks`, `TimeEntries`, and `WikiPages`.
+  - `WikiPage::visibleTo($user)`, `Client::visibleTo($user)`, and `Invoice::visibleTo($user)` scope records to the user's `team_user` memberships (bypassed for `admin` and `super-admin` via their respective policies).
+  - `Project` belongs to nullable `Client` (with nullable `hourly_rate_cents`) and has many `BoardColumns`, `Epics`, `Sprints` (with `activeSprint()` HasOne), `Tasks`, `TimeEntries`, `WikiPages`, and `Invoices`.
   - `Task` belongs to `Project` (required) and has nullable `board_column_id`, `sprint_id`, `epic_id`, `team_id`, `assignee_id`, and `reporter_id` (`users.id`), plus `comments()`, `subtasks()` (ordered by `position`, `id`), `activities()` (`latest('id')`), and `timeEntries()`.
-  - `TimeEntry` belongs to `User` and `Project` (with nullable `Task`); `ended_at === null` denotes an active running timer (max 1 running timer per user).
+  - `TimeEntry` belongs to `User` and `Project` (with nullable `Task` and nullable `Invoice`); `ended_at === null` denotes an active running timer (max 1 running timer per user), and `scopeUnbilled` filters billable, completed entries where `invoice_id IS NULL`.
+  - `Invoice` belongs to `Team`, `Client`, and `createdBy` (`User`), with nullable `Project`, `items()` (`InvoiceItem`), and `timeEntries()`. Store all monetary amounts in integer cents (`*_cents`) and tax rates in integer basis points (`tax_rate_bps`) to avoid floating-point rounding drift. Voiding or deleting a `draft` invoice must detach `time_entries` (`invoice_id = null`).
   - `WikiPage` belongs to `Team` and `author` (`User`), with nullable `Project`, self-referencing `parent` (`WikiPage`), `children()`, and `updatedBy` (`User`), and unique `(team_id, slug)`.
 - **Observers & Notifications:**
   - `Task` uses `#[ObservedBy([TaskObserver::class])]` to record `TaskActivity` audit entries and dispatch database notifications (`TaskAssignedNotification`, `TaskCommentedNotification`).
-  - Bulk query updates (`->update([...])`, such as in `ReorderBoardTasksAction`) bypass Eloquent model events—explicitly invoke `RecordTaskActivityAction` whenever bulk updates change tracked fields.
+  - Bulk query updates (`->update()`, such as in `ReorderBoardTasksAction` or detaching `TimeEntry` rows on invoice void/delete) bypass Eloquent model events—explicitly invoke `RecordTaskActivityAction` whenever bulk updates change tracked `Task` fields.
 
 # Backend & Frontend Architecture Patterns
-- **Thin Controllers & Single-Responsibility Actions:** Keep controllers focused on HTTP authorization (`$this->authorize(...)`), `FormRequest` validation (`app/Http/Requests/<Domain>/*Request.php`), delegating domain logic/props assembly to `app/Actions/<Domain>/*Action.php` (`BuildBoardPropsAction`, `BuildBacklogPropsAction`, `BuildDashboardPropsAction`, `BuildTimeTrackingPropsAction`, `BuildWikiPropsAction`, `SearchWorkspaceAction`, etc.), and returning `Inertia::render(...)` or `back()` / `redirect()`.
+- **Thin Controllers & Single-Responsibility Actions:** Keep controllers focused on HTTP authorization (`$this->authorize(...)`), `FormRequest` validation (`app/Http/Requests/<Domain>/*Request.php`), delegating domain logic/props assembly to `app/Actions/<Domain>/*Action.php` (`BuildBoardPropsAction`, `BuildBacklogPropsAction`, `BuildDashboardPropsAction`, `BuildTimeTrackingPropsAction`, `BuildWikiPropsAction`, `BuildInvoicingPropsAction`, `SearchWorkspaceAction`, etc.), and returning `Inertia::render(...)` or `back()` / `redirect()`.
 - **Inertia Payload Serialization:** Always serialize models for Inertia props through `app/Http/Resources/*Resource.php` (never pass raw Eloquent models directly to Inertia) and eager-load all nested relations in `Build*PropsAction` to prevent N+1 queries.
 - **Route Model Binding & Optional Parameters:**
   - Group project-nested mutation routes under `Route::prefix('board/{project}')->name('board.')->scopeBindings()` so cross-project child IDs automatically return `404`.

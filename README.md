@@ -1,6 +1,6 @@
-# B2B Project Management, Scrum, Time Tracking & Wiki Suite
+# B2B Project Management, Scrum, Time Tracking, Invoicing & Wiki Suite
 
-A full-stack B2B Kanban, Scrum, Time Tracking, and Internal Knowledge Base workspace built with **Laravel 13**, **PHP 8.5**, **React 19**, **Inertia.js v3**, and **Filament v5**. Designed around strict modularity, type-safe routing, and single-responsibility backend actions.
+A full-stack B2B Kanban, Scrum, Time Tracking, Client Invoicing, and Internal Knowledge Base workspace built with **Laravel 13**, **PHP 8.5**, **React 19**, **Inertia.js v3**, and **Filament v5**. Designed around strict modularity, type-safe routing, and single-responsibility backend actions.
 
 ---
 
@@ -22,16 +22,21 @@ A full-stack B2B Kanban, Scrum, Time Tracking, and Internal Knowledge Base works
 - **Global Live Timer**: Start and stop a live ticking timer (`HH:MM:SS`) from the top navigation bar on any page (or directly inside `TaskDetailSheet`), automatically stopping any previously running timer.
 - **Manual Time Logs & Weekly Timesheets (`time-entries`)**: Log or edit manual entries with date and optional start time, mark billable vs. non-billable hours, and review weekly totals and daily breakdowns.
 
+### Client Invoicing & Billing
+
+- **Time-to-Invoice Conversion (`invoices`)**: Convert unbilled billable `TimeEntry` logs directly into itemized client invoices with integer-cent rate and basis-point tax precision, automatic `invoice_id` linking to prevent double-billing, and live subtotal/tax/total previews.
+- **Invoice Lifecycle & Print View (`invoices/{invoice}`)**: Manage clients and default hourly rates, transition invoices through `draft`, `sent`, `paid`, and `void` (automatically returning voided/deleted draft hours to the unbilled pool), and print or save clean PDF invoices.
+
 ### Internal Wiki & Knowledge Base
 
 - **Hierarchical Team & Project Docs (`wiki`)**: Organize documentation in a collapsible nested page tree scoped by team and optional project, complete with pinned pages, reading-time estimates, and breadcrumb navigation.
-- **Markdown Editor & Emoji Picker**: Author documentation with a Write/Preview Markdown editor, reusable emoji picker (`WikiIconPicker`), and instant `Cmd+K` / `Ctrl+K` Global Search indexing.
+- **Markdown Editor & Emoji Picker**: Author documentation with a Write/Preview Markdown editor, clickable emoji picker (`WikiIconPicker`), and instant `Cmd+K` / `Ctrl+K` Global Search indexing.
 
 ### Collaboration, Workspace & Admin
 
 - **Audit Trail & Notifications**: Automatic human-readable activity logs (`TaskObserver`) and in-app database notifications that deep-link straight to the relevant task drawer.
 - **Team-Scoped Visibility & Dashboard (`dashboard`)**: Executive KPI cards, priority assigned-task queues, project progress rollups, and header light/dark/system theme switching (`ThemeToggle`).
-- **Filament v5 Admin Panel (`/admin`)**: Full administrative management for teams, projects, board columns, epics, tasks, comments, time entries, and wiki pages.
+- **Filament v5 Admin Panel (`/admin`)**: Full administrative management for teams, projects, board columns, epics, tasks, comments, time entries, clients, invoices, and wiki pages.
 
 ---
 
