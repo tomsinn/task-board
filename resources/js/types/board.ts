@@ -135,10 +135,18 @@ export type BoardProject = BoardProjectSummary & {
     active_sprint: ActiveSprintSummary | null;
 };
 
+export type BoardPermissions = {
+    createTask: boolean;
+    updateTask: boolean;
+    deleteTask: boolean;
+    manageBoard: boolean;
+};
+
 export type BoardPageProps = {
     projects: BoardProjectSummary[];
     currentProject: BoardProject | null;
     epics: BoardEpic[];
     members: BoardMember[];
     canEdit: boolean;
+    can: BoardPermissions;
 };

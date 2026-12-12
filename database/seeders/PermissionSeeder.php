@@ -40,6 +40,9 @@ class PermissionSeeder extends Seeder
             'tasks.create',
             'tasks.update',
             'tasks.delete',
+            'board.manage',
+            'sprints.create',
+            'sprints.manage',
         ];
 
         foreach ($permissions as $permission) {

@@ -23,7 +23,7 @@ class TaskCommentController extends Controller
      */
     public function store(StoreTaskCommentRequest $request, Project $project, Task $task): RedirectResponse
     {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('update', $task);
 
         $comment = $task->comments()->create([
             'user_id' => $request->user()->getKey(),
@@ -40,7 +40,7 @@ class TaskCommentController extends Controller
      */
     public function destroy(Project $project, Task $task, TaskComment $comment): RedirectResponse
     {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('update', $task);
         $this->authorize('delete', $comment);
 
         $comment->delete();

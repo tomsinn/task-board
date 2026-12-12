@@ -7,6 +7,7 @@ namespace App\Actions\Board;
 use App\Http\Resources\BoardColumnResource;
 use App\Models\Epic;
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,6 +25,12 @@ final class BuildBoardPropsAction
      *     epics: array<int, array{id: int, name: string}>,
      *     members: array<int, array{id: int, name: string}>,
      *     canEdit: bool,
+     *     can: array{
+     *         createTask: bool,
+     *         updateTask: bool,
+     *         deleteTask: bool,
+     *         manageBoard: bool,
+     *     },
      * }
      */
     public function execute(Request $request, User $user, Collection $visibleProjects, ?Project $project): array
@@ -44,6 +51,12 @@ final class BuildBoardPropsAction
                 'epics' => [],
                 'members' => [],
                 'canEdit' => false,
+                'can' => [
+                    'createTask' => false,
+                    'updateTask' => false,
+                    'deleteTask' => false,
+                    'manageBoard' => false,
+                ],
             ];
         }
 
@@ -62,6 +75,14 @@ final class BuildBoardPropsAction
             'teams.users',
             'activeSprint',
         ]);
+
+        $isAdmin = $user->hasAnyRole(['super-admin', 'admin']);
+        $isMember = $isAdmin || $project->hasMember($user);
+
+        $canCreateTask = $user->can('create', [Task::class, $project]);
+        $canUpdateTask = $isAdmin || ($user->can('tasks.update') && $isMember);
+        $canDeleteTask = $isAdmin || ($user->can('tasks.delete') && $isMember);
+        $canManageBoard = $user->can('updateBoard', $project);
 
         return [
             'projects' => $projectsList,
@@ -87,7 +108,13 @@ final class BuildBoardPropsAction
                 ->values()
                 ->all(),
             'members' => $this->extractMembers($project),
-            'canEdit' => $user->can('updateBoard', $project),
+            'canEdit' => $canCreateTask || $canUpdateTask || $canDeleteTask || $canManageBoard,
+            'can' => [
+                'createTask' => $canCreateTask,
+                'updateTask' => $canUpdateTask,
+                'deleteTask' => $canDeleteTask,
+                'manageBoard' => $canManageBoard,
+            ],
         ];
     }
 

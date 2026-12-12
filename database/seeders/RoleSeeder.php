@@ -21,9 +21,28 @@ class RoleSeeder extends Seeder
         $admin->syncPermissions(Permission::all());
 
         $editor = Role::firstOrCreate(['name' => 'editor', 'guard_name' => 'web']);
-        $editor->syncPermissions(['panel.access', 'posts.view', 'posts.create', 'posts.edit']);
+        $editor->syncPermissions([
+            'panel.access',
+            'posts.view',
+            'posts.create',
+            'posts.edit',
+            'projects.view',
+            'epics.view',
+            'tasks.view',
+            'tasks.create',
+            'tasks.update',
+            'tasks.delete',
+            'board.manage',
+            'sprints.create',
+            'sprints.manage',
+        ]);
 
         $member = Role::firstOrCreate(['name' => 'member', 'guard_name' => 'web']);
-        $member->syncPermissions(['posts.view']);
+        $member->syncPermissions([
+            'posts.view',
+            'projects.view',
+            'epics.view',
+            'tasks.view',
+        ]);
     }
 }

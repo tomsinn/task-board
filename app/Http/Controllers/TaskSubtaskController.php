@@ -20,7 +20,7 @@ class TaskSubtaskController extends Controller
      */
     public function store(StoreTaskSubtaskRequest $request, Project $project, Task $task): RedirectResponse
     {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('update', $task);
 
         $task->subtasks()->create([
             'title' => $request->validated()['title'],
@@ -34,7 +34,7 @@ class TaskSubtaskController extends Controller
      */
     public function toggle(Project $project, Task $task, TaskSubtask $subtask): RedirectResponse
     {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('update', $task);
 
         $subtask->update(['is_completed' => ! $subtask->is_completed]);
 
@@ -46,7 +46,7 @@ class TaskSubtaskController extends Controller
      */
     public function destroy(Project $project, Task $task, TaskSubtask $subtask): RedirectResponse
     {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('update', $task);
 
         $subtask->delete();
 

@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { TaskActivityTimeline } from '@/components/board/task-activity-timeline';
 import { TaskCommentsSection } from '@/components/board/task-comments-section';
 import { TaskDetailForm } from '@/components/board/task-detail-form';
@@ -27,6 +27,8 @@ type Props = {
     projectId: number;
     task: BoardTask;
     board: UseKanbanBoardReturn;
+    canUpdateTask?: boolean;
+    canDeleteTask?: boolean;
     onClose: () => void;
 };
 
@@ -34,9 +36,19 @@ type Props = {
  * Slide-over drawer for inspecting and editing a single board task.
  * Thin shell: header (key badge, reporter) + delete confirmation + form.
  */
-export function TaskDetailSheet({ projectId, task, board, onClose }: Props) {
+export function TaskDetailSheet({
+                                    projectId,
+                                    task,
+                                    board,
+                                    canUpdateTask: canUpdateTaskProp,
+                                    canDeleteTask: canDeleteTaskProp,
+                                    onClose,
+                                }: Props) {
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const getInitials = useInitials();
+
+    const canUpdateTask = canUpdateTaskProp ?? board.canEdit;
+    const canDeleteTask = canDeleteTaskProp ?? board.canEdit;
 
     const detail: UseTaskDetailReturn = useTaskDetail(task, projectId);
 
@@ -67,7 +79,7 @@ export function TaskDetailSheet({ projectId, task, board, onClose }: Props) {
                                 {task.title}
                             </SheetTitle>
                         </div>
-                        {board.canEdit && !confirmingDelete && (
+                        {canDeleteTask && !confirmingDelete && (
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -93,7 +105,7 @@ export function TaskDetailSheet({ projectId, task, board, onClose }: Props) {
                         </span>
                     </SheetDescription>
 
-                    {confirmingDelete && (
+                    {confirmingDelete && canDeleteTask && (
                         <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-2">
                             <p className="text-sm text-destructive">
                                 Delete this task permanently?
@@ -125,7 +137,7 @@ export function TaskDetailSheet({ projectId, task, board, onClose }: Props) {
                     columns={board.columns}
                     epics={board.epics}
                     members={board.members}
-                    canEdit={board.canEdit}
+                    canEdit={canUpdateTask}
                     values={detail.values}
                     errors={detail.errors}
                     processing={detail.processing}
@@ -138,13 +150,13 @@ export function TaskDetailSheet({ projectId, task, board, onClose }: Props) {
                 <TaskSubtasksSection
                     task={task}
                     projectId={projectId}
-                    canEdit={board.canEdit}
+                    canEdit={canUpdateTask}
                 />
 
                 <TaskCommentsSection
                     task={task}
                     projectId={projectId}
-                    canEdit={board.canEdit}
+                    canEdit={canUpdateTask}
                 />
 
                 <TaskTimeTrackingSection task={task} />

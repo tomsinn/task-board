@@ -55,7 +55,7 @@ class SprintController extends Controller
      */
     public function store(StoreSprintRequest $request, Project $project): RedirectResponse
     {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('manageSprints', $project);
 
         $project->sprints()->create($request->validated());
 
@@ -67,7 +67,7 @@ class SprintController extends Controller
      */
     public function start(Project $project, Sprint $sprint, StartSprintAction $startSprint): RedirectResponse
     {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('manageSprints', $project);
 
         $startSprint->execute($project, $sprint);
 
@@ -83,7 +83,7 @@ class SprintController extends Controller
         Sprint $sprint,
         CompleteSprintAction $completeSprint,
     ): RedirectResponse {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('manageSprints', $project);
 
         $targetSprintId = $request->validated()['target_sprint_id'] ?? null;
 
@@ -105,7 +105,7 @@ class SprintController extends Controller
         Task $task,
         AssignTaskSprintAction $assignTaskSprint,
     ): RedirectResponse {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('manageSprints', $project);
 
         $sprintId = $request->validated()['sprint_id'] ?? null;
         $sprint = $sprintId !== null

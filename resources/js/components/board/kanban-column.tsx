@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { TaskCard } from '@/components/board/task-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { TaskCard } from '@/components/board/task-card';
 import type { UseKanbanBoardReturn } from '@/hooks/use-kanban-board';
 import {
     columnColorDotClass,
@@ -16,6 +16,9 @@ type Props = {
     board: UseKanbanBoardReturn;
     /** Overrides board.canEdit for drag-and-drop (e.g. while filters are active). */
     canEdit?: boolean;
+    canDragTasks?: boolean;
+    canDragColumns?: boolean;
+    canCreateTask?: boolean;
     onSelectTask: (taskId: number) => void;
     onAddTask: () => void;
 };
@@ -31,18 +34,25 @@ function DropIndicator() {
 }
 
 export function KanbanColumn({
-    column,
-    board,
-    canEdit: canEditOverride,
-    onSelectTask,
-    onAddTask,
-}: Props) {
+                                 column,
+                                 board,
+                                 canEdit: canEditOverride,
+                                 canDragTasks: canDragTasksProp,
+                                 canDragColumns: canDragColumnsProp,
+                                 canCreateTask: canCreateTaskProp,
+                                 onSelectTask,
+                                 onAddTask,
+                             }: Props) {
     const [overIndex, setOverIndex] = useState<number | null>(null);
     const [isColumnOver, setIsColumnOver] = useState(false);
     const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
 
     const { canEdit: boardCanEdit, dragState } = board;
-    const canEdit = canEditOverride ?? boardCanEdit;
+    const fallbackCanEdit = canEditOverride ?? boardCanEdit;
+    const canDragTasks = canDragTasksProp ?? fallbackCanEdit;
+    const canDragColumns = canDragColumnsProp ?? fallbackCanEdit;
+    const canCreateTask = canCreateTaskProp ?? fallbackCanEdit;
+
     const draggingTask = dragState?.kind === 'task' ? dragState : null;
     const draggingColumn = dragState?.kind === 'column' ? dragState : null;
     const isDragActive =
@@ -79,7 +89,13 @@ export function KanbanColumn({
     };
 
     const handleColumnDragOver = (event: DragEvent<HTMLDivElement>): void => {
-        if (!canEdit) {
+        if (draggingTask !== null && !canDragTasks) {
+            return;
+        }
+        if (draggingColumn !== null && !canDragColumns) {
+            return;
+        }
+        if (!canDragTasks && !canDragColumns) {
             return;
         }
 
@@ -115,17 +131,17 @@ export function KanbanColumn({
                 : column.tasks.length;
         const raw = event.dataTransfer.getData('text/plain');
 
-        if (draggingTask !== null) {
+        if (draggingTask !== null && canDragTasks) {
             board.dropTask(draggingTask.taskId, column.id, targetIndex);
-        } else if (raw.startsWith('task:')) {
+        } else if (raw.startsWith('task:') && canDragTasks) {
             const taskId = Number(raw.slice('task:'.length));
 
             if (Number.isFinite(taskId)) {
                 board.dropTask(taskId, column.id, targetIndex);
             }
-        } else if (draggingColumn !== null) {
+        } else if (draggingColumn !== null && canDragColumns) {
             board.dropColumn(column.id);
-        } else if (raw.startsWith('column:')) {
+        } else if (raw.startsWith('column:') && canDragColumns) {
             const columnId = Number(raw.slice('column:'.length));
 
             if (Number.isFinite(columnId)) {
@@ -146,7 +162,7 @@ export function KanbanColumn({
             className={cn(
                 'flex w-72 shrink-0 flex-col rounded-lg border bg-muted/40 transition-colors',
                 isDropTarget &&
-                    'border-primary/60 bg-primary/5 ring-2 ring-primary/20',
+                'border-primary/60 bg-primary/5 ring-2 ring-primary/20',
             )}
             onDragOver={handleColumnDragOver}
             onDragLeave={handleColumnDragLeave}
@@ -154,8 +170,12 @@ export function KanbanColumn({
             data-testid={`kanban-column-${column.id}`}
         >
             <div
-                draggable={canEdit}
+                draggable={canDragColumns}
                 onDragStart={(event) => {
+                    if (!canDragColumns) {
+                        event.preventDefault();
+                        return;
+                    }
                     event.dataTransfer.effectAllowed = 'move';
                     event.dataTransfer.setData(
                         'text/plain',
@@ -166,7 +186,7 @@ export function KanbanColumn({
                 onDragEnd={board.endDrag}
                 className={cn(
                     'flex items-center gap-2 px-3 py-2.5',
-                    canEdit && 'cursor-grab active:cursor-grabbing',
+                    canDragColumns && 'cursor-grab active:cursor-grabbing',
                 )}
             >
                 <span
@@ -206,7 +226,7 @@ export function KanbanColumn({
                         <TaskCard
                             task={task}
                             isCompleted={column.is_completed}
-                            canDrag={canEdit}
+                            canDrag={canDragTasks}
                             onSelectTask={() => onSelectTask(task.id)}
                             onDragStart={() =>
                                 board.startTaskDrag(task.id, column.id)
@@ -224,7 +244,7 @@ export function KanbanColumn({
                             <DropIndicator />
                         </div>
                     )}
-                {canEdit && (
+                {canCreateTask && (
                     <Button
                         variant="ghost"
                         size="sm"

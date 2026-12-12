@@ -56,8 +56,6 @@ class BoardController extends Controller
         Project $project,
         ReorderBoardTasksAction $reorderTasks,
     ): RedirectResponse {
-        $this->authorize('updateBoard', $project);
-
         $validated = $request->validate([
             'task_id' => ['required', 'integer', Rule::exists('tasks', 'id')->where('project_id', $project->getKey())],
             'board_column_id' => ['required', 'integer', Rule::exists('board_columns', 'id')->where('project_id', $project->getKey())],
@@ -65,6 +63,8 @@ class BoardController extends Controller
         ]);
 
         $task = $project->tasks()->whereKey($validated['task_id'])->firstOrFail();
+
+        $this->authorize('update', $task);
 
         $reorderTasks->execute(
             project: $project,
@@ -101,7 +101,7 @@ class BoardController extends Controller
      */
     public function store(StoreBoardTaskRequest $request, Project $project): RedirectResponse
     {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('create', [Task::class, $project]);
 
         $project->tasks()->create($request->validated());
 
@@ -117,7 +117,7 @@ class BoardController extends Controller
         Task $task,
         ReorderBoardTasksAction $reorderTasks,
     ): RedirectResponse {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('update', $task);
 
         $validated = $request->validated();
         $sourceColumnId = $task->board_column_id !== null ? (int) $task->board_column_id : null;
@@ -142,7 +142,7 @@ class BoardController extends Controller
      */
     public function destroy(Project $project, Task $task): RedirectResponse
     {
-        $this->authorize('updateBoard', $project);
+        $this->authorize('delete', $task);
 
         $task->delete();
 

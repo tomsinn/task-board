@@ -16,7 +16,7 @@ class ProjectPolicy
 
     public function view(User $user, Project $project): bool
     {
-        return $this->isAdmin($user) || $project->hasMember($user);
+        return $this->isAdmin($user) || ($user->can('tasks.view') && $project->hasMember($user));
     }
 
     /**
@@ -24,7 +24,7 @@ class ProjectPolicy
      */
     public function updateBoard(User $user, Project $project): bool
     {
-        return $this->isAdmin($user) || $project->hasMember($user);
+        return $this->isAdmin($user) || ($user->can('board.manage') && $project->hasMember($user));
     }
 
     public function create(User $user): bool
@@ -45,5 +45,10 @@ class ProjectPolicy
     private function isAdmin(User $user): bool
     {
         return $user->hasAnyRole(['super-admin', 'admin']);
+    }
+
+    public function manageSprints(User $user, Project $project): bool
+    {
+        return $this->isAdmin($user) || ($user->can('sprints.manage') && $project->hasMember($user));
     }
 }

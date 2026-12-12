@@ -20,13 +20,21 @@ import {
     formatSprintDateRange,
 } from '@/lib/sprint-utils';
 import { findTaskById } from '@/lib/task-form';
-import type { PageProps } from '@/types';
-import type { BoardFilters } from '@/types/board';
 import boardRoutes from '@/routes/board';
+import type { PageProps } from '@/types';
+import type { BoardFilters, BoardPageProps } from '@/types/board';
 
 export default function BoardShow() {
     const board = useKanbanBoard();
-    const currentUserId = usePage<PageProps>().props.auth?.user?.id ?? null;
+    const pageProps = usePage<PageProps & BoardPageProps>().props;
+    const currentUserId = pageProps.auth?.user?.id ?? null;
+    const can = pageProps.can ?? {
+        createTask: board.canEdit,
+        updateTask: board.canEdit,
+        deleteTask: board.canEdit,
+        manageBoard: board.canEdit,
+    };
+
     const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
     const [createOpen, setCreateOpen] = useState(false);
     const [createColumnId, setCreateColumnId] = useState<number | null>(null);
@@ -34,11 +42,13 @@ export default function BoardShow() {
     const [activeSprintOnly, setActiveSprintOnly] = useState(false);
 
     const activeSprint = board.currentProject?.active_sprint ?? null;
+    const isUnfiltered =
+        !hasActiveBoardFilters(filters) && !activeSprintOnly;
 
-    // Drag-and-drop positions refer to full-column indices, so editing is
+    // Drag-and-drop positions refer to full-column indices, so dragging is
     // disabled while quick filters or sprint filtering are active.
-    const canDrag =
-        board.canEdit && !hasActiveBoardFilters(filters) && !activeSprintOnly;
+    const canDragTasks = can.updateTask && isUnfiltered;
+    const canDragColumns = can.manageBoard && isUnfiltered;
 
     const visibleColumns = useMemo(() => {
         const filtered = filterBoardColumns(
@@ -64,18 +74,25 @@ export default function BoardShow() {
         [board.columns, selectedTaskId],
     );
 
-    const openCreateSheet = useCallback((columnId: number | null): void => {
-        setCreateColumnId(columnId);
-        setCreateOpen(true);
-    }, []);
+    const openCreateSheet = useCallback(
+        (columnId: number | null): void => {
+            if (!can.createTask) {
+                return;
+            }
+
+            setCreateColumnId(columnId);
+            setCreateOpen(true);
+        },
+        [can.createTask],
+    );
 
     const handleShortcutCreateTask = useCallback((): void => {
         openCreateSheet(null);
     }, [openCreateSheet]);
 
-    // "C" opens the create task sheet while the board is interactive.
+    // "C" opens the create task sheet while the user can create tasks.
     useBoardShortcuts({
-        canEdit: board.canEdit,
+        canEdit: can.createTask,
         isBlocked: createOpen || selectedTask !== null,
         onCreateTask: handleShortcutCreateTask,
     });
@@ -107,7 +124,7 @@ export default function BoardShow() {
                         })}
                         active="board"
                     />
-                    {board.canEdit && (
+                    {can.createTask && (
                         <Button
                             variant="outline"
                             onClick={() => openCreateSheet(null)}
@@ -172,7 +189,9 @@ export default function BoardShow() {
                             key={column.id}
                             column={column}
                             board={board}
-                            canEdit={canDrag}
+                            canDragTasks={canDragTasks}
+                            canDragColumns={canDragColumns}
+                            canCreateTask={can.createTask}
                             onSelectTask={setSelectedTaskId}
                             onAddTask={() => openCreateSheet(column.id)}
                         />
@@ -184,10 +203,12 @@ export default function BoardShow() {
                     projectId={board.currentProject.id}
                     task={selectedTask}
                     board={board}
+                    canUpdateTask={can.updateTask}
+                    canDeleteTask={can.deleteTask}
                     onClose={() => setSelectedTaskId(null)}
                 />
             )}
-            {createOpen && (
+            {createOpen && can.createTask && (
                 <CreateTaskSheet
                     project={board.currentProject}
                     board={board}
