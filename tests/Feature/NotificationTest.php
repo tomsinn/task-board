@@ -7,19 +7,21 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\TaskAssignedNotification;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
 /**
- * Ensure the given role exists.
+ * Seed the standard permissions and roles.
  */
-function notificationRole(string $role): void
+function notificationRole(): void
 {
-    Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
+    (new PermissionSeeder)->run();
+    (new RoleSeeder)->run();
 }
 
 /**
@@ -83,7 +85,7 @@ test('self-assignment does not notify the acting user', function (): void {
 });
 
 test('commenting on a task notifies the assignee and reporter but not the commenter', function (): void {
-    notificationRole('member');
+    notificationRole();
     $commenter = User::factory()->create();
     $commenter->assignRole('member');
     $assignee = User::factory()->create();
@@ -114,7 +116,7 @@ test('commenting on a task notifies the assignee and reporter but not the commen
 });
 
 test('a user who is both assignee and reporter receives a single comment notification', function (): void {
-    notificationRole('member');
+    notificationRole();
     $commenter = User::factory()->create();
     $commenter->assignRole('member');
     $assignee = User::factory()->create();

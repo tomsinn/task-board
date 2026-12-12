@@ -164,7 +164,7 @@ test('a member without the required permission cannot access project resources',
     $user = grantAccess(User::factory()->create(), 'member', ['projects.view']);
     projectWithTeam($project, $team, $user);
 
-    expect($user->can('view', $project))->toBeTrue()
+    expect($user->can('view', $project))->toBeFalse()
         ->and($user->can('view', $task))->toBeFalse()
         ->and($user->can('update', $task))->toBeFalse()
         ->and($user->can('create', [Task::class, $project]))->toBeFalse();

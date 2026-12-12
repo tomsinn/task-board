@@ -7,19 +7,21 @@ use App\Models\Task;
 use App\Models\TaskSubtask;
 use App\Models\Team;
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
 /**
- * Ensure the given role exists.
+ * Seed the standard permissions and roles.
  */
-function taskSubtaskRole(string $role): void
+function taskSubtaskRole(): void
 {
-    Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
+    (new PermissionSeeder)->run();
+    (new RoleSeeder)->run();
 }
 
 /**
@@ -37,7 +39,7 @@ function taskSubtaskProject(User ...$members): Project
 }
 
 test('a member can create subtasks with auto-incrementing positions', function (): void {
-    taskSubtaskRole('member');
+    taskSubtaskRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskSubtaskProject($user);
@@ -63,7 +65,7 @@ test('a member can create subtasks with auto-incrementing positions', function (
 });
 
 test('an empty subtask title is rejected', function (): void {
-    taskSubtaskRole('member');
+    taskSubtaskRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskSubtaskProject($user);
@@ -77,7 +79,7 @@ test('an empty subtask title is rejected', function (): void {
 });
 
 test('a member can toggle a subtask completion status', function (): void {
-    taskSubtaskRole('member');
+    taskSubtaskRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskSubtaskProject($user);
@@ -99,7 +101,7 @@ test('a member can toggle a subtask completion status', function (): void {
 });
 
 test('a member can delete a subtask', function (): void {
-    taskSubtaskRole('member');
+    taskSubtaskRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskSubtaskProject($user);
@@ -115,7 +117,7 @@ test('a member can delete a subtask', function (): void {
 });
 
 test('the board exposes subtasks for each task', function (): void {
-    taskSubtaskRole('member');
+    taskSubtaskRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskSubtaskProject($user);
@@ -134,7 +136,7 @@ test('the board exposes subtasks for each task', function (): void {
 });
 
 test('a subtask belonging to a task in another project cannot be created on, toggled, or deleted', function (): void {
-    taskSubtaskRole('member');
+    taskSubtaskRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskSubtaskProject($user);
@@ -160,7 +162,7 @@ test('a subtask belonging to a task in another project cannot be created on, tog
 });
 
 test('a non-member cannot create, toggle, or delete subtasks', function (): void {
-    taskSubtaskRole('member');
+    taskSubtaskRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskSubtaskProject();

@@ -43,6 +43,20 @@ class RoleSeeder extends Seeder
             'projects.view',
             'epics.view',
             'tasks.view',
+            'tasks.create',
+            'tasks.update',
+            'tasks.delete',
+            'board.manage',
+            'sprints.create',
+            'sprints.manage',
+        ]);
+
+        $viewer = Role::firstOrCreate(['name' => 'viewer', 'guard_name' => 'web']);
+        $viewer->syncPermissions([
+            'posts.view',
+            'projects.view',
+            'epics.view',
+            'tasks.view',
         ]);
     }
 }

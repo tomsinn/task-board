@@ -8,19 +8,21 @@ use App\Models\Task;
 use App\Models\TaskActivity;
 use App\Models\Team;
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
 /**
- * Ensure the given role exists.
+ * Seed the standard permissions and roles.
  */
-function taskActivityRole(string $role): void
+function taskActivityRole(): void
 {
-    Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
+    (new PermissionSeeder)->run();
+    (new RoleSeeder)->run();
 }
 
 /**
@@ -38,7 +40,7 @@ function taskActivityProject(User ...$members): Project
 }
 
 test('creating a task records a created activity attributed to the user', function (): void {
-    taskActivityRole('member');
+    taskActivityRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskActivityProject($user);
@@ -61,7 +63,7 @@ test('creating a task records a created activity attributed to the user', functi
 });
 
 test('updating tracked task fields records a human readable updated activity', function (): void {
-    taskActivityRole('member');
+    taskActivityRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskActivityProject($user);
@@ -106,7 +108,7 @@ test('updating tracked task fields records a human readable updated activity', f
 });
 
 test('updating only untracked fields does not record an activity', function (): void {
-    taskActivityRole('member');
+    taskActivityRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskActivityProject($user);
@@ -128,7 +130,7 @@ test('updating only untracked fields does not record an activity', function (): 
 });
 
 test('assigning a sprint to a task records an activity with the sprint name', function (): void {
-    taskActivityRole('member');
+    taskActivityRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskActivityProject($user);
@@ -152,7 +154,7 @@ test('assigning a sprint to a task records an activity with the sprint name', fu
 });
 
 test('moving a task to another column records a column moved activity', function (): void {
-    taskActivityRole('member');
+    taskActivityRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskActivityProject($user);
@@ -179,7 +181,7 @@ test('moving a task to another column records a column moved activity', function
 });
 
 test('reordering a task within the same column does not record an activity', function (): void {
-    taskActivityRole('member');
+    taskActivityRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskActivityProject($user);
@@ -196,7 +198,7 @@ test('reordering a task within the same column does not record an activity', fun
 });
 
 test('the board page exposes task activities with the actor', function (): void {
-    taskActivityRole('member');
+    taskActivityRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = taskActivityProject($user);

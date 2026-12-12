@@ -9,19 +9,21 @@ use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
 /**
- * Ensure the given role exists.
+ * Seed the standard permissions and roles.
  */
-function sprintBacklogRole(string $role): void
+function sprintBacklogRole(): void
 {
-    Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
+    (new PermissionSeeder)->run();
+    (new RoleSeeder)->run();
 }
 
 /**
@@ -51,7 +53,7 @@ function sprintBacklogColumns(Project $project): array
 }
 
 test('a member can view the backlog for a project', function (): void {
-    sprintBacklogRole('member');
+    sprintBacklogRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject($user);
@@ -80,7 +82,7 @@ test('a member can view the backlog for a project', function (): void {
 });
 
 test('a member can create a sprint', function (): void {
-    sprintBacklogRole('member');
+    sprintBacklogRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject($user);
@@ -99,7 +101,7 @@ test('a member can create a sprint', function (): void {
 });
 
 test('a member can start a planning sprint and the board exposes it', function (): void {
-    sprintBacklogRole('member');
+    sprintBacklogRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject($user);
@@ -132,7 +134,7 @@ test('a member can start a planning sprint and the board exposes it', function (
 });
 
 test('a project cannot have two simultaneous active sprints', function (): void {
-    sprintBacklogRole('member');
+    sprintBacklogRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject($user);
@@ -150,7 +152,7 @@ test('a project cannot have two simultaneous active sprints', function (): void 
 });
 
 test('a member can assign a backlog task to a sprint and move it back to the backlog', function (): void {
-    sprintBacklogRole('member');
+    sprintBacklogRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject($user);
@@ -172,7 +174,7 @@ test('a member can assign a backlog task to a sprint and move it back to the bac
 });
 
 test('sprints and tasks from other projects cannot be used', function (): void {
-    sprintBacklogRole('member');
+    sprintBacklogRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject($user);
@@ -200,7 +202,7 @@ test('sprints and tasks from other projects cannot be used', function (): void {
 });
 
 test('completing a sprint rolls unfinished tasks into the next planning sprint', function (): void {
-    sprintBacklogRole('member');
+    sprintBacklogRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject($user);
@@ -221,7 +223,7 @@ test('completing a sprint rolls unfinished tasks into the next planning sprint',
 });
 
 test('completing a sprint without a target rolls unfinished tasks into the backlog', function (): void {
-    sprintBacklogRole('member');
+    sprintBacklogRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject($user);
@@ -241,7 +243,7 @@ test('completing a sprint without a target rolls unfinished tasks into the backl
 });
 
 test('the rollover target sprint must belong to the project and be in planning', function (): void {
-    sprintBacklogRole('member');
+    sprintBacklogRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject($user);
@@ -263,7 +265,7 @@ test('the rollover target sprint must belong to the project and be in planning',
 });
 
 test('a non-member cannot view or modify the backlog', function (): void {
-    sprintBacklogRole('member');
+    sprintBacklogRole();
     $user = User::factory()->create();
     $user->assignRole('member');
     $project = sprintBacklogProject();
