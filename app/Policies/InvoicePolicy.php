@@ -13,26 +13,31 @@ class InvoicePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $this->isAdmin($user) || $user->teams()->exists();
+        return $this->isAdmin($user)
+            || ($user->can('invoices.view') && $user->teams()->exists());
     }
 
     public function view(User $user, Invoice $invoice): bool
     {
-        return $this->isMemberOfTeam($user, (int) $invoice->team_id);
+        return $this->isAdmin($user)
+            || ($user->can('invoices.view') && $this->isMemberOfTeam($user, (int) $invoice->team_id));
     }
 
     public function create(User $user, ?Team $team = null): bool
     {
-        return $this->isAdmin($user) || ($team !== null && $this->isMemberOfTeam($user, (int) $team->getKey()));
+        return $this->isAdmin($user)
+            || ($user->can('invoices.create') && $team !== null && $this->isMemberOfTeam($user, (int) $team->getKey()));
     }
 
     /**
      * Status transitions are validated by TransitionInvoiceStatusAction;
-     * any team member may move an invoice through its lifecycle.
+     * team members with the update permission may move an invoice through
+     * its lifecycle.
      */
     public function updateStatus(User $user, Invoice $invoice): bool
     {
-        return $this->isMemberOfTeam($user, (int) $invoice->team_id);
+        return $this->isAdmin($user)
+            || ($user->can('invoices.update') && $this->isMemberOfTeam($user, (int) $invoice->team_id));
     }
 
     /**
@@ -40,8 +45,9 @@ class InvoicePolicy
      */
     public function delete(User $user, Invoice $invoice): bool
     {
-        return $this->isMemberOfTeam($user, (int) $invoice->team_id)
-            && $invoice->status === InvoiceStatus::Draft;
+        return $invoice->status === InvoiceStatus::Draft
+            && ($this->isAdmin($user)
+                || ($user->can('invoices.delete') && $this->isMemberOfTeam($user, (int) $invoice->team_id)));
     }
 
     private function isMemberOfTeam(User $user, int $teamId): bool

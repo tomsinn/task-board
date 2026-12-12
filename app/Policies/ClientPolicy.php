@@ -12,27 +12,32 @@ class ClientPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $this->isAdmin($user) || $user->teams()->exists();
+        return $this->isAdmin($user)
+            || ($user->can('clients.view') && $user->teams()->exists());
     }
 
     public function view(User $user, Client $client): bool
     {
-        return $this->isMemberOfTeam($user, (int) $client->team_id);
+        return $this->isAdmin($user)
+            || ($user->can('clients.view') && $this->isMemberOfTeam($user, (int) $client->team_id));
     }
 
     public function create(User $user, ?Team $team = null): bool
     {
-        return $this->isAdmin($user) || ($team !== null && $this->isMemberOfTeam($user, (int) $team->getKey()));
+        return $this->isAdmin($user)
+            || ($user->can('clients.create') && $team !== null && $this->isMemberOfTeam($user, (int) $team->getKey()));
     }
 
     public function update(User $user, Client $client): bool
     {
-        return $this->isMemberOfTeam($user, (int) $client->team_id);
+        return $this->isAdmin($user)
+            || ($user->can('clients.update') && $this->isMemberOfTeam($user, (int) $client->team_id));
     }
 
     public function delete(User $user, Client $client): bool
     {
-        return $this->isMemberOfTeam($user, (int) $client->team_id);
+        return $this->isAdmin($user)
+            || ($user->can('clients.delete') && $this->isMemberOfTeam($user, (int) $client->team_id));
     }
 
     private function isMemberOfTeam(User $user, int $teamId): bool

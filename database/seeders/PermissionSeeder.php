@@ -43,6 +43,14 @@ class PermissionSeeder extends Seeder
             'board.manage',
             'sprints.create',
             'sprints.manage',
+            'clients.view',
+            'clients.create',
+            'clients.update',
+            'clients.delete',
+            'invoices.view',
+            'invoices.create',
+            'invoices.update',
+            'invoices.delete',
         ];
 
         foreach ($permissions as $permission) {

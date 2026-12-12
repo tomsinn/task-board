@@ -1,6 +1,7 @@
 import { Pencil, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { usePermission } from '@/hooks/use-permission';
 import { formatCents } from '@/lib/invoicing';
 import type { Client } from '@/types/invoicing';
 
@@ -11,9 +12,13 @@ type Props = {
 
 /**
  * Directory card listing the team's clients with their default hourly
- * rate. Rows are clickable when an `onEdit` handler is provided.
+ * rate. Rows are clickable when an `onEdit` handler is provided and the
+ * user may update clients.
  */
 export function ClientsPanel({ clients, onEdit }: Props) {
+    const { can } = usePermission();
+    const canEditClients = onEdit !== undefined && can('clients.update');
+
     return (
         <Card className="gap-0 divide-y py-0" data-testid="clients-panel">
             <div className="flex items-center gap-2 px-5 py-3">
@@ -57,7 +62,7 @@ export function ClientsPanel({ clients, onEdit }: Props) {
                                     /hr
                                 </span>
                             </span>
-                            {onEdit !== undefined && (
+                            {canEditClients && onEdit !== undefined && (
                                 <Button
                                     variant="ghost"
                                     size="icon"

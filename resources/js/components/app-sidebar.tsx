@@ -22,6 +22,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { usePermission } from '@/hooks/use-permission';
 import boardRoutes from '@/routes/board';
 import { dashboard } from '@/routes';
 import invoicesRoutes from '@/routes/invoices';
@@ -75,7 +76,25 @@ const footerNavItems: NavItem[] = [
     },
 ];
 
+/**
+ * Permission required to display each navigation item. Items without an
+ * entry are visible to every authenticated user.
+ */
+const NAV_ITEM_PERMISSIONS: Record<string, string> = {
+    Board: 'tasks.view',
+    Backlog: 'tasks.view',
+    Invoices: 'invoices.view',
+};
+
 export function AppSidebar() {
+    const { can } = usePermission();
+
+    const visibleNavItems = mainNavItems.filter((item) => {
+        const permission = NAV_ITEM_PERMISSIONS[item.title];
+
+        return permission === undefined || can(permission);
+    });
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -91,7 +110,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={visibleNavItems} />
             </SidebarContent>
 
             <SidebarFooter>

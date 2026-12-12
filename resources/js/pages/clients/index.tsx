@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { ClientFormDialog } from '@/components/invoicing/client-form-dialog';
 import { ClientsPanel } from '@/components/invoicing/clients-panel';
 import { Button } from '@/components/ui/button';
+import { usePermission } from '@/hooks/use-permission';
 import clientsRoutes from '@/routes/clients';
 import type { PageProps } from '@/types';
 import type { Client, ClientsIndexProps } from '@/types/invoicing';
@@ -11,6 +12,7 @@ import type { Client, ClientsIndexProps } from '@/types/invoicing';
 export default function Clients() {
     const { clients } = usePage<ClientsIndexProps>().props;
     const { teams } = usePage<PageProps>().props;
+    const { can } = usePermission();
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingClient, setEditingClient] = useState<Client | null>(null);
 
@@ -38,13 +40,15 @@ export default function Clients() {
                             Manage the clients you bill.
                         </p>
                     </div>
-                    <Button
-                        onClick={() => closeDialog(true)}
-                        data-testid="new-client-button"
-                    >
-                        <Plus className="size-4" />
-                        New client
-                    </Button>
+                    {can('clients.create') && (
+                        <Button
+                            onClick={() => closeDialog(true)}
+                            data-testid="new-client-button"
+                        >
+                            <Plus className="size-4" />
+                            New client
+                        </Button>
+                    )}
                 </div>
 
                 <ClientsPanel clients={clients} onEdit={openEditDialog} />

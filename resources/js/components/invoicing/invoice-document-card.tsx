@@ -7,6 +7,7 @@ import {
     allowedInvoiceTransitions,
     useInvoiceActions,
 } from '@/hooks/use-invoice-actions';
+import { usePermission } from '@/hooks/use-permission';
 import { formatCents, formatInvoiceDate } from '@/lib/invoicing';
 import { formatDurationHuman } from '@/lib/time-tracking';
 import type { Invoice, InvoiceStatus } from '@/types/invoicing';
@@ -31,6 +32,8 @@ const TRANSITION_LABELS: Record<InvoiceStatus, string> = {
  */
 export function InvoiceDocumentCard({ invoice }: Props) {
     const { markAsSent, markAsPaid, voidInvoice, remove } = useInvoiceActions();
+    const { can } = usePermission();
+    const canUpdateInvoices = can('invoices.update');
     const transitions = allowedInvoiceTransitions(invoice.status);
 
     const handleTransition = (status: InvoiceStatus): void => {
@@ -144,16 +147,19 @@ export function InvoiceDocumentCard({ invoice }: Props) {
                 )}
 
                 <div className="flex flex-wrap items-center gap-2">
-                    {transitions.map((status) => (
-                        <Button
-                            key={status}
-                            variant={status === 'void' ? 'outline' : 'default'}
-                            onClick={() => handleTransition(status)}
-                        >
-                            {TRANSITION_LABELS[status]}
-                        </Button>
-                    ))}
-                    {invoice.status === 'draft' && (
+                    {canUpdateInvoices &&
+                        transitions.map((status) => (
+                            <Button
+                                key={status}
+                                variant={
+                                    status === 'void' ? 'outline' : 'default'
+                                }
+                                onClick={() => handleTransition(status)}
+                            >
+                                {TRANSITION_LABELS[status]}
+                            </Button>
+                        ))}
+                    {can('invoices.delete') && invoice.status === 'draft' && (
                         <Button
                             variant="outline"
                             className="ml-auto text-destructive"

@@ -16,6 +16,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useInvoicingFilter } from '@/hooks/use-invoicing-filter';
+import { usePermission } from '@/hooks/use-permission';
 import invoicesRoutes from '@/routes/invoices';
 import type { PageProps } from '@/types';
 import type {
@@ -38,6 +39,7 @@ export default function Invoices() {
         usePage<InvoicingIndexProps>().props;
     const { teams } = usePage<PageProps>().props;
     const { status, setStatus } = useInvoicingFilter();
+    const { can } = usePermission();
     const [generateOpen, setGenerateOpen] = useState(false);
     const [clientDialogOpen, setClientDialogOpen] = useState(false);
     const [editingClient, setEditingClient] = useState<Client | null>(null);
@@ -97,22 +99,26 @@ export default function Invoices() {
                                 </SelectContent>
                             </Select>
                         </div>
-                        <Button
-                            variant="outline"
-                            onClick={() => closeClientDialog(true)}
-                            data-testid="new-client-button"
-                        >
-                            <Plus className="size-4" />
-                            New client
-                        </Button>
-                        <Button
-                            onClick={() => setGenerateOpen(true)}
-                            disabled={unbilled_entries.length === 0}
-                            data-testid="generate-invoice-button"
-                        >
-                            <Plus className="size-4" />
-                            Generate invoice
-                        </Button>
+                        {can('clients.create') && (
+                            <Button
+                                variant="outline"
+                                onClick={() => closeClientDialog(true)}
+                                data-testid="new-client-button"
+                            >
+                                <Plus className="size-4" />
+                                New client
+                            </Button>
+                        )}
+                        {can('invoices.create') && (
+                            <Button
+                                onClick={() => setGenerateOpen(true)}
+                                disabled={unbilled_entries.length === 0}
+                                data-testid="generate-invoice-button"
+                            >
+                                <Plus className="size-4" />
+                                Generate invoice
+                            </Button>
+                        )}
                     </div>
                 </div>
 
@@ -123,7 +129,12 @@ export default function Invoices() {
 
                 <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
                     <InvoicesTable invoices={invoices} />
-                    <ClientsPanel clients={clients} onEdit={openEditDialog} />
+                    {can('clients.view') && (
+                        <ClientsPanel
+                            clients={clients}
+                            onEdit={openEditDialog}
+                        />
+                    )}
                 </div>
 
                 <ClientFormDialog
