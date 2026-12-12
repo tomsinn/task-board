@@ -12,6 +12,7 @@ use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -133,4 +134,48 @@ test('a user who can create and update invoices cannot delete them', function ()
     $this->actingAs($user)->delete(route('invoices.destroy', $draft))->assertForbidden();
 
     expect(Invoice::find($draft->getKey()))->not->toBeNull();
+});
+
+test('a super-admin without team membership receives all teams in shared props and can generate an invoice', function (): void {
+    $user = User::factory()->create();
+    $user->assignRole('super-admin');
+    $context = invoicingPermissionsContext();
+    [$team, $client, $entry] = [$context['team'], $context['client'], $context['entry']];
+
+    expect($user->teams()->exists())->toBeFalse();
+
+    $this->actingAs($user)
+        ->get(route('invoices.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('teams', [
+            ['id' => $team->getKey(), 'name' => $team->name],
+        ]));
+
+    $this->actingAs($user)->post(route('invoices.generate'), [
+        'team_id' => $team->getKey(),
+        'client_id' => $client->getKey(),
+        'issue_date' => '2026-12-10',
+        'due_date' => '2026-12-24',
+        'time_entry_ids' => [$entry->getKey()],
+    ])->assertRedirect();
+
+    $invoice = Invoice::query()->sole();
+
+    expect($invoice->team_id)->toBe($team->getKey())
+        ->and($entry->refresh()->invoice_id)->toBe($invoice->getKey());
+});
+
+test('the invoice show page unwraps the invoice resource payload', function (): void {
+    $user = User::factory()->create();
+    $user->assignRole('super-admin');
+    $invoice = Invoice::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('invoices.show', $invoice))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('invoices/show')
+            ->where('invoice.id', $invoice->getKey())
+            ->where('invoice.client.company_name', $invoice->client->company_name)
+            ->missing('invoice.data'));
 });

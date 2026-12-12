@@ -133,7 +133,13 @@ class HandleInertiaRequests extends Middleware
      */
     private function teams(User $user): array
     {
-        return $user->teams()
+        // Admins manage teams they are not necessarily attached to, so they
+        // receive every team while regular members only see their own.
+        $teams = $user->hasAnyRole(['super-admin', 'admin'])
+            ? Team::query()->orderBy('name')
+            : $user->teams()->orderBy('teams.name');
+
+        return $teams
             ->get(['teams.id', 'teams.name'])
             ->map(fn (Team $team): array => [
                 'id' => (int) $team->getKey(),

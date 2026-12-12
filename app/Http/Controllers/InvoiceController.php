@@ -18,6 +18,7 @@ use App\Models\Invoice;
 use App\Models\Team;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -48,12 +49,12 @@ class InvoiceController extends Controller
     /**
      * Display a single invoice.
      */
-    public function show(Invoice $invoice): Response
+    public function show(Request $request, Invoice $invoice): Response
     {
         $this->authorize('view', $invoice);
 
         return Inertia::render('invoices/show', [
-            'invoice' => new InvoiceResource($invoice->load(['items', 'client', 'project', 'createdBy'])),
+            'invoice' => (new InvoiceResource($invoice->load(['items', 'client', 'project', 'createdBy'])))->resolve($request),
         ]);
     }
 
