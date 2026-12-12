@@ -42,8 +42,7 @@ export default function BoardShow() {
     const [activeSprintOnly, setActiveSprintOnly] = useState(false);
 
     const activeSprint = board.currentProject?.active_sprint ?? null;
-    const isUnfiltered =
-        !hasActiveBoardFilters(filters) && !activeSprintOnly;
+    const isUnfiltered = !hasActiveBoardFilters(filters) && !activeSprintOnly;
 
     // Drag-and-drop positions refer to full-column indices, so dragging is
     // disabled while quick filters or sprint filtering are active.

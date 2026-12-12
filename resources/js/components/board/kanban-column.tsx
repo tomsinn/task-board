@@ -34,15 +34,15 @@ function DropIndicator() {
 }
 
 export function KanbanColumn({
-                                 column,
-                                 board,
-                                 canEdit: canEditOverride,
-                                 canDragTasks: canDragTasksProp,
-                                 canDragColumns: canDragColumnsProp,
-                                 canCreateTask: canCreateTaskProp,
-                                 onSelectTask,
-                                 onAddTask,
-                             }: Props) {
+    column,
+    board,
+    canEdit: canEditOverride,
+    canDragTasks: canDragTasksProp,
+    canDragColumns: canDragColumnsProp,
+    canCreateTask: canCreateTaskProp,
+    onSelectTask,
+    onAddTask,
+}: Props) {
     const [overIndex, setOverIndex] = useState<number | null>(null);
     const [isColumnOver, setIsColumnOver] = useState(false);
     const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -162,7 +162,7 @@ export function KanbanColumn({
             className={cn(
                 'flex w-72 shrink-0 flex-col rounded-lg border bg-muted/40 transition-colors',
                 isDropTarget &&
-                'border-primary/60 bg-primary/5 ring-2 ring-primary/20',
+                    'border-primary/60 bg-primary/5 ring-2 ring-primary/20',
             )}
             onDragOver={handleColumnDragOver}
             onDragLeave={handleColumnDragLeave}

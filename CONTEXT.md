@@ -5,6 +5,7 @@ We are building a full-stack B2B Kanban, Scrum, Time Tracking, Client Invoicing,
 ## Completed Features & Current State
 
 All code is formatted, type-checked, and passing ./vendor/bin/sail composer ci:fix (Pint, ESLint/Prettier, tsc --noEmit, Larastan/PHPStan, and Pest):
+
 1. Kanban Board & Task Management (board/{project?}):
    • Drag-and-drop columns (ReorderBoardColumnsAction) and tasks (ReorderBoardTasksAction), WIP limits, quick filters (BoardFilterBar), "C" keyboard shortcut (useBoardShortcuts), slide-over TaskDetailSheet (useTaskDetail), logged-hours badges on TaskCard, and ?task={id} URL deep-linking from Global Search and Notifications.
 2. Sprints & Backlog (backlog/{project?}):
@@ -21,7 +22,7 @@ All code is formatted, type-checked, and passing ./vendor/bin/sail composer ci:f
 ## Architecture & Workflow Conventions (Codified in .clinerules & AGENTS.md)
 
 - Backend: Thin controllers + FormRequest validation (app/Http/Requests/<Domain>/*Request.php) + single-responsibility Actions (app/Actions/<Domain>/*Action.php), JsonResource serialization for all Inertia props, #[Fillable] + casts() on models, and integer cents for currency.
-- Frontend: Thin pages (resources/js/pages/**/*.tsx), pure helpers in resources/js/lib/*.ts, Inertia state/mutations in resources/js/hooks/use-*.ts, modular UI in resources/js/components/<domain>/, and Wayfinder route helpers (@/actions/..., @/routes/...).
+- Frontend: Thin pages (resources/js/pages/**/_.tsx), pure helpers in resources/js/lib/_.ts, Inertia state/mutations in resources/js/hooks/use-*.ts, modular UI in resources/js/components/<domain>/, and Wayfinder route helpers (@/actions/..., @/routes/...).
 - Context & Verification: Keep Cline prompts modular (split large modules into Backend + Frontend phases for a 120k context window), reference @.clinerules and @AGENTS.md, and end every task with ./vendor/bin/sail composer ci:fix.
 
 ## Potential Next Features (Remaining / Optional Roadmap)

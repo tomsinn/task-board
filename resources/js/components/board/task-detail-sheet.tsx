@@ -37,13 +37,13 @@ type Props = {
  * Thin shell: header (key badge, reporter) + delete confirmation + form.
  */
 export function TaskDetailSheet({
-                                    projectId,
-                                    task,
-                                    board,
-                                    canUpdateTask: canUpdateTaskProp,
-                                    canDeleteTask: canDeleteTaskProp,
-                                    onClose,
-                                }: Props) {
+    projectId,
+    task,
+    board,
+    canUpdateTask: canUpdateTaskProp,
+    canDeleteTask: canDeleteTaskProp,
+    onClose,
+}: Props) {
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const getInitials = useInitials();
 
