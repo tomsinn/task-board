@@ -7,6 +7,7 @@ import {
     estimateInvoicePreview,
     percentToBps,
 } from '@/lib/invoicing';
+import type { SharedTeam } from '@/types/auth';
 import type {
     Client,
     GenerateInvoicePayload,
@@ -20,13 +21,16 @@ export type UseInvoiceGeneratorOptions = {
     clients: Client[];
     projects: InvoicingProjectOption[];
     entries: UnbilledTimeEntry[];
+    teams: SharedTeam[];
     open?: boolean;
     onSubmitted?: () => void;
 };
 
 export type UseInvoiceGeneratorReturn = {
     values: InvoiceGeneratorFormValues;
-    errors: Partial<Record<keyof InvoiceGeneratorFormValues, string>>;
+    errors: Partial<
+        Record<keyof InvoiceGeneratorFormValues | 'team_id', string>
+    >;
     entryError: string | null;
     processing: boolean;
     selectedEntryIds: number[];
@@ -76,6 +80,7 @@ export function useInvoiceGenerator({
     clients,
     projects,
     entries,
+    teams,
     open = true,
     onSubmitted,
 }: UseInvoiceGeneratorOptions): UseInvoiceGeneratorReturn {
@@ -242,7 +247,10 @@ export function useInvoiceGenerator({
         }
 
         const payload: GenerateInvoicePayload = {
-            team_id: selectedClient?.team_id ?? 0,
+            // The invoice always belongs to the selected client's team,
+            // falling back to the first shared team when no client is
+            // selected yet so `team_id` validation never silently fails.
+            team_id: selectedClient?.team_id ?? teams[0]?.id ?? 0,
             client_id: Number(form.data.client_id),
             project_id:
                 form.data.project_id === ''
@@ -266,12 +274,12 @@ export function useInvoiceGenerator({
             },
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [form.data, selectedEntryIds, selectedClient]);
+    }, [form.data, selectedEntryIds, selectedClient, teams]);
 
     return {
         values: form.data,
         errors: form.errors as Partial<
-            Record<keyof InvoiceGeneratorFormValues, string>
+            Record<keyof InvoiceGeneratorFormValues | 'team_id', string>
         >,
         entryError,
         processing: form.processing,

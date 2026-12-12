@@ -179,3 +179,19 @@ test('the invoice show page unwraps the invoice resource payload', function (): 
             ->where('invoice.client.company_name', $invoice->client->company_name)
             ->missing('invoice.data'));
 });
+
+test('deleting a draft invoice from its show page redirects to the invoices index instead of 404', function (): void {
+    $user = User::factory()->create();
+    $user->assignRole('super-admin');
+    $context = invoicingPermissionsContext($user);
+    $invoice = Invoice::factory()->create(['team_id' => $context['team']->getKey()]);
+
+    expect($invoice->status)->toBe(InvoiceStatus::Draft);
+
+    $this->actingAs($user)
+        ->from(route('invoices.show', $invoice))
+        ->delete(route('invoices.destroy', $invoice))
+        ->assertRedirect(route('invoices.index'));
+
+    expect(Invoice::find($invoice->getKey()))->toBeNull();
+});

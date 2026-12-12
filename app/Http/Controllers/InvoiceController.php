@@ -100,6 +100,6 @@ class InvoiceController extends Controller
 
         $deleteDraftInvoice->execute($invoice);
 
-        return back();
+        return to_route('invoices.index');
     }
 }

@@ -70,6 +70,7 @@ export function GenerateInvoiceDialog({
         clients,
         projects,
         entries,
+        teams,
         open,
         onSubmitted: () => onOpenChange(false),
     });
@@ -143,6 +144,14 @@ export function GenerateInvoiceDialog({
                             {errors.client_id !== undefined && (
                                 <p className="text-xs text-destructive">
                                     {errors.client_id}
+                                </p>
+                            )}
+                            {errors.team_id !== undefined && (
+                                <p
+                                    className="text-xs text-destructive"
+                                    data-testid="generator-team-id-error"
+                                >
+                                    {errors.team_id}
                                 </p>
                             )}
                         </div>
