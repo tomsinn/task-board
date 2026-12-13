@@ -36,10 +36,14 @@ class ProjectForm
                             ->helperText('Optional; the client this project is billed to.'),
 
                         TextInput::make('hourly_rate_cents')
-                            ->label('Hourly rate (cents)')
+                            ->label('Hourly rate')
+                            ->prefix('$')
                             ->numeric()
+                            ->step('0.01')
                             ->minValue(0)
-                            ->helperText('Stored in cents; 10000 = 100.00.'),
+                            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
+                            ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) round(((float) $state) * 100) : null)
+                            ->helperText('Optional; enter dollars (e.g. 100.00), stored in cents.'),
                     ]),
             ]);
     }

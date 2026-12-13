@@ -15,6 +15,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ItemsRelationManager extends RelationManager
 {
@@ -35,16 +36,24 @@ class ItemsRelationManager extends RelationManager
                     ->required(),
 
                 TextInput::make('unit_rate_cents')
-                    ->label('Unit rate (cents)')
+                    ->label('Unit rate')
+                    ->prefix('$')
                     ->numeric()
-                    ->minValue(0)
-                    ->required(),
-
-                TextInput::make('amount_cents')
-                    ->label('Amount (cents)')
-                    ->numeric()
+                    ->step('0.01')
                     ->minValue(0)
                     ->required()
+                    ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
+                    ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) round(((float) $state) * 100) : null),
+
+                TextInput::make('amount_cents')
+                    ->label('Amount')
+                    ->prefix('$')
+                    ->numeric()
+                    ->step('0.01')
+                    ->minValue(0)
+                    ->required()
+                    ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
+                    ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) round(((float) $state) * 100) : null)
                     ->helperText('Quantity in hours multiplied by the unit rate, rounded.'),
 
                 TextInput::make('position')
@@ -61,6 +70,7 @@ class ItemsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('invoice.client'))
             ->recordTitleAttribute('description')
             ->defaultSort('position')
             ->columns([
@@ -73,11 +83,13 @@ class ItemsRelationManager extends RelationManager
                     ->sortable(),
 
                 TextColumn::make('unit_rate_cents')
-                    ->label('Unit rate (cents)')
+                    ->label('Unit rate')
+                    ->money(fn (InvoiceItem $record): string => $record->invoice->client->currency, divideBy: 100)
                     ->sortable(),
 
                 TextColumn::make('amount_cents')
-                    ->label('Amount (cents)')
+                    ->label('Amount')
+                    ->money(fn (InvoiceItem $record): string => $record->invoice->client->currency, divideBy: 100)
                     ->sortable(),
 
                 TextColumn::make('position')

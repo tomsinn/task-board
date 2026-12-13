@@ -75,22 +75,34 @@ class InvoiceForm
                             ->helperText('Basis points; 10000 = 100%.'),
 
                         TextInput::make('subtotal_cents')
-                            ->label('Subtotal (cents)')
+                            ->label('Subtotal')
+                            ->prefix('$')
                             ->numeric()
+                            ->step('0.01')
                             ->minValue(0)
-                            ->default(0),
+                            ->default(0)
+                            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
+                            ->dehydrateStateUsing(fn (mixed $state): int => filled($state) ? (int) round(((float) $state) * 100) : 0),
 
                         TextInput::make('tax_cents')
-                            ->label('Tax (cents)')
+                            ->label('Tax')
+                            ->prefix('$')
                             ->numeric()
+                            ->step('0.01')
                             ->minValue(0)
-                            ->default(0),
+                            ->default(0)
+                            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
+                            ->dehydrateStateUsing(fn (mixed $state): int => filled($state) ? (int) round(((float) $state) * 100) : 0),
 
                         TextInput::make('total_cents')
-                            ->label('Total (cents)')
+                            ->label('Total')
+                            ->prefix('$')
                             ->numeric()
+                            ->step('0.01')
                             ->minValue(0)
-                            ->default(0),
+                            ->default(0)
+                            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
+                            ->dehydrateStateUsing(fn (mixed $state): int => filled($state) ? (int) round(((float) $state) * 100) : 0),
 
                         Textarea::make('notes')
                             ->rows(3)

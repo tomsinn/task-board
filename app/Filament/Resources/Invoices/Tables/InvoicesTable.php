@@ -51,7 +51,7 @@ class InvoicesTable
 
                 TextColumn::make('total_cents')
                     ->label('Total')
-                    ->formatStateUsing(fn (Invoice $record): string => number_format((int) $record->total_cents / 100, 2).' '.($record->client->currency ?? 'USD'))
+                    ->money(fn (Invoice $record): string => $record->client->currency ?? 'USD', divideBy: 100)
                     ->sortable(),
 
                 TextColumn::make('issue_date')

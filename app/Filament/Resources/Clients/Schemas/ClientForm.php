@@ -39,12 +39,16 @@ class ClientForm
                             ->maxLength(255),
 
                         TextInput::make('default_hourly_rate_cents')
-                            ->label('Default hourly rate (cents)')
+                            ->label('Default hourly rate')
+                            ->prefix('$')
                             ->numeric()
+                            ->step('0.01')
                             ->minValue(0)
                             ->required()
                             ->default(10000)
-                            ->helperText('Stored in cents; 10000 = 100.00.'),
+                            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
+                            ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) round(((float) $state) * 100) : null)
+                            ->helperText('Enter dollars (e.g. 100.00); stored in cents.'),
 
                         TextInput::make('currency')
                             ->maxLength(3)

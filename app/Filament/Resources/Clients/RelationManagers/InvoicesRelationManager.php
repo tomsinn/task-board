@@ -19,6 +19,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class InvoicesRelationManager extends RelationManager
 {
@@ -58,6 +59,7 @@ class InvoicesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('client'))
             ->recordTitleAttribute('invoice_number')
             ->defaultSort('issue_date', 'desc')
             ->columns([
@@ -78,7 +80,7 @@ class InvoicesRelationManager extends RelationManager
 
                 TextColumn::make('total_cents')
                     ->label('Total')
-                    ->formatStateUsing(fn (Invoice $record): string => number_format((int) $record->total_cents / 100, 2).' '.($record->client->currency ?? 'USD'))
+                    ->money(fn (Invoice $record): string => $record->client->currency ?? 'USD', divideBy: 100)
                     ->sortable(),
 
                 TextColumn::make('issue_date')

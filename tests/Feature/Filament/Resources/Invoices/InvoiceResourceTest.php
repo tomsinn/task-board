@@ -57,7 +57,7 @@ it('renders the invoices list with client and number details', function (): void
         ->assertOk()
         ->assertSee('INV-2026-0042')
         ->assertSee('Acme Corp')
-        ->assertSee('283.50');
+        ->assertSee('$283.50');
 });
 
 it('creates an invoice from the admin panel and tracks the creator', function (): void {
@@ -75,6 +75,9 @@ it('creates an invoice from the admin panel and tracks the creator', function ()
             'invoice_number' => 'INV-2026-0100',
             'issue_date' => '2026-12-10',
             'due_date' => '2026-12-24',
+            'subtotal_cents' => '100.00',
+            'tax_cents' => '8.25',
+            'total_cents' => '108.25',
         ])
         ->call('create')
         ->assertHasNoFormErrors();
@@ -83,7 +86,10 @@ it('creates an invoice from the admin panel and tracks the creator', function ()
 
     expect($invoice->client_id)->toBe($client->getKey())
         ->and($invoice->created_by_id)->toBe($admin->getKey())
-        ->and($invoice->status)->toBe(InvoiceStatus::Draft);
+        ->and($invoice->status)->toBe(InvoiceStatus::Draft)
+        ->and($invoice->subtotal_cents)->toBe(10000)
+        ->and($invoice->tax_cents)->toBe(825)
+        ->and($invoice->total_cents)->toBe(10825);
 });
 
 it('updates an invoice from the admin panel', function (): void {
@@ -142,7 +148,9 @@ it('renders existing items in the invoice items relation manager', function (): 
         'pageClass' => ListInvoices::class,
     ])
         ->assertCanSeeTableRecords([$invoice->items()->sole()])
-        ->assertSee('Discovery workshop');
+        ->assertSee('Discovery workshop')
+        ->assertSee('$150.00')
+        ->assertSee('$225.00');
 });
 
 it('creates an invoice item from the relation manager', function (): void {
@@ -160,8 +168,8 @@ it('creates an invoice item from the relation manager', function (): void {
         ->callTableAction('create', null, [
             'description' => 'Implementation sprint',
             'quantity_minutes' => 45,
-            'unit_rate_cents' => 15000,
-            'amount_cents' => 11250,
+            'unit_rate_cents' => '125.50',
+            'amount_cents' => '112.50',
         ])
         ->assertHasNoActionErrors();
 
@@ -169,5 +177,6 @@ it('creates an invoice item from the relation manager', function (): void {
 
     expect($item->description)->toBe('Implementation sprint')
         ->and($item->quantity_minutes)->toBe(45)
+        ->and($item->unit_rate_cents)->toBe(12550)
         ->and($item->amount_cents)->toBe(11250);
 });

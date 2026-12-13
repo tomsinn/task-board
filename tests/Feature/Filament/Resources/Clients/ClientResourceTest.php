@@ -49,7 +49,7 @@ it('renders the clients list with team and rate details', function (): void {
         ->assertOk()
         ->assertSee('Acme Corp')
         ->assertSee('Billing Crew')
-        ->assertSee('150.00');
+        ->assertSee('$150.00');
 });
 
 it('creates a client from the admin panel', function (): void {
@@ -65,7 +65,7 @@ it('creates a client from the admin panel', function (): void {
             'team_id' => $team->getKey(),
             'name' => 'Globex Inc',
             'email' => 'billing@globex.test',
-            'default_hourly_rate_cents' => 17500,
+            'default_hourly_rate_cents' => '175.00',
             'currency' => 'EUR',
         ])
         ->call('create')
@@ -79,6 +79,18 @@ it('creates a client from the admin panel', function (): void {
         ->and($client->currency)->toBe('EUR');
 });
 
+it('displays the stored hourly rate in dollars on the client edit form', function (): void {
+    clientAdminRole('admin');
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+    $client = Client::factory()->withRate(12550)->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(EditClient::class, ['record' => $client->getKey()])
+        ->assertFormSet(['default_hourly_rate_cents' => '125.50']);
+});
+
 it('updates a client from the admin panel', function (): void {
     clientAdminRole('admin');
     $admin = User::factory()->create();
@@ -90,7 +102,7 @@ it('updates a client from the admin panel', function (): void {
     Livewire::test(EditClient::class, ['record' => $client->getKey()])
         ->fillForm([
             'name' => 'Initech LLC',
-            'default_hourly_rate_cents' => 20000,
+            'default_hourly_rate_cents' => '200.00',
         ])
         ->call('save')
         ->assertHasNoFormErrors();

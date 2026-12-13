@@ -40,7 +40,7 @@ class ClientsTable
 
                 TextColumn::make('default_hourly_rate_cents')
                     ->label('Default rate')
-                    ->formatStateUsing(fn (Client $record): string => number_format((int) $record->default_hourly_rate_cents / 100, 2).' '.$record->currency)
+                    ->money(fn (Client $record): string => $record->currency, divideBy: 100)
                     ->sortable(),
 
                 TextColumn::make('invoices_count')
