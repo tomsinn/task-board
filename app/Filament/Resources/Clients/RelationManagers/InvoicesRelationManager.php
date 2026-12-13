@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Clients\RelationManagers;
 
 use App\Enums\InvoiceStatus;
+use App\Filament\Support\MoneyField;
 use App\Models\Invoice;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -78,10 +79,11 @@ class InvoicesRelationManager extends RelationManager
                     })
                     ->sortable(),
 
-                TextColumn::make('total_cents')
-                    ->label('Total')
-                    ->money(fn (Invoice $record): string => $record->client->currency ?? 'USD', divideBy: 100)
-                    ->sortable(),
+                MoneyField::column(
+                    'total_cents',
+                    'Total',
+                    fn (Invoice $record): string => $record->client->currency ?? 'USD',
+                ),
 
                 TextColumn::make('issue_date')
                     ->date()

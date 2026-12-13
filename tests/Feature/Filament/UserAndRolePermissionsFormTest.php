@@ -6,8 +6,6 @@ use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -17,15 +15,13 @@ use Tests\TestCase;
 uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed([PermissionSeeder::class, RoleSeeder::class]);
+    seedWorkspacePermissions();
 });
 
 it('renders a permission card for every module when editing a user', function (): void {
-    $admin = User::factory()->create();
-    $admin->assignRole('admin');
+    $admin = createUserWithRole('admin');
 
-    $user = User::factory()->create();
-    $user->assignRole('viewer');
+    $user = createUserWithRole('viewer');
 
     $this->actingAs($admin);
 
@@ -46,11 +42,9 @@ it('renders a permission card for every module when editing a user', function ()
 });
 
 it('persists direct permissions across all modules when editing a user', function (): void {
-    $admin = User::factory()->create();
-    $admin->assignRole('admin');
+    $admin = createUserWithRole('admin');
 
-    $user = User::factory()->create();
-    $user->assignRole('viewer');
+    $user = createUserWithRole('viewer');
 
     $tasksCreate = Permission::query()->where('name', 'tasks.create')->sole();
     $invoicesView = Permission::query()->where('name', 'invoices.view')->sole();
@@ -81,8 +75,7 @@ it('persists selected permissions across all modules when creating a user', func
     $clientsView = Permission::query()->where('name', 'clients.view')->sole();
     $boardManage = Permission::query()->where('name', 'board.manage')->sole();
 
-    $admin = User::factory()->create();
-    $admin->assignRole('admin');
+    $admin = createUserWithRole('admin');
 
     $this->actingAs($admin);
 
@@ -108,8 +101,7 @@ it('persists selected permissions across all modules when creating a user', func
 it('renders a permission card for every module when editing a role', function (): void {
     $role = Role::query()->where('name', 'editor')->sole();
 
-    $admin = User::factory()->create();
-    $admin->assignRole('admin');
+    $admin = createUserWithRole('admin');
 
     $this->actingAs($admin);
 
@@ -135,8 +127,7 @@ it('persists role permissions across all modules when editing a role', function 
     $panelAccess = Permission::query()->where('name', 'panel.access')->sole();
     $usersEdit = Permission::query()->where('name', 'users.edit')->sole();
 
-    $admin = User::factory()->create();
-    $admin->assignRole('admin');
+    $admin = createUserWithRole('admin');
 
     $this->actingAs($admin);
 

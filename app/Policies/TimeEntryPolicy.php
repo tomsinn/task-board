@@ -7,9 +7,12 @@ namespace App\Policies;
 use App\Models\Project;
 use App\Models\TimeEntry;
 use App\Models\User;
+use App\Policies\Concerns\ChecksWorkspaceAccess;
 
 class TimeEntryPolicy
 {
+    use ChecksWorkspaceAccess;
+
     public function viewAny(User $user): bool
     {
         return $this->isAdmin($user) || $user->can('time-entries.view');
@@ -44,10 +47,5 @@ class TimeEntryPolicy
     {
         return $this->isAdmin($user)
             || ($user->can('time-entries.delete') && (int) $entry->user_id === (int) $user->getKey());
-    }
-
-    private function isAdmin(User $user): bool
-    {
-        return $user->hasAnyRole(['super-admin', 'admin']);
     }
 }

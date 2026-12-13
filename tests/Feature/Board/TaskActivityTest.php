@@ -8,22 +8,11 @@ use App\Models\Task;
 use App\Models\TaskActivity;
 use App\Models\Team;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
-
-/**
- * Seed the standard permissions and roles.
- */
-function taskActivityRole(): void
-{
-    (new PermissionSeeder)->run();
-    (new RoleSeeder)->run();
-}
 
 /**
  * Create a project attached to a team the given users belong to.
@@ -40,9 +29,7 @@ function taskActivityProject(User ...$members): Project
 }
 
 test('creating a task records a created activity attributed to the user', function (): void {
-    taskActivityRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskActivityProject($user);
     $column = $project->boardColumns()->orderBy('position')->first();
 
@@ -63,9 +50,7 @@ test('creating a task records a created activity attributed to the user', functi
 });
 
 test('updating tracked task fields records a human readable updated activity', function (): void {
-    taskActivityRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskActivityProject($user);
     $column = $project->boardColumns()->orderBy('position')->first();
     $task = Task::factory()->for($project)->create([
@@ -108,9 +93,7 @@ test('updating tracked task fields records a human readable updated activity', f
 });
 
 test('updating only untracked fields does not record an activity', function (): void {
-    taskActivityRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskActivityProject($user);
     $column = $project->boardColumns()->orderBy('position')->first();
     $task = Task::factory()->for($project)->create([
@@ -130,9 +113,7 @@ test('updating only untracked fields does not record an activity', function (): 
 });
 
 test('assigning a sprint to a task records an activity with the sprint name', function (): void {
-    taskActivityRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskActivityProject($user);
     $sprint = Sprint::factory()->for($project)->create();
     $task = Task::factory()->for($project)->create(['sprint_id' => null]);
@@ -154,9 +135,7 @@ test('assigning a sprint to a task records an activity with the sprint name', fu
 });
 
 test('moving a task to another column records a column moved activity', function (): void {
-    taskActivityRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskActivityProject($user);
     $columns = $project->boardColumns()->orderBy('position')->get();
     $todo = $columns[0];
@@ -181,9 +160,7 @@ test('moving a task to another column records a column moved activity', function
 });
 
 test('reordering a task within the same column does not record an activity', function (): void {
-    taskActivityRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskActivityProject($user);
     $column = $project->boardColumns()->orderBy('position')->first();
     $task = Task::factory()->for($project)->create(['board_column_id' => $column->id, 'position' => 1]);
@@ -198,9 +175,7 @@ test('reordering a task within the same column does not record an activity', fun
 });
 
 test('the board page exposes task activities with the actor', function (): void {
-    taskActivityRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskActivityProject($user);
     $column = $project->boardColumns()->orderBy('position')->first();
     $task = Task::factory()->for($project)->create([

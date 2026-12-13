@@ -8,13 +8,16 @@ use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\Team;
 use App\Models\User;
+use App\Policies\Concerns\ChecksWorkspaceAccess;
 
 class InvoicePolicy
 {
+    use ChecksWorkspaceAccess;
+
     public function viewAny(User $user): bool
     {
         return $this->isAdmin($user)
-            || ($user->can('invoices.view') && $user->teams()->exists());
+            || ($user->can('invoices.view') && $this->isMemberOfAnyTeam($user));
     }
 
     public function view(User $user, Invoice $invoice): bool
@@ -48,15 +51,5 @@ class InvoicePolicy
         return $invoice->status === InvoiceStatus::Draft
             && ($this->isAdmin($user)
                 || ($user->can('invoices.delete') && $this->isMemberOfTeam($user, (int) $invoice->team_id)));
-    }
-
-    private function isMemberOfTeam(User $user, int $teamId): bool
-    {
-        return $this->isAdmin($user) || $user->teams()->whereKey($teamId)->exists();
-    }
-
-    private function isAdmin(User $user): bool
-    {
-        return $user->hasAnyRole(['super-admin', 'admin']);
     }
 }

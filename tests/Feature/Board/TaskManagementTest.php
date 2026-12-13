@@ -7,22 +7,11 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
-
-/**
- * Seed the standard permissions and roles.
- */
-function taskManagementRole(): void
-{
-    (new PermissionSeeder)->run();
-    (new RoleSeeder)->run();
-}
 
 /**
  * Create a project attached to a team the given users belong to.
@@ -39,9 +28,7 @@ function taskManagementProject(User ...$members): Project
 }
 
 test('a user with no teams or projects sees the board empty state', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
 
     $this->actingAs($user)->get(route('board.show'))->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -54,9 +41,7 @@ test('a user with no teams or projects sees the board empty state', function ():
 });
 
 test('the board page exposes task details and update options', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskManagementProject($user);
     $epic = Epic::factory()->for($project)->create();
     $column = $project->boardColumns()->orderBy('position')->first();
@@ -87,9 +72,7 @@ test('the board page exposes task details and update options', function (): void
 });
 
 test('a member can update a task with all provided fields', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskManagementProject($user);
     $columns = $project->boardColumns()->orderBy('position')->get();
     $epic = Epic::factory()->for($project)->create();
@@ -123,9 +106,7 @@ test('a member can update a task with all provided fields', function (): void {
         ->and($task->board_column_id)->toBe($columns[1]->id);
 });
 test('moving a task to another column appends it after the existing tasks', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskManagementProject($user);
     $columns = $project->boardColumns()->orderBy('position')->get();
     $todo = $columns[0];
@@ -151,9 +132,7 @@ test('moving a task to another column appends it after the existing tasks', func
 });
 
 test('tasks, epics and columns from other projects cannot be used', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskManagementProject($user);
     $column = $project->boardColumns()->orderBy('position')->first();
     $task = Task::factory()->for($project)->create(['board_column_id' => $column->id, 'position' => 1]);
@@ -188,9 +167,7 @@ test('tasks, epics and columns from other projects cannot be used', function ():
 });
 
 test('a user outside the project cannot be assigned', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskManagementProject($user);
     $column = $project->boardColumns()->orderBy('position')->first();
     $task = Task::factory()->for($project)->create(['board_column_id' => $column->id, 'position' => 1]);
@@ -211,9 +188,7 @@ test('a user outside the project cannot be assigned', function (): void {
 });
 
 test('a non-member cannot update or delete a task', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskManagementProject();
     $task = Task::factory()->for($project)->create();
 
@@ -234,9 +209,7 @@ test('a non-member cannot update or delete a task', function (): void {
 });
 
 test('a member can delete a task', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskManagementProject($user);
     $task = Task::factory()->for($project)->create();
 
@@ -249,9 +222,7 @@ test('a member can delete a task', function (): void {
 });
 
 test('a member can create a task with all provided fields', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskManagementProject($user);
     $columns = $project->boardColumns()->orderBy('position')->get();
     $epic = Epic::factory()->for($project)->create();
@@ -283,9 +254,7 @@ test('a member can create a task with all provided fields', function (): void {
 });
 
 test('tasks, epics and assignees from other projects cannot be used when creating', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskManagementProject($user);
     $column = $project->boardColumns()->orderBy('position')->first();
 
@@ -317,9 +286,7 @@ test('tasks, epics and assignees from other projects cannot be used when creatin
 });
 
 test('a non-member cannot create a task', function (): void {
-    taskManagementRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskManagementProject();
     $column = $project->boardColumns()->orderBy('position')->first();
 

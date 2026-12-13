@@ -5,8 +5,6 @@ declare(strict_types=1);
 use App\Models\Team;
 use App\Models\User;
 use App\Models\WikiPage;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -14,7 +12,7 @@ use Tests\TestCase;
 uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed([PermissionSeeder::class, RoleSeeder::class]);
+    seedWorkspacePermissions();
 });
 
 /**
@@ -50,8 +48,7 @@ test('a user without wiki view permission cannot access the wiki', function (): 
 });
 
 test('a viewer can browse the wiki but cannot create, update, or delete pages', function (): void {
-    $user = User::factory()->create();
-    $user->assignRole('viewer');
+    $user = createUserWithRole('viewer');
     $team = wikiPermissionsTeam($user);
     $page = WikiPage::factory()->for($team)->create();
 
@@ -97,8 +94,7 @@ test('a user who can create and update wiki pages cannot delete them', function 
 });
 
 test('a super-admin without team membership can view and create wiki pages for any team', function (): void {
-    $user = User::factory()->create();
-    $user->assignRole('super-admin');
+    $user = createUserWithRole('super-admin');
     $team = Team::factory()->create();
 
     expect($user->teams()->exists())->toBeFalse();

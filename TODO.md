@@ -22,7 +22,7 @@
 - What it does: Aligns company-wide Objectives with measurable Key Results (KRs), weekly check-ins, and 1-on-1 meeting agendas.
 - Why it fits your stack: Uses hierarchical progress rollups (Key Results feeding into Objectives) and executive dashboards.
 
-----------
+---
 
 # Latest Ideas
 

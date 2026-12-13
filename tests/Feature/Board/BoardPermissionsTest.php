@@ -10,8 +10,6 @@ use App\Models\TaskComment;
 use App\Models\TaskSubtask;
 use App\Models\Team;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
@@ -20,7 +18,7 @@ use Tests\TestCase;
 uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed([PermissionSeeder::class, RoleSeeder::class]);
+    seedWorkspacePermissions();
 });
 
 /**
@@ -38,8 +36,7 @@ function boardPermissionsProject(User ...$members): Project
 }
 
 test('a viewer can browse the board but cannot create, update, delete or reorder anything', function (): void {
-    $user = User::factory()->create();
-    $user->assignRole('viewer');
+    $user = createUserWithRole('viewer');
     $project = boardPermissionsProject($user);
     $columns = $project->boardColumns()->orderBy('position')->get();
     $task = Task::factory()->for($project)->create(['board_column_id' => $columns[0]->id, 'position' => 1]);
@@ -137,8 +134,7 @@ test('a contributor can create and reorder tasks but cannot delete tasks or reor
 });
 
 test('a member without sprint management permission cannot manage sprints or assign tasks to them', function (): void {
-    $user = User::factory()->create();
-    $user->assignRole('viewer');
+    $user = createUserWithRole('viewer');
     $project = boardPermissionsProject($user);
     $columns = $project->boardColumns()->orderBy('position')->get();
     $task = Task::factory()->for($project)->create(['board_column_id' => $columns[0]->id, 'position' => 1]);

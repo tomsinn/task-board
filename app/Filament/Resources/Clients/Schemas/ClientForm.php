@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Clients\Schemas;
 
+use App\Filament\Support\MoneyField;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -38,16 +39,9 @@ class ClientForm
                             ->label('Company')
                             ->maxLength(255),
 
-                        TextInput::make('default_hourly_rate_cents')
-                            ->label('Default hourly rate')
-                            ->prefix('$')
-                            ->numeric()
-                            ->step('0.01')
-                            ->minValue(0)
+                        MoneyField::input('default_hourly_rate_cents', 'Default hourly rate', true)
                             ->required()
                             ->default(10000)
-                            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
-                            ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) round(((float) $state) * 100) : null)
                             ->helperText('Enter dollars (e.g. 100.00); stored in cents.'),
 
                         TextInput::make('currency')

@@ -6,9 +6,12 @@ namespace App\Policies;
 
 use App\Models\Project;
 use App\Models\User;
+use App\Policies\Concerns\ChecksWorkspaceAccess;
 
 class ProjectPolicy
 {
+    use ChecksWorkspaceAccess;
+
     public function viewAny(User $user): bool
     {
         return $this->isAdmin($user) || $user->can('projects.view');
@@ -40,11 +43,6 @@ class ProjectPolicy
     public function delete(User $user, Project $project): bool
     {
         return $this->isAdmin($user) || ($user->can('projects.delete') && $project->hasMember($user));
-    }
-
-    private function isAdmin(User $user): bool
-    {
-        return $user->hasAnyRole(['super-admin', 'admin']);
     }
 
     public function createSprint(User $user, Project $project): bool

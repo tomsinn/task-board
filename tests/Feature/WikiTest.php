@@ -5,8 +5,6 @@ declare(strict_types=1);
 use App\Models\Team;
 use App\Models\User;
 use App\Models\WikiPage;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -14,7 +12,7 @@ use Tests\TestCase;
 uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed([PermissionSeeder::class, RoleSeeder::class]);
+    seedWorkspacePermissions();
 });
 
 /**
@@ -31,24 +29,13 @@ function wikiTeam(User ...$members): Team
     return $team;
 }
 
-/**
- * Create a user assigned the given wiki-capable role.
- */
-function wikiUser(string $role = 'member'): User
-{
-    $user = User::factory()->create();
-    $user->assignRole($role);
-
-    return $user;
-}
-
 test('guests are redirected to login when visiting the wiki', function (): void {
     $this->get(route('wiki.index'))
         ->assertRedirect(route('login'));
 });
 
 test('wiki index renders the team page tree and prefers a pinned page as the active page', function (): void {
-    $user = wikiUser('viewer');
+    $user = createUserWithRole('viewer');
     $team = wikiTeam($user);
 
     $root = WikiPage::factory()->for($team)->create(['title' => 'Onboarding', 'slug' => 'onboarding']);
@@ -70,7 +57,7 @@ test('wiki index renders the team page tree and prefers a pinned page as the act
 });
 
 test('wiki index resolves the selected page by slug or id', function (): void {
-    $user = wikiUser('viewer');
+    $user = createUserWithRole('viewer');
     $team = wikiTeam($user);
 
     $root = WikiPage::factory()->for($team)->create(['title' => 'Onboarding', 'slug' => 'onboarding']);
@@ -93,7 +80,7 @@ test('wiki index resolves the selected page by slug or id', function (): void {
 });
 
 test('wiki index falls back to a visible team when the requested team is not visible', function (): void {
-    $user = wikiUser('viewer');
+    $user = createUserWithRole('viewer');
     $team = wikiTeam($user);
     $hiddenTeam = Team::factory()->create();
     WikiPage::factory()->for($hiddenTeam)->create(['title' => 'Hidden Page', 'slug' => 'hidden-page']);
@@ -109,7 +96,7 @@ test('wiki index falls back to a visible team when the requested team is not vis
 });
 
 test('wiki index renders an empty state when the user has no teams', function (): void {
-    $user = wikiUser('viewer');
+    $user = createUserWithRole('viewer');
 
     $this->actingAs($user)
         ->get(route('wiki.index'))
@@ -123,7 +110,7 @@ test('wiki index renders an empty state when the user has no teams', function ()
 });
 
 test('users can create root and nested pages with unique team scoped slugs', function (): void {
-    $user = wikiUser();
+    $user = createUserWithRole();
     $team = wikiTeam($user);
 
     $this->actingAs($user)
@@ -158,7 +145,7 @@ test('users can create root and nested pages with unique team scoped slugs', fun
 });
 
 test('updating a page regenerates its slug when the title changes', function (): void {
-    $user = wikiUser();
+    $user = createUserWithRole();
     $team = wikiTeam($user);
     $page = WikiPage::factory()->for($team)->create(['title' => 'Onboarding', 'slug' => 'onboarding']);
 
@@ -180,7 +167,7 @@ test('updating a page regenerates its slug when the title changes', function ():
 });
 
 test('pages cannot be reparented under themselves or their descendants', function (): void {
-    $user = wikiUser();
+    $user = createUserWithRole();
     $team = wikiTeam($user);
     $root = WikiPage::factory()->for($team)->create(['title' => 'Root', 'slug' => 'root']);
     $child = WikiPage::factory()->childOf($root)->create(['title' => 'Child', 'slug' => 'child']);
@@ -202,7 +189,7 @@ test('pages cannot be reparented under themselves or their descendants', functio
 });
 
 test('deleting a page promotes its children to the deleted page parent', function (): void {
-    $user = wikiUser();
+    $user = createUserWithRole();
     $team = wikiTeam($user);
     $root = WikiPage::factory()->for($team)->create(['title' => 'Root', 'slug' => 'root', 'position' => 1]);
     $middle = WikiPage::factory()->childOf($root)->create(['title' => 'Middle', 'slug' => 'middle', 'position' => 2]);
@@ -220,7 +207,7 @@ test('deleting a page promotes its children to the deleted page parent', functio
 });
 
 test('users cannot manage wiki pages in teams they do not belong to', function (): void {
-    $user = wikiUser();
+    $user = createUserWithRole();
     $team = wikiTeam(User::factory()->create());
     $page = WikiPage::factory()->for($team)->create();
 
@@ -240,7 +227,7 @@ test('users cannot manage wiki pages in teams they do not belong to', function (
 });
 
 test('wiki pages appear in global search scoped to visible teams', function (): void {
-    $user = wikiUser('viewer');
+    $user = createUserWithRole('viewer');
     $team = wikiTeam($user);
 
     $page = WikiPage::factory()->for($team)->create([

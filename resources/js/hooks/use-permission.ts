@@ -22,6 +22,19 @@ export function usePermission() {
         return permissions.includes(permission);
     };
 
+    const canManageOwned = (
+        ownerId: number | null | undefined,
+        permission: string,
+    ): boolean => {
+        if (hasAnyRole(['admin', 'super-admin'])) {
+            return true;
+        }
+
+        const userId = auth?.user?.id;
+
+        return ownerId !== null && ownerId === userId && can(permission);
+    };
+
     const hasAnyPermission = (permissionList: string[]): boolean => {
         if (hasRole('super-admin')) {
             return true;
@@ -38,6 +51,7 @@ export function usePermission() {
         hasRole,
         hasAnyRole,
         can,
+        canManageOwned,
         hasAnyPermission,
     };
 }

@@ -9,8 +9,6 @@ use App\Models\Project;
 use App\Models\Team;
 use App\Models\TimeEntry;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
@@ -19,7 +17,7 @@ use Tests\TestCase;
 uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed([PermissionSeeder::class, RoleSeeder::class]);
+    seedWorkspacePermissions();
 });
 
 /**
@@ -60,8 +58,7 @@ function invoicingPermissionsContext(User ...$members): array
 }
 
 test('a user without invoicing permissions cannot access the invoicing pages', function (): void {
-    $user = User::factory()->create();
-    $user->assignRole('viewer');
+    $user = createUserWithRole('viewer');
     $context = invoicingPermissionsContext($user);
     $invoice = Invoice::factory()->create(['team_id' => $context['team']->getKey()]);
 
@@ -137,8 +134,7 @@ test('a user who can create and update invoices cannot delete them', function ()
 });
 
 test('a super-admin without team membership receives all teams in shared props and can generate an invoice', function (): void {
-    $user = User::factory()->create();
-    $user->assignRole('super-admin');
+    $user = createUserWithRole('super-admin');
     $context = invoicingPermissionsContext();
     [$team, $client, $entry] = [$context['team'], $context['client'], $context['entry']];
 
@@ -166,8 +162,7 @@ test('a super-admin without team membership receives all teams in shared props a
 });
 
 test('the invoice show page unwraps the invoice resource payload', function (): void {
-    $user = User::factory()->create();
-    $user->assignRole('super-admin');
+    $user = createUserWithRole('super-admin');
     $invoice = Invoice::factory()->create();
 
     $this->actingAs($user)
@@ -181,8 +176,7 @@ test('the invoice show page unwraps the invoice resource payload', function (): 
 });
 
 test('deleting a draft invoice from its show page redirects to the invoices index instead of 404', function (): void {
-    $user = User::factory()->create();
-    $user->assignRole('super-admin');
+    $user = createUserWithRole('super-admin');
     $context = invoicingPermissionsContext($user);
     $invoice = Invoice::factory()->create(['team_id' => $context['team']->getKey()]);
 

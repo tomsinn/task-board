@@ -7,22 +7,11 @@ use App\Models\Task;
 use App\Models\TaskComment;
 use App\Models\Team;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
-
-/**
- * Seed the standard permissions and roles.
- */
-function taskCommentRole(): void
-{
-    (new PermissionSeeder)->run();
-    (new RoleSeeder)->run();
-}
 
 /**
  * Create a project attached to a team the given users belong to.
@@ -39,9 +28,7 @@ function taskCommentProject(User ...$members): Project
 }
 
 test('a member can comment on a task and the board exposes the comments', function (): void {
-    taskCommentRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskCommentProject($user);
     $column = $project->boardColumns()->orderBy('position')->first();
     $task = Task::factory()->for($project)->create(['board_column_id' => $column->id, 'position' => 1]);
@@ -66,9 +53,7 @@ test('a member can comment on a task and the board exposes the comments', functi
 });
 
 test('an empty comment body is rejected', function (): void {
-    taskCommentRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskCommentProject($user);
     $task = Task::factory()->for($project)->create();
 
@@ -80,9 +65,7 @@ test('an empty comment body is rejected', function (): void {
 });
 
 test('a task from another project cannot receive a comment', function (): void {
-    taskCommentRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskCommentProject($user);
     $otherProject = taskCommentProject($user);
     $otherTask = Task::factory()->for($otherProject)->create();
@@ -97,9 +80,7 @@ test('a task from another project cannot receive a comment', function (): void {
 });
 
 test('a member can delete their own comment', function (): void {
-    taskCommentRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskCommentProject($user);
     $task = Task::factory()->for($project)->create();
     $comment = TaskComment::factory()->for($task)->for($user, 'author')->create();
@@ -113,9 +94,7 @@ test('a member can delete their own comment', function (): void {
 });
 
 test('a member cannot delete a comment authored by someone else', function (): void {
-    taskCommentRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskCommentProject($user);
     $task = Task::factory()->for($project)->create();
     $comment = TaskComment::factory()->create([
@@ -131,9 +110,7 @@ test('a member cannot delete a comment authored by someone else', function (): v
 });
 
 test('an admin can delete a comment authored by someone else', function (): void {
-    taskCommentRole();
-    $admin = User::factory()->create();
-    $admin->assignRole('admin');
+    $admin = createUserWithRole('admin');
     $project = taskCommentProject($admin);
     $task = Task::factory()->for($project)->create();
     $comment = TaskComment::factory()->create([
@@ -150,9 +127,7 @@ test('an admin can delete a comment authored by someone else', function (): void
 });
 
 test('a comment belonging to a task in another project cannot be deleted', function (): void {
-    taskCommentRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskCommentProject($user);
     $otherProject = taskCommentProject($user);
     $otherTask = Task::factory()->for($otherProject)->create();
@@ -169,9 +144,7 @@ test('a comment belonging to a task in another project cannot be deleted', funct
 });
 
 test('a non-member cannot comment on or delete comments from a task', function (): void {
-    taskCommentRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = taskCommentProject();
     $task = Task::factory()->for($project)->create();
     $comment = TaskComment::factory()->for($task)->for($user, 'author')->create();

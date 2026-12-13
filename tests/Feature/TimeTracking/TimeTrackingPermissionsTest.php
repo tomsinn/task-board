@@ -7,8 +7,6 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\TimeEntry;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -16,7 +14,7 @@ use Tests\TestCase;
 uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed([PermissionSeeder::class, RoleSeeder::class]);
+    seedWorkspacePermissions();
 });
 
 /**
@@ -49,8 +47,7 @@ function timeTrackingPermissionsContext(User ...$members): array
 }
 
 test('a user without time-entries.view cannot access the time tracking page', function (): void {
-    $user = User::factory()->create();
-    $user->assignRole('viewer');
+    $user = createUserWithRole('viewer');
 
     $this->actingAs($user)->get(route('time-entries.index'))->assertForbidden();
 });

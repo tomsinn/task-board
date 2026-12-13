@@ -6,22 +6,11 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
-
-/**
- * Seed the standard permissions and roles.
- */
-function boardRole(): void
-{
-    (new PermissionSeeder)->run();
-    (new RoleSeeder)->run();
-}
 
 /**
  * Create a project attached to a team the given users belong to.
@@ -40,9 +29,7 @@ function boardMemberProject(User ...$members): array
 }
 
 test('a team member can view the board for a project they belong to', function (): void {
-    boardRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     [$project] = boardMemberProject($user);
 
     $response = $this->actingAs($user)->get(route('board.show', $project));
@@ -56,9 +43,7 @@ test('a team member can view the board for a project they belong to', function (
 });
 
 test('a non-member cannot view the board or reorder it', function (): void {
-    boardRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     [$project] = boardMemberProject();
 
     $columns = $project->boardColumns()->orderBy('position')->pluck('id');
@@ -81,9 +66,7 @@ test('a non-member cannot view the board or reorder it', function (): void {
 });
 
 test('admins can view and reorder any project board', function (): void {
-    boardRole();
-    $user = User::factory()->create();
-    $user->assignRole('admin');
+    $user = createUserWithRole('admin');
     [$project] = boardMemberProject();
     $columns = $project->boardColumns()->orderBy('position')->pluck('id')->values();
 
@@ -103,9 +86,7 @@ test('admins can view and reorder any project board', function (): void {
 });
 
 test('a task can be moved across columns with positions re-indexed', function (): void {
-    boardRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     [$project] = boardMemberProject($user);
 
     $columns = $project->boardColumns()->orderBy('position')->get();
@@ -133,9 +114,7 @@ test('a task can be moved across columns with positions re-indexed', function ()
 });
 
 test('columns can be reordered', function (): void {
-    boardRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     [$project] = boardMemberProject($user);
 
     $columns = $project->boardColumns()->orderBy('position')->pluck('id')->values()->all();
@@ -149,9 +128,7 @@ test('columns can be reordered', function (): void {
 });
 
 test('tasks and columns from other projects cannot be used for reordering', function (): void {
-    boardRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     [$project] = boardMemberProject($user);
 
     [$otherProject] = boardMemberProject();

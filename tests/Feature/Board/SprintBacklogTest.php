@@ -9,22 +9,11 @@ use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
-
-/**
- * Seed the standard permissions and roles.
- */
-function sprintBacklogRole(): void
-{
-    (new PermissionSeeder)->run();
-    (new RoleSeeder)->run();
-}
 
 /**
  * Create a project attached to a team the given users belong to.
@@ -53,9 +42,7 @@ function sprintBacklogColumns(Project $project): array
 }
 
 test('a member can view the backlog for a project', function (): void {
-    sprintBacklogRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = sprintBacklogProject($user);
     [$todo, $done] = sprintBacklogColumns($project);
 
@@ -82,9 +69,7 @@ test('a member can view the backlog for a project', function (): void {
 });
 
 test('a member can create a sprint', function (): void {
-    sprintBacklogRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = sprintBacklogProject($user);
 
     $this->actingAs($user)->post(route('board.sprints.store', $project), [
@@ -101,9 +86,7 @@ test('a member can create a sprint', function (): void {
 });
 
 test('a member can start a planning sprint and the board exposes it', function (): void {
-    sprintBacklogRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = sprintBacklogProject($user);
     [$todo] = sprintBacklogColumns($project);
     $sprint = Sprint::factory()->for($project)->create();
@@ -134,9 +117,7 @@ test('a member can start a planning sprint and the board exposes it', function (
 });
 
 test('a project cannot have two simultaneous active sprints', function (): void {
-    sprintBacklogRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = sprintBacklogProject($user);
     $first = Sprint::factory()->for($project)->create();
     $second = Sprint::factory()->for($project)->create();
@@ -152,9 +133,7 @@ test('a project cannot have two simultaneous active sprints', function (): void 
 });
 
 test('a member can assign a backlog task to a sprint and move it back to the backlog', function (): void {
-    sprintBacklogRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = sprintBacklogProject($user);
     [$todo] = sprintBacklogColumns($project);
     $task = Task::factory()->for($project)->create(['board_column_id' => $todo->id, 'position' => 1]);
@@ -174,9 +153,7 @@ test('a member can assign a backlog task to a sprint and move it back to the bac
 });
 
 test('sprints and tasks from other projects cannot be used', function (): void {
-    sprintBacklogRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = sprintBacklogProject($user);
     [$todo] = sprintBacklogColumns($project);
     $task = Task::factory()->for($project)->create(['board_column_id' => $todo->id, 'position' => 1]);
@@ -202,9 +179,7 @@ test('sprints and tasks from other projects cannot be used', function (): void {
 });
 
 test('completing a sprint rolls unfinished tasks into the next planning sprint', function (): void {
-    sprintBacklogRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = sprintBacklogProject($user);
     [$todo, $done] = sprintBacklogColumns($project);
 
@@ -223,9 +198,7 @@ test('completing a sprint rolls unfinished tasks into the next planning sprint',
 });
 
 test('completing a sprint without a target rolls unfinished tasks into the backlog', function (): void {
-    sprintBacklogRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = sprintBacklogProject($user);
     [$todo, $done] = sprintBacklogColumns($project);
 
@@ -243,9 +216,7 @@ test('completing a sprint without a target rolls unfinished tasks into the backl
 });
 
 test('the rollover target sprint must belong to the project and be in planning', function (): void {
-    sprintBacklogRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = sprintBacklogProject($user);
 
     $sprint = Sprint::factory()->for($project)->active()->create();
@@ -265,9 +236,7 @@ test('the rollover target sprint must belong to the project and be in planning',
 });
 
 test('a non-member cannot view or modify the backlog', function (): void {
-    sprintBacklogRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = sprintBacklogProject();
     [$todo] = sprintBacklogColumns($project);
     $task = Task::factory()->for($project)->create(['board_column_id' => $todo->id, 'position' => 1]);

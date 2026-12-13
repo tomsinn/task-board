@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { router, usePage } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { Pencil, Play, Plus, Square, Trash2 } from 'lucide-react';
 import TimeEntryController from '@/actions/App/Http/Controllers/TimeEntryController';
 import { TimeEntryFormDialog } from '@/components/time-tracking/time-entry-form-dialog';
@@ -13,7 +13,6 @@ import {
 } from '@/lib/time-tracking';
 import { useLiveTimer } from '@/hooks/use-live-timer';
 import { usePermission } from '@/hooks/use-permission';
-import type { PageProps } from '@/types';
 import type { BoardTask } from '@/types/board';
 import type { TimeEntry, TimerProject } from '@/types/time-tracking';
 
@@ -41,9 +40,7 @@ export function TaskTimeTrackingSection({ task }: Props) {
         startTimer,
         stopTimer,
     } = useLiveTimer();
-    const { can, hasAnyRole } = usePermission();
-    const currentUserId = usePage<PageProps>().props.auth?.user?.id ?? null;
-    const isAdmin = hasAnyRole(['admin', 'super-admin']);
+    const { can, canManageOwned } = usePermission();
     const canCreateTimeEntry = can('time-entries.create');
     const canUpdateTimer = can('time-entries.update');
 
@@ -106,12 +103,10 @@ export function TaskTimeTrackingSection({ task }: Props) {
     };
 
     const canEditEntry = (entry: TimeEntry): boolean =>
-        (isAdmin || entry.user.id === currentUserId) &&
-        can('time-entries.update');
+        canManageOwned(entry.user.id, 'time-entries.update');
 
     const canDeleteEntry = (entry: TimeEntry): boolean =>
-        (isAdmin || entry.user.id === currentUserId) &&
-        can('time-entries.delete');
+        canManageOwned(entry.user.id, 'time-entries.delete');
 
     return (
         <section

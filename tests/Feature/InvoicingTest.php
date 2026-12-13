@@ -11,22 +11,11 @@ use App\Models\Project;
 use App\Models\Team;
 use App\Models\TimeEntry;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
-
-/**
- * Seed the standard permissions and roles.
- */
-function invoicingRoles(): void
-{
-    (new PermissionSeeder)->run();
-    (new RoleSeeder)->run();
-}
 
 /**
  * Create a team with a project and a client, attaching the given members.
@@ -61,9 +50,7 @@ function invoicingEntry(Project $project, int $durationSeconds, ?string $descrip
 }
 
 test('a team member can create and update a client', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
 
     $this->actingAs($user)->post(route('clients.store'), [
@@ -92,9 +79,7 @@ test('a team member can create and update a client', function (): void {
 });
 
 test('a user cannot manage clients of a team they do not belong to', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext();
 
     $this->actingAs($user)->post(route('clients.store'), [
@@ -110,9 +95,7 @@ test('a user cannot manage clients of a team they do not belong to', function ()
 });
 
 test('generating an invoice calculates exact cent totals from unbilled entries', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
     [$team, $project, $client] = [$context['team'], $context['project'], $context['client']];
 
@@ -154,9 +137,7 @@ test('generating an invoice calculates exact cent totals from unbilled entries',
 });
 
 test('generating an invoice honours the hourly rate override', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
 
     $entry = invoicingEntry($context['project'], 3600); // 60 minutes
@@ -178,9 +159,7 @@ test('generating an invoice honours the hourly rate override', function (): void
 });
 
 test('invoice numbers increment sequentially per team', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
 
     $first = invoicingEntry($context['project'], 600);
@@ -204,9 +183,7 @@ test('invoice numbers increment sequentially per team', function (): void {
 });
 
 test('time entries cannot be billed twice', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
 
     $entry = invoicingEntry($context['project'], 3600);
@@ -228,9 +205,7 @@ test('time entries cannot be billed twice', function (): void {
 });
 
 test('running and non-billable time entries cannot be invoiced', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
 
     $running = TimeEntry::factory()->running()->create(['project_id' => $context['project']->getKey()]);
@@ -249,9 +224,7 @@ test('running and non-billable time entries cannot be invoiced', function (): vo
 });
 
 test('invoice status transitions follow the lifecycle', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
     $invoice = Invoice::factory()->create(['team_id' => $context['team']->getKey()]);
 
@@ -274,9 +247,7 @@ test('invoice status transitions follow the lifecycle', function (): void {
 });
 
 test('draft invoices can be voided but sent invoices cannot be deleted', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
     $draft = Invoice::factory()->create(['team_id' => $context['team']->getKey()]);
     $sent = Invoice::factory()->sent()->create(['team_id' => $context['team']->getKey()]);
@@ -290,9 +261,7 @@ test('draft invoices can be voided but sent invoices cannot be deleted', functio
 });
 
 test('deleting a draft invoice returns its time entries to the unbilled pool', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
 
     $entry = invoicingEntry($context['project'], 3600);
@@ -315,9 +284,7 @@ test('deleting a draft invoice returns its time entries to the unbilled pool', f
 });
 
 test('the invoicing overview only shows invoices from teams the user belongs to', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
 
     Invoice::factory()->create(['team_id' => $context['team']->getKey()]);
@@ -332,9 +299,7 @@ test('the invoicing overview only shows invoices from teams the user belongs to'
 });
 
 test('a user cannot generate an invoice for another team', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext();
     $entry = invoicingEntry($context['project'], 3600);
 
@@ -350,9 +315,7 @@ test('a user cannot generate an invoice for another team', function (): void {
 });
 
 test('the invoicing index rejects invalid filters', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     invoicingTeamContext($user);
 
     $this->actingAs($user)->get(route('invoices.index', ['status' => 'not-a-status']))
@@ -379,9 +342,7 @@ test('the invoice number generator pads sequences to four digits', function (): 
 });
 
 test('validation fails when the due date precedes the issue date', function (): void {
-    invoicingRoles();
-    $user = User::factory()->create();
-    $user->assignRole('editor');
+    $user = createUserWithRole('editor');
     $context = invoicingTeamContext($user);
     $entry = invoicingEntry($context['project'], 3600);
 

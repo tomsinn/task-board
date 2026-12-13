@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Projects\Schemas;
 
+use App\Filament\Support\MoneyField;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -35,14 +36,7 @@ class ProjectForm
                             ->preload()
                             ->helperText('Optional; the client this project is billed to.'),
 
-                        TextInput::make('hourly_rate_cents')
-                            ->label('Hourly rate')
-                            ->prefix('$')
-                            ->numeric()
-                            ->step('0.01')
-                            ->minValue(0)
-                            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
-                            ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) round(((float) $state) * 100) : null)
+                        MoneyField::input('hourly_rate_cents', 'Hourly rate', true)
                             ->helperText('Optional; enter dollars (e.g. 100.00), stored in cents.'),
                     ]),
             ]);

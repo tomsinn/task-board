@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Clients\Tables;
 
+use App\Filament\Support\MoneyField;
 use App\Models\Client;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -38,10 +39,11 @@ class ClientsTable
                     ->searchable()
                     ->toggleable(),
 
-                TextColumn::make('default_hourly_rate_cents')
-                    ->label('Default rate')
-                    ->money(fn (Client $record): string => $record->currency, divideBy: 100)
-                    ->sortable(),
+                MoneyField::column(
+                    'default_hourly_rate_cents',
+                    'Default rate',
+                    fn (Client $record): string => $record->currency,
+                ),
 
                 TextColumn::make('invoices_count')
                     ->counts('invoices')

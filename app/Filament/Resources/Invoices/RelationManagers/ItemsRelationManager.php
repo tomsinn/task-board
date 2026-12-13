@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Invoices\RelationManagers;
 
+use App\Filament\Support\MoneyField;
 use App\Models\InvoiceItem;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -35,25 +36,10 @@ class ItemsRelationManager extends RelationManager
                     ->minValue(0)
                     ->required(),
 
-                TextInput::make('unit_rate_cents')
-                    ->label('Unit rate')
-                    ->prefix('$')
-                    ->numeric()
-                    ->step('0.01')
-                    ->minValue(0)
-                    ->required()
-                    ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
-                    ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) round(((float) $state) * 100) : null),
+                MoneyField::input('unit_rate_cents', 'Unit rate', true)->required(),
 
-                TextInput::make('amount_cents')
-                    ->label('Amount')
-                    ->prefix('$')
-                    ->numeric()
-                    ->step('0.01')
-                    ->minValue(0)
+                MoneyField::input('amount_cents', 'Amount', true)
                     ->required()
-                    ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
-                    ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) round(((float) $state) * 100) : null)
                     ->helperText('Quantity in hours multiplied by the unit rate, rounded.'),
 
                 TextInput::make('position')
@@ -82,15 +68,17 @@ class ItemsRelationManager extends RelationManager
                     ->label('Minutes')
                     ->sortable(),
 
-                TextColumn::make('unit_rate_cents')
-                    ->label('Unit rate')
-                    ->money(fn (InvoiceItem $record): string => $record->invoice->client->currency, divideBy: 100)
-                    ->sortable(),
+                MoneyField::column(
+                    'unit_rate_cents',
+                    'Unit rate',
+                    fn (InvoiceItem $record): string => $record->invoice->client->currency,
+                ),
 
-                TextColumn::make('amount_cents')
-                    ->label('Amount')
-                    ->money(fn (InvoiceItem $record): string => $record->invoice->client->currency, divideBy: 100)
-                    ->sortable(),
+                MoneyField::column(
+                    'amount_cents',
+                    'Amount',
+                    fn (InvoiceItem $record): string => $record->invoice->client->currency,
+                ),
 
                 TextColumn::make('position')
                     ->label('Position')

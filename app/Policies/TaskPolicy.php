@@ -7,9 +7,12 @@ namespace App\Policies;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use App\Policies\Concerns\ChecksWorkspaceAccess;
 
 class TaskPolicy
 {
+    use ChecksWorkspaceAccess;
+
     public function viewAny(User $user): bool
     {
         return $this->isAdmin($user) || $user->can('tasks.view');
@@ -41,10 +44,5 @@ class TaskPolicy
     public function delete(User $user, Task $task): bool
     {
         return $this->isAdmin($user) || ($user->can('tasks.delete') && $task->project->hasMember($user));
-    }
-
-    private function isAdmin(User $user): bool
-    {
-        return $user->hasRole(['super-admin', 'admin']);
     }
 }

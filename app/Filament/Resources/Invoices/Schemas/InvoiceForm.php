@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Invoices\Schemas;
 
 use App\Enums\InvoiceStatus;
+use App\Filament\Support\MoneyField;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -74,35 +75,11 @@ class InvoiceForm
                             ->default(0)
                             ->helperText('Basis points; 10000 = 100%.'),
 
-                        TextInput::make('subtotal_cents')
-                            ->label('Subtotal')
-                            ->prefix('$')
-                            ->numeric()
-                            ->step('0.01')
-                            ->minValue(0)
-                            ->default(0)
-                            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
-                            ->dehydrateStateUsing(fn (mixed $state): int => filled($state) ? (int) round(((float) $state) * 100) : 0),
+                        MoneyField::input('subtotal_cents', 'Subtotal')->default(0),
 
-                        TextInput::make('tax_cents')
-                            ->label('Tax')
-                            ->prefix('$')
-                            ->numeric()
-                            ->step('0.01')
-                            ->minValue(0)
-                            ->default(0)
-                            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
-                            ->dehydrateStateUsing(fn (mixed $state): int => filled($state) ? (int) round(((float) $state) * 100) : 0),
+                        MoneyField::input('tax_cents', 'Tax')->default(0),
 
-                        TextInput::make('total_cents')
-                            ->label('Total')
-                            ->prefix('$')
-                            ->numeric()
-                            ->step('0.01')
-                            ->minValue(0)
-                            ->default(0)
-                            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
-                            ->dehydrateStateUsing(fn (mixed $state): int => filled($state) ? (int) round(((float) $state) * 100) : 0),
+                        MoneyField::input('total_cents', 'Total')->default(0),
 
                         Textarea::make('notes')
                             ->rows(3)

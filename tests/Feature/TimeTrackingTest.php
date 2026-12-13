@@ -7,22 +7,11 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\TimeEntry;
 use App\Models\User;
-use Database\Seeders\PermissionSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
-
-/**
- * Seed the standard permissions and roles.
- */
-function timeTrackingRole(): void
-{
-    (new PermissionSeeder)->run();
-    (new RoleSeeder)->run();
-}
 
 /**
  * Create a project attached to a team the given users belong to.
@@ -39,9 +28,7 @@ function timeTrackingMemberProject(User ...$members): Project
 }
 
 test('starting a timer stops the previously running timer', function (): void {
-    timeTrackingRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = timeTrackingMemberProject($user);
     $task = Task::factory()->for($project)->create();
 
@@ -72,9 +59,7 @@ test('starting a timer stops the previously running timer', function (): void {
 });
 
 test('a user can stop their running timer', function (): void {
-    timeTrackingRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = timeTrackingMemberProject($user);
 
     $entry = TimeEntry::factory()->running()->for($user)->for($project)->create();
@@ -89,9 +74,7 @@ test('a user can stop their running timer', function (): void {
 });
 
 test('a user can log time manually', function (): void {
-    timeTrackingRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = timeTrackingMemberProject($user);
     $task = Task::factory()->for($project)->create();
 
@@ -114,9 +97,7 @@ test('a user can log time manually', function (): void {
 });
 
 test('a user can update and delete their own time entry', function (): void {
-    timeTrackingRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = timeTrackingMemberProject($user);
     $task = Task::factory()->for($project)->create();
 
@@ -148,9 +129,7 @@ test('a user can update and delete their own time entry', function (): void {
 });
 
 test('a user cannot modify time entries tracked by other users', function (): void {
-    timeTrackingRole();
-    $owner = User::factory()->create();
-    $owner->assignRole('member');
+    $owner = createUserWithRole('member');
     $intruder = User::factory()->create();
     $intruder->assignRole('member');
     $project = timeTrackingMemberProject($owner);
@@ -168,9 +147,7 @@ test('a user cannot modify time entries tracked by other users', function (): vo
 });
 
 test('a user cannot track time on a project they cannot see', function (): void {
-    timeTrackingRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $hiddenProject = timeTrackingMemberProject();
 
     $this->actingAs($user)
@@ -185,9 +162,7 @@ test('a user cannot track time on a project they cannot see', function (): void 
 });
 
 test('the time tracking index filters entries by week, project and billability', function (): void {
-    timeTrackingRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = timeTrackingMemberProject($user);
 
     $thisWeekStart = now()->startOfWeek()->setTime(9, 0, 0);
@@ -227,9 +202,7 @@ test('the time tracking index filters entries by week, project and billability',
 });
 
 test('board props summarize logged time on tasks', function (): void {
-    timeTrackingRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = timeTrackingMemberProject($user);
     $task = Task::factory()->for($project)->create();
 
@@ -255,9 +228,7 @@ test('board props summarize logged time on tasks', function (): void {
 });
 
 test('logging time manually from the board updates the task summary without touching its audit trail', function (): void {
-    timeTrackingRole();
-    $user = User::factory()->create();
-    $user->assignRole('member');
+    $user = createUserWithRole('member');
     $project = timeTrackingMemberProject($user);
     $task = Task::factory()->for($project)->create();
     $activitiesBefore = $task->activities()->count();
