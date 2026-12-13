@@ -4,18 +4,6 @@
 - What it does: Tracks leads, companies, contacts, deal stages, and revenue forecasting.
 - Why it fits your stack: Your drag-and-drop board architecture maps directly to a Sales Deal Pipeline (e.g., Lead → Qualified → Proposal → Won), paired with contact records, activity logs, and email/call notes.
 
-# Knowledge Base & Internal Wiki
-
-- Examples: Notion, Confluence, Slite
-- What it does: Stores SOPs (Standard Operating Procedures), onboarding docs, meeting notes, and company policies in nested pages.
-- Why it fits your stack: Pairs naturally with project management (just like Confluence pairs with Jira) using rich-text editors, nested page trees, version history, and your existing global search (Cmd+K).
-
-# Time Tracking & Resource Scheduling
-
-- Examples: Harvest, Toggl Track, Clockify
-- What it does: Logs billable vs. non-billable hours against clients and projects, tracks team capacity, and generates timesheet approvals.
-- Why it fits your stack: Connects directly to existing Project and Task models with start/stop timers, weekly timesheet grids, and utilization reports.
-
 # Customer Support Helpdesk & Ticketing
 
 - Examples: Zendesk, Intercom, Freshdesk
@@ -33,3 +21,13 @@
 - Examples: Lattice, 15Five, Workboard
 - What it does: Aligns company-wide Objectives with measurable Key Results (KRs), weekly check-ins, and 1-on-1 meeting agendas.
 - Why it fits your stack: Uses hierarchical progress rollups (Key Results feeding into Objectives) and executive dashboards.
+
+----------
+
+# Latest Ideas
+
+1. PDF Invoice Download / Email Dispatch: Server-side PDF export + queued email delivery with attached PDF from /invoices/{invoice}.
+2. CRM & Sales Pipeline: Company, Contact, and Deal models with a drag-and-drop deal pipeline board, deal values/probabilities, and activity notes.
+3. OKRs & Goal Tracking: Objective and KeyResult models with percentage progress rollups, weekly check-ins, and executive dashboard widgets.
+4. Inline Board Column Management & Real-Time Sync: Add/rename/configure board columns directly on /board + broadcast live board updates via Laravel Reverb.
+5. Pest v4 Browser / E2E Tests: End-to-end Chromium browser test suite covering drag-and-drop, live timers, wiki editing, invoice generation, and role-based DOM visibility.
