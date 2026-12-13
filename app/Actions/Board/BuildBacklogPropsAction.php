@@ -24,7 +24,7 @@ final class BuildBacklogPropsAction
      * @param  Collection<int, Project>  $visibleProjects
      * @return array{
      *     projects: array<int, array{id: int, name: string, key: string}>,
-     *     currentProject: array{id: int, name: string, key: string},
+     *     currentProject: array{id: int, name: string, key: string}|null,
      *     activeSprint: array<string, mixed>|null,
      *     planningSprints: array<int, array<string, mixed>>,
      *     backlogTasks: array<int, array<string, mixed>>,
@@ -32,9 +32,13 @@ final class BuildBacklogPropsAction
      *     epics: array<int, array{id: int, name: string}>,
      *     members: array<int, array{id: int, name: string}>,
      *     canEdit: bool,
+     *     can: array{
+     *         createSprint: bool,
+     *         manageSprints: bool,
+     *     },
      * }
      */
-    public function execute(Request $request, User $user, Collection $visibleProjects, Project $project): array
+    public function execute(Request $request, User $user, Collection $visibleProjects, ?Project $project): array
     {
         $projectsList = $visibleProjects
             ->map(fn (Project $item): array => [
@@ -44,6 +48,24 @@ final class BuildBacklogPropsAction
             ])
             ->values()
             ->all();
+
+        if ($project === null) {
+            return [
+                'projects' => $projectsList,
+                'currentProject' => null,
+                'activeSprint' => null,
+                'planningSprints' => [],
+                'backlogTasks' => [],
+                'columns' => [],
+                'epics' => [],
+                'members' => [],
+                'canEdit' => false,
+                'can' => [
+                    'createSprint' => false,
+                    'manageSprints' => false,
+                ],
+            ];
+        }
 
         $project->loadMissing([
             'boardColumns.tasks.assignee',
@@ -61,6 +83,9 @@ final class BuildBacklogPropsAction
             'sprints.tasks.team',
             'sprints.tasks.reporter',
         ]);
+
+        $canCreateSprint = $user->can('createSprint', $project);
+        $canManageSprints = $user->can('manageSprints', $project);
 
         return [
             'projects' => $projectsList,
@@ -94,7 +119,11 @@ final class BuildBacklogPropsAction
                 ->values()
                 ->all(),
             'members' => $this->extractMembers($project),
-            'canEdit' => $user->can('updateBoard', $project),
+            'canEdit' => $canCreateSprint || $canManageSprints,
+            'can' => [
+                'createSprint' => $canCreateSprint,
+                'manageSprints' => $canManageSprints,
+            ],
         ];
     }
 

@@ -166,3 +166,89 @@ test('a member without sprint management permission cannot manage sprints or ass
         ->and($activeSprint->fresh()->status)->toBe(SprintStatus::Active)
         ->and($task->fresh()->sprint_id)->toBeNull();
 });
+
+test('a member who can create sprints but not manage them sees the create capability only and cannot start, complete, or assign sprints', function (): void {
+    $role = Role::findOrCreate('sprint-creator', 'web');
+    $role->syncPermissions(['projects.view', 'tasks.view', 'sprints.create']);
+
+    $user = User::factory()->create();
+    $user->assignRole($role);
+    $project = boardPermissionsProject($user);
+    $columns = $project->boardColumns()->orderBy('position')->get();
+    $task = Task::factory()->for($project)->create(['board_column_id' => $columns[0]->id, 'position' => 1]);
+    $sprint = Sprint::factory()->for($project)->create();
+    $activeSprint = Sprint::factory()->for($project)->active()->create();
+
+    $this->actingAs($user)->get(route('board.backlog', $project))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('board/backlog', false)
+            ->where('can.createSprint', true)
+            ->where('can.manageSprints', false)
+            ->where('canEdit', true));
+
+    $this->actingAs($user)->post(route('board.sprints.store', $project), ['name' => 'Sprint 99'])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($user)
+        ->patch(route('board.sprints.start', ['project' => $project->id, 'sprint' => $sprint->id]))
+        ->assertForbidden();
+
+    $this->actingAs($user)
+        ->patch(route('board.sprints.complete', ['project' => $project->id, 'sprint' => $activeSprint->id]))
+        ->assertForbidden();
+
+    $this->actingAs($user)
+        ->patch(route('board.tasks.sprint.update', ['project' => $project->id, 'task' => $task->id]), [
+            'sprint_id' => $sprint->id,
+        ])
+        ->assertForbidden();
+
+    expect(Sprint::where('name', 'Sprint 99')->exists())->toBeTrue()
+        ->and($sprint->fresh()->status)->toBe(SprintStatus::Planning)
+        ->and($activeSprint->fresh()->status)->toBe(SprintStatus::Active)
+        ->and($task->fresh()->sprint_id)->toBeNull();
+});
+
+test('a member who can manage sprints but not create them cannot create sprints but can start, complete, and assign them', function (): void {
+    $role = Role::findOrCreate('sprint-manager', 'web');
+    $role->syncPermissions(['projects.view', 'tasks.view', 'sprints.manage']);
+
+    $user = User::factory()->create();
+    $user->assignRole($role);
+    $project = boardPermissionsProject($user);
+    $columns = $project->boardColumns()->orderBy('position')->get();
+    $task = Task::factory()->for($project)->create(['board_column_id' => $columns[0]->id, 'position' => 1]);
+    $sprint = Sprint::factory()->for($project)->create();
+    $targetSprint = Sprint::factory()->for($project)->create();
+
+    $this->actingAs($user)->get(route('board.backlog', $project))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('board/backlog', false)
+            ->where('can.createSprint', false)
+            ->where('can.manageSprints', true)
+            ->where('canEdit', true));
+
+    $this->actingAs($user)->post(route('board.sprints.store', $project), ['name' => 'Sprint 99'])->assertForbidden();
+
+    $this->actingAs($user)
+        ->patch(route('board.sprints.start', ['project' => $project->id, 'sprint' => $sprint->id]))
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($user)
+        ->patch(route('board.sprints.complete', ['project' => $project->id, 'sprint' => $sprint->id]))
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($user)
+        ->patch(route('board.tasks.sprint.update', ['project' => $project->id, 'task' => $task->id]), [
+            'sprint_id' => $targetSprint->id,
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect(Sprint::where('name', 'Sprint 99')->exists())->toBeFalse()
+        ->and($sprint->fresh()->status)->toBe(SprintStatus::Completed)
+        ->and($task->fresh()->sprint_id)->toBe($targetSprint->id);
+});

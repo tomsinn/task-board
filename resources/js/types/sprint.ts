@@ -28,6 +28,11 @@ export type SprintItem = ActiveSprintSummary & {
     tasks: BoardTask[];
 };
 
+export type BacklogPermissions = {
+    createSprint: boolean;
+    manageSprints: boolean;
+};
+
 export type BacklogPageProps = {
     projects: BoardProjectSummary[];
     currentProject: BoardProjectSummary;
@@ -38,4 +43,5 @@ export type BacklogPageProps = {
     epics: BoardEpic[];
     members: BoardMember[];
     canEdit: boolean;
+    can: BacklogPermissions;
 };

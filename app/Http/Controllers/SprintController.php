@@ -55,7 +55,7 @@ class SprintController extends Controller
      */
     public function store(StoreSprintRequest $request, Project $project): RedirectResponse
     {
-        $this->authorize('manageSprints', $project);
+        $this->authorize('createSprint', $project);
 
         $project->sprints()->create($request->validated());
 

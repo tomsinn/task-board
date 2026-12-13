@@ -14,6 +14,7 @@ import type { BacklogPageProps, SprintItem } from '@/types/sprint';
 import boardRoutes from '@/routes/board';
 
 export default function BoardBacklog() {
+    const pageProps = usePage<PageProps & BacklogPageProps>().props;
     const {
         projects,
         currentProject,
@@ -22,7 +23,11 @@ export default function BoardBacklog() {
         backlogTasks,
         columns,
         canEdit,
-    } = usePage<PageProps & BacklogPageProps>().props;
+    } = pageProps;
+    const can = pageProps.can ?? {
+        createSprint: canEdit,
+        manageSprints: canEdit,
+    };
     const backlog = useBacklog(currentProject?.id ?? 0);
 
     const [createOpen, setCreateOpen] = useState(false);
@@ -74,7 +79,7 @@ export default function BoardBacklog() {
                         })}
                         active="backlog"
                     />
-                    {canEdit && (
+                    {can.createSprint && (
                         <Button
                             variant="outline"
                             onClick={() => setCreateOpen(true)}
@@ -92,13 +97,13 @@ export default function BoardBacklog() {
                             tasks={activeSprint.tasks}
                             columns={columns}
                             sprintOptions={sprintOptions}
-                            canEdit={canEdit}
+                            canEdit={can.manageSprints}
                             goal={activeSprint.goal}
                             dateRange={formatSprintDateRange(
                                 activeSprint.starts_at,
                                 activeSprint.ends_at,
                             )}
-                            showComplete={canEdit}
+                            showComplete={can.manageSprints}
                             onComplete={() => setCompletingSprint(activeSprint)}
                             onAssignTask={backlog.assignTaskSprint}
                         />
@@ -111,14 +116,14 @@ export default function BoardBacklog() {
                             tasks={sprint.tasks}
                             columns={columns}
                             sprintOptions={sprintOptions}
-                            canEdit={canEdit}
+                            canEdit={can.manageSprints}
                             goal={sprint.goal}
                             dateRange={formatSprintDateRange(
                                 sprint.starts_at,
                                 sprint.ends_at,
                             )}
                             defaultOpen={false}
-                            showStart={canEdit}
+                            showStart={can.manageSprints}
                             onStart={() => backlog.startSprint(sprint.id)}
                             onAssignTask={backlog.assignTaskSprint}
                         />
@@ -129,17 +134,19 @@ export default function BoardBacklog() {
                         tasks={backlogTasks}
                         columns={columns}
                         sprintOptions={sprintOptions}
-                        canEdit={canEdit}
+                        canEdit={can.manageSprints}
                         onAssignTask={backlog.assignTaskSprint}
                     />
                 </div>
             </div>
 
-            <CreateSprintDialog
-                projectId={currentProject.id}
-                open={createOpen}
-                onOpenChange={setCreateOpen}
-            />
+            {can.createSprint && (
+                <CreateSprintDialog
+                    projectId={currentProject.id}
+                    open={createOpen}
+                    onOpenChange={setCreateOpen}
+                />
+            )}
 
             {completingSprint !== null && (
                 <CompleteSprintDialog
