@@ -12,12 +12,13 @@ class TimeEntryPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        return $this->isAdmin($user) || $user->can('time-entries.view');
     }
 
     public function view(User $user, TimeEntry $entry): bool
     {
-        return $this->isAdmin($user) || (int) $entry->user_id === (int) $user->getKey();
+        return $this->isAdmin($user)
+            || ($user->can('time-entries.view') && (int) $entry->user_id === (int) $user->getKey());
     }
 
     public function create(User $user, Project $project): bool
@@ -26,20 +27,23 @@ class TimeEntryPolicy
             return true;
         }
 
-        return Project::query()
-            ->visibleTo($user)
-            ->whereKey($project)
-            ->exists();
+        return $user->can('time-entries.create')
+            && Project::query()
+                ->visibleTo($user)
+                ->whereKey($project)
+                ->exists();
     }
 
     public function update(User $user, TimeEntry $entry): bool
     {
-        return $this->isAdmin($user) || (int) $entry->user_id === (int) $user->getKey();
+        return $this->isAdmin($user)
+            || ($user->can('time-entries.update') && (int) $entry->user_id === (int) $user->getKey());
     }
 
     public function delete(User $user, TimeEntry $entry): bool
     {
-        return $this->isAdmin($user) || (int) $entry->user_id === (int) $user->getKey();
+        return $this->isAdmin($user)
+            || ($user->can('time-entries.delete') && (int) $entry->user_id === (int) $user->getKey());
     }
 
     private function isAdmin(User $user): bool

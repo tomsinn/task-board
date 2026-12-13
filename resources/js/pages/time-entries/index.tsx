@@ -17,6 +17,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useLiveTimer } from '@/hooks/use-live-timer';
+import { usePermission } from '@/hooks/use-permission';
 import { useTimeEntriesFilter } from '@/hooks/use-time-entries-filter';
 import { formatWeekRange, groupEntriesByDate } from '@/lib/time-tracking';
 import timeEntriesRoutes from '@/routes/time-entries';
@@ -45,6 +46,8 @@ export default function TimeEntries() {
         setBillable,
         deleteEntry,
     } = useTimeEntriesFilter();
+    const { can } = usePermission();
+    const canCreateTimeEntry = can('time-entries.create');
 
     const [logDialogOpen, setLogDialogOpen] = useState(false);
     const [editingEntry, setEditingEntry] = useState<TimeEntry | null>(null);
@@ -97,35 +100,39 @@ export default function TimeEntries() {
                         >
                             <ChevronRight className="size-4" />
                         </Button>
-                        <Button
-                            onClick={openLogDialog}
-                            data-testid="log-time-button"
-                        >
-                            <Plus className="size-4" />
-                            Log time
-                        </Button>
+                        {canCreateTimeEntry && (
+                            <Button
+                                onClick={openLogDialog}
+                                data-testid="log-time-button"
+                            >
+                                <Plus className="size-4" />
+                                Log time
+                            </Button>
+                        )}
                     </div>
                 </div>
 
                 <TimeEntriesSummaryBar summary={summary} />
 
-                <Card className="gap-4 py-4" data-testid="timer-card">
-                    <CardContent className="px-5">
-                        {activeTimer !== null ? (
-                            <GlobalTimerRunning
-                                entry={activeTimer}
-                                formattedElapsed={formattedElapsed}
-                                onStop={stopTimer}
-                            />
-                        ) : (
-                            <TimerStartForm
-                                projects={timerProjects}
-                                isStarting={isStarting}
-                                onStart={startTimer}
-                            />
-                        )}
-                    </CardContent>
-                </Card>
+                {(activeTimer !== null || canCreateTimeEntry) && (
+                    <Card className="gap-4 py-4" data-testid="timer-card">
+                        <CardContent className="px-5">
+                            {activeTimer !== null ? (
+                                <GlobalTimerRunning
+                                    entry={activeTimer}
+                                    formattedElapsed={formattedElapsed}
+                                    onStop={stopTimer}
+                                />
+                            ) : (
+                                <TimerStartForm
+                                    projects={timerProjects}
+                                    isStarting={isStarting}
+                                    onStart={startTimer}
+                                />
+                            )}
+                        </CardContent>
+                    </Card>
+                )}
 
                 <div className="flex flex-wrap items-end gap-4">
                     <div className="grid w-56 gap-1.5">

@@ -41,9 +41,11 @@ export function TaskTimeTrackingSection({ task }: Props) {
         startTimer,
         stopTimer,
     } = useLiveTimer();
-    const { hasAnyRole } = usePermission();
+    const { can, hasAnyRole } = usePermission();
     const currentUserId = usePage<PageProps>().props.auth?.user?.id ?? null;
     const isAdmin = hasAnyRole(['admin', 'super-admin']);
+    const canCreateTimeEntry = can('time-entries.create');
+    const canUpdateTimer = can('time-entries.update');
 
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingEntry, setEditingEntry] = useState<TimeEntry | null>(null);
@@ -103,8 +105,13 @@ export function TaskTimeTrackingSection({ task }: Props) {
         );
     };
 
-    const canManageEntry = (entry: TimeEntry): boolean =>
-        isAdmin || entry.user.id === currentUserId;
+    const canEditEntry = (entry: TimeEntry): boolean =>
+        (isAdmin || entry.user.id === currentUserId) &&
+        can('time-entries.update');
+
+    const canDeleteEntry = (entry: TimeEntry): boolean =>
+        (isAdmin || entry.user.id === currentUserId) &&
+        can('time-entries.delete');
 
     return (
         <section
@@ -134,42 +141,48 @@ export function TaskTimeTrackingSection({ task }: Props) {
                             </span>
                             {formattedElapsed}
                         </span>
+                        {canUpdateTimer && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={isStopping}
+                                data-testid="task-time-stop"
+                                onClick={stopTimer}
+                            >
+                                <Square className="size-3.5" />
+                                {isStopping ? 'Stopping…' : 'Stop timer'}
+                            </Button>
+                        )}
+                    </>
+                ) : (
+                    canCreateTimeEntry && (
                         <Button
                             variant="outline"
                             size="sm"
-                            disabled={isStopping}
-                            data-testid="task-time-stop"
-                            onClick={stopTimer}
+                            disabled={isStarting}
+                            data-testid="task-time-start"
+                            onClick={handleStartTimer}
                         >
-                            <Square className="size-3.5" />
-                            {isStopping ? 'Stopping…' : 'Stop timer'}
+                            <Play className="size-3.5" />
+                            {isStarting ? 'Starting…' : 'Start timer'}
                         </Button>
-                    </>
-                ) : (
+                    )
+                )}
+
+                {canCreateTimeEntry && (
                     <Button
                         variant="outline"
                         size="sm"
-                        disabled={isStarting}
-                        data-testid="task-time-start"
-                        onClick={handleStartTimer}
+                        data-testid="task-time-log"
+                        onClick={() => {
+                            setEditingEntry(null);
+                            setDialogOpen(true);
+                        }}
                     >
-                        <Play className="size-3.5" />
-                        {isStarting ? 'Starting…' : 'Start timer'}
+                        <Plus className="size-3.5" />
+                        Log time
                     </Button>
                 )}
-
-                <Button
-                    variant="outline"
-                    size="sm"
-                    data-testid="task-time-log"
-                    onClick={() => {
-                        setEditingEntry(null);
-                        setDialogOpen(true);
-                    }}
-                >
-                    <Plus className="size-3.5" />
-                    Log time
-                </Button>
             </div>
 
             {recentEntries.length > 0 && (
@@ -209,32 +222,38 @@ export function TaskTimeTrackingSection({ task }: Props) {
                                           entry.duration_seconds,
                                       )}
                             </span>
-                            {canManageEntry(entry) && (
+                            {(canEditEntry(entry) || canDeleteEntry(entry)) && (
                                 <div className="flex shrink-0 items-center">
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="size-7 shrink-0"
-                                        aria-label="Edit time entry"
-                                        data-testid={`task-time-entry-edit-${entry.id}`}
-                                        onClick={() => {
-                                            setEditingEntry(entry);
-                                            setDialogOpen(true);
-                                        }}
-                                    >
-                                        <Pencil className="size-3.5" />
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="size-7 shrink-0"
-                                        aria-label="Delete time entry"
-                                        disabled={deletingId === entry.id}
-                                        data-testid={`task-time-entry-delete-${entry.id}`}
-                                        onClick={() => handleDeleteEntry(entry)}
-                                    >
-                                        <Trash2 className="size-3.5 text-destructive" />
-                                    </Button>
+                                    {canEditEntry(entry) && (
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="size-7 shrink-0"
+                                            aria-label="Edit time entry"
+                                            data-testid={`task-time-entry-edit-${entry.id}`}
+                                            onClick={() => {
+                                                setEditingEntry(entry);
+                                                setDialogOpen(true);
+                                            }}
+                                        >
+                                            <Pencil className="size-3.5" />
+                                        </Button>
+                                    )}
+                                    {canDeleteEntry(entry) && (
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="size-7 shrink-0"
+                                            aria-label="Delete time entry"
+                                            disabled={deletingId === entry.id}
+                                            data-testid={`task-time-entry-delete-${entry.id}`}
+                                            onClick={() =>
+                                                handleDeleteEntry(entry)
+                                            }
+                                        >
+                                            <Trash2 className="size-3.5 text-destructive" />
+                                        </Button>
+                                    )}
                                 </div>
                             )}
                         </li>

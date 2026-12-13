@@ -83,6 +83,7 @@ const footerNavItems: NavItem[] = [
 const NAV_ITEM_PERMISSIONS: Record<string, string> = {
     Board: 'tasks.view',
     Backlog: 'tasks.view',
+    'Time Tracking': 'time-entries.view',
     Invoices: 'invoices.view',
     Wiki: 'wiki.view',
 };

@@ -7,12 +7,13 @@ type Props = {
     entry: TimeEntry;
     formattedElapsed: string;
     isStopping?: boolean;
-    onStop: () => void;
+    onStop?: () => void;
 };
 
 /**
  * Compact running-timer pill: pulsing indicator, project badge, task or
- * description, live clock, and a stop button.
+ * description, live clock, and an optional stop button (omitted when the
+ * user cannot update time entries).
  */
 export function GlobalTimerRunning({
     entry,
@@ -43,17 +44,19 @@ export function GlobalTimerRunning({
             <span className="font-mono text-xs tabular-nums">
                 {formattedElapsed}
             </span>
-            <Button
-                variant="ghost"
-                size="icon"
-                className="size-7 shrink-0"
-                onClick={onStop}
-                disabled={isStopping}
-                aria-label="Stop timer"
-                data-testid="global-timer-stop"
-            >
-                <Square className="size-3.5" />
-            </Button>
+            {onStop !== undefined && (
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-7 shrink-0"
+                    onClick={onStop}
+                    disabled={isStopping}
+                    aria-label="Stop timer"
+                    data-testid="global-timer-stop"
+                >
+                    <Square className="size-3.5" />
+                </Button>
+            )}
         </div>
     );
 }

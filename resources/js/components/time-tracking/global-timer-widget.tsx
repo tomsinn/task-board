@@ -12,11 +12,13 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { useLiveTimer } from '@/hooks/use-live-timer';
+import { usePermission } from '@/hooks/use-permission';
 
 /**
  * Header widget that surfaces the live timer on every page: a running
  * clock with a stop button while a timer is active, otherwise a trigger
- * that opens the quick-start dialog.
+ * that opens the quick-start dialog. Hidden entirely for users who
+ * cannot create time entries.
  */
 export function GlobalTimerWidget() {
     const {
@@ -28,6 +30,7 @@ export function GlobalTimerWidget() {
         startTimer,
         stopTimer,
     } = useLiveTimer();
+    const { can } = usePermission();
     const [dialogOpen, setDialogOpen] = useState(false);
 
     if (activeTimer !== null) {
@@ -36,9 +39,13 @@ export function GlobalTimerWidget() {
                 entry={activeTimer}
                 formattedElapsed={formattedElapsed}
                 isStopping={isStopping}
-                onStop={stopTimer}
+                onStop={can('time-entries.update') ? stopTimer : undefined}
             />
         );
+    }
+
+    if (!can('time-entries.create')) {
+        return null;
     }
 
     return (
