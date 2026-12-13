@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\Team;
+use App\Models\User;
+use App\Models\WikiPage;
+
+/**
+ * Seed a member, their team, and one wiki page in that team.
+ *
+ * @return array{user: User, team: Team, page: WikiPage}
+ */
+function wikiFixture(): array
+{
+    $user = createUserWithRole('member');
+
+    $team = Team::factory()->create(['name' => 'Docs Team']);
+    $team->users()->attach($user);
+
+    $page = WikiPage::factory()->create([
+        'team_id' => $team->id,
+        'author_id' => $user->id,
+        'title' => 'Onboarding Guide',
+        'slug' => 'onboarding-guide',
+        'content' => 'Original onboarding content.',
+    ]);
+
+    return [
+        'user' => $user,
+        'team' => $team,
+        'page' => $page,
+    ];
+}
+
+test('member can create a wiki page', function (): void {
+    $fixture = wikiFixture();
+
+    $this->actingAs($fixture['user']);
+
+    visit('/wiki')
+        ->click('@wiki-create-button')
+        ->type('#create-wiki-title', 'Incident Runbook')
+        ->type('#create-wiki-content', 'Steps to follow during an incident.')
+        ->click('@confirm-create-wiki-page');
+
+    $this->assertDatabaseHas('wiki_pages', [
+        'team_id' => $fixture['team']->id,
+        'title' => 'Incident Runbook',
+    ]);
+});
+
+test('member can edit a wiki page', function (): void {
+    $fixture = wikiFixture();
+
+    $this->actingAs($fixture['user']);
+
+    visit('/wiki?team_id='.$fixture['team']->id.'&page=onboarding-guide')
+        ->assertSee('Onboarding Guide')
+        ->assertSee('Original onboarding content.')
+        ->click('@wiki-edit-button')
+        ->type('#wiki-content', 'Updated onboarding content.')
+        ->click('@wiki-save-button');
+
+    expect($fixture['page']->fresh()->content)
+        ->toBe('Updated onboarding content.');
+});

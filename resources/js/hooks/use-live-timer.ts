@@ -30,10 +30,10 @@ export type UseLiveTimerReturn = {
  * running, and dispatches the start/stop mutations.
  */
 export function useLiveTimer(): UseLiveTimerReturn {
-    const { activeTimer, timerProjects } = usePage<
+    const { activeTimer, activeTimerElapsedSeconds, timerProjects } = usePage<
         PageProps & TimerSharedProps
     >().props;
-    const [nowMs, setNowMs] = useState<number>(() => Date.now());
+    const [nowMs, setNowMs] = useState<number | null>(null);
     const [isStarting, setIsStarting] = useState(false);
     const [isStopping, setIsStopping] = useState(false);
 
@@ -51,10 +51,14 @@ export function useLiveTimer(): UseLiveTimerReturn {
         return () => clearInterval(interval);
     }, [activeTimerId]);
 
+    // Render the server-computed elapsed seconds until the client clock
+    // takes over after mount, so SSR markup and hydration always match.
     const elapsedSeconds =
-        activeTimer !== null
-            ? computeElapsedSeconds(activeTimer.started_at, nowMs)
-            : 0;
+        activeTimer === null
+            ? 0
+            : nowMs !== null
+              ? computeElapsedSeconds(activeTimer.started_at, nowMs)
+              : (activeTimerElapsedSeconds ?? 0);
 
     const startTimer = useCallback(
         (payload: TimerStartPayload, onStarted?: () => void): void => {

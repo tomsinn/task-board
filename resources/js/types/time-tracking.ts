@@ -52,6 +52,7 @@ export type TimerStartPayload = {
  */
 export type TimerSharedProps = {
     activeTimer: TimeEntry | null;
+    activeTimerElapsedSeconds: number | null;
     timerProjects: TimerProject[];
 };
 

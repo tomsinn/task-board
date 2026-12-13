@@ -60,7 +60,9 @@ class HandleInertiaRequests extends Middleware
 
         if ($user !== null) {
             $shared['notifications'] = $this->notifications($user);
-            $shared['activeTimer'] = $this->activeTimer($request, $user);
+            $activeTimer = $this->activeTimerPayload($request, $user);
+            $shared['activeTimer'] = $activeTimer['entry'];
+            $shared['activeTimerElapsedSeconds'] = $activeTimer['elapsed_seconds'];
             $shared['timerProjects'] = $this->timerProjects($user);
             $shared['teams'] = $this->teams($user);
         }
@@ -69,11 +71,15 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Build the shared active timer payload for a user.
+     * Build the shared live timer payload for a user: the running entry
+     * (when any) together with the server-computed elapsed seconds. The
+     * elapsed value travels with the page so the SSR-rendered clock and
+     * the hydrated client render start from an identical value before the
+     * client-side one second interval takes over.
      *
-     * @return array<string, mixed>|null
+     * @return array{entry: array<string, mixed>|null, elapsed_seconds: int|null}
      */
-    private function activeTimer(Request $request, User $user): ?array
+    private function activeTimerPayload(Request $request, User $user): array
     {
         $entry = TimeEntry::query()
             ->running()
@@ -82,7 +88,14 @@ class HandleInertiaRequests extends Middleware
             ->latest('started_at')
             ->first();
 
-        return $entry !== null ? (array) TimeEntryResource::make($entry)->resolve($request) : null;
+        if ($entry === null) {
+            return ['entry' => null, 'elapsed_seconds' => null];
+        }
+
+        return [
+            'entry' => (array) TimeEntryResource::make($entry)->resolve($request),
+            'elapsed_seconds' => (int) $entry->started_at->diffInSeconds(now(), true),
+        ];
     }
 
     /**
