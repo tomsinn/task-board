@@ -60,12 +60,44 @@ class RoleResource extends Resource
                     ->columns(3)
                     ->columnSpanFull()
                     ->collapsible()
-                    ->schema([
-                        static::makePermissionCard('panel', 'Panel Access'),
-                        static::makePermissionCard('users', 'Users'),
-                        static::makePermissionCard('posts', 'Posts'),
-                    ]),
+                    ->schema(static::makePermissionCards()),
             ]);
+    }
+
+    /**
+     * Build one permission card per module prefix found in the permissions table.
+     *
+     * @return array<int, Section>
+     */
+    protected static function makePermissionCards(): array
+    {
+        $preferredPrefixes = ['panel', 'users', 'posts'];
+
+        $prefixes = Permission::query()
+            ->pluck('name')
+            ->map(fn (string $name): string => Str::before($name, '.'))
+            ->unique()
+            ->values();
+
+        $orderedPrefixes = collect($preferredPrefixes)
+            ->filter(fn (string $prefix): bool => $prefixes->contains($prefix))
+            ->merge(
+                $prefixes
+                    ->reject(fn (string $prefix): bool => in_array($prefix, $preferredPrefixes, true))
+                    ->sort()
+                    ->values()
+            )
+            ->values();
+
+        return $orderedPrefixes
+            ->map(fn (string $prefix): Section => static::makePermissionCard(
+                $prefix,
+                match ($prefix) {
+                    'panel' => 'Panel Access',
+                    default => Str::headline($prefix),
+                },
+            ))
+            ->all();
     }
 
     protected static function makePermissionCard(string $prefix, string $heading): Section
