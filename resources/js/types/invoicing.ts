@@ -222,3 +222,11 @@ export type InvoiceGeneratorFormValues = {
     rate_dollars: string;
     notes: string;
 };
+
+/**
+ * Payload accepted by `POST /invoices/{invoice}/email`.
+ */
+export type SendInvoiceEmailPayload = {
+    email: string | null;
+    message: string | null;
+};

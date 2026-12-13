@@ -83,6 +83,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [InvoiceController::class, 'index'])->name('index');
         Route::post('generate', [InvoiceController::class, 'generate'])->name('generate');
         Route::get('{invoice}', [InvoiceController::class, 'show'])->name('show');
+        Route::get('{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('pdf');
+        Route::post('{invoice}/email', [InvoiceController::class, 'sendEmail'])->name('email.send');
         Route::patch('{invoice}/status', [InvoiceController::class, 'updateStatus'])->name('status.update');
         Route::delete('{invoice}', [InvoiceController::class, 'destroy'])->name('destroy');
     });

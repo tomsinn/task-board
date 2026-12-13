@@ -7,10 +7,13 @@ namespace App\Http\Controllers;
 use App\Actions\Invoicing\BuildInvoicingPropsAction;
 use App\Actions\Invoicing\DeleteDraftInvoiceAction;
 use App\Actions\Invoicing\GenerateInvoiceFromTimeEntriesAction;
+use App\Actions\Invoicing\RenderInvoicePdfAction;
+use App\Actions\Invoicing\SendInvoiceEmailAction;
 use App\Actions\Invoicing\TransitionInvoiceStatusAction;
 use App\Enums\InvoiceStatus;
 use App\Http\Requests\Invoicing\GenerateInvoiceRequest;
 use App\Http\Requests\Invoicing\InvoicesIndexRequest;
+use App\Http\Requests\Invoicing\SendInvoiceEmailRequest;
 use App\Http\Requests\Invoicing\UpdateInvoiceStatusRequest;
 use App\Http\Resources\InvoiceResource;
 use App\Models\Client;
@@ -19,6 +22,7 @@ use App\Models\Team;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -56,6 +60,34 @@ class InvoiceController extends Controller
         return Inertia::render('invoices/show', [
             'invoice' => (new InvoiceResource($invoice->load(['items', 'client', 'project', 'createdBy'])))->resolve($request),
         ]);
+    }
+
+    /**
+     * Download the invoice as a PDF document.
+     */
+    public function downloadPdf(Invoice $invoice, RenderInvoicePdfAction $renderPdf): HttpResponse
+    {
+        $this->authorize('view', $invoice);
+
+        return $renderPdf->execute($invoice)->download(
+            sprintf('invoice-%s.pdf', $invoice->invoice_number),
+        );
+    }
+
+    /**
+     * Queue the invoice email to the client (or a custom recipient).
+     */
+    public function sendEmail(SendInvoiceEmailRequest $request, Invoice $invoice, SendInvoiceEmailAction $sendEmail): RedirectResponse
+    {
+        $this->authorize('updateStatus', $invoice);
+
+        $sendEmail->execute(
+            $invoice,
+            $request->validated()['email'] ?? null,
+            $request->validated()['message'] ?? null,
+        );
+
+        return back()->with('success', sprintf('Invoice %s queued for delivery.', $invoice->invoice_number));
     }
 
     /**
