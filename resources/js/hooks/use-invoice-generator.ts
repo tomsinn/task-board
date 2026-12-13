@@ -26,11 +26,13 @@ export type UseInvoiceGeneratorOptions = {
     onSubmitted?: () => void;
 };
 
+export type GeneratorFormErrors = Partial<
+    Record<keyof InvoiceGeneratorFormValues | 'team_id', string>
+>;
+
 export type UseInvoiceGeneratorReturn = {
     values: InvoiceGeneratorFormValues;
-    errors: Partial<
-        Record<keyof InvoiceGeneratorFormValues | 'team_id', string>
-    >;
+    errors: GeneratorFormErrors;
     entryError: string | null;
     processing: boolean;
     selectedEntryIds: number[];
