@@ -13,31 +13,31 @@ class WikiPagePolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        return $this->isAdmin($user) || $user->can('wiki.view');
     }
 
     public function view(User $user, WikiPage $page): bool
     {
-        return $this->isAdmin($user) || $this->isMember($user, (int) $page->team_id);
+        return $this->isAdmin($user)
+            || ($user->can('wiki.view') && $this->isMemberOfTeam($user, (int) $page->team_id));
     }
 
     public function create(User $user, ?Team $team = null): bool
     {
-        if ($this->isAdmin($user)) {
-            return true;
-        }
-
-        return $team !== null && $this->isMember($user, (int) $team->getKey());
+        return $this->isAdmin($user)
+            || ($user->can('wiki.create') && $team !== null && $this->isMemberOfTeam($user, (int) $team->getKey()));
     }
 
     public function update(User $user, WikiPage $page): bool
     {
-        return $this->isAdmin($user) || $this->isMember($user, (int) $page->team_id);
+        return $this->isAdmin($user)
+            || ($user->can('wiki.update') && $this->isMemberOfTeam($user, (int) $page->team_id));
     }
 
     public function delete(User $user, WikiPage $page): bool
     {
-        return $this->isAdmin($user) || $this->isMember($user, (int) $page->team_id);
+        return $this->isAdmin($user)
+            || ($user->can('wiki.delete') && $this->isMemberOfTeam($user, (int) $page->team_id));
     }
 
     private function isAdmin(User $user): bool
@@ -45,7 +45,7 @@ class WikiPagePolicy
         return $user->hasAnyRole(['super-admin', 'admin']);
     }
 
-    private function isMember(User $user, int $teamId): bool
+    private function isMemberOfTeam(User $user, int $teamId): bool
     {
         return Team::query()
             ->whereKey($teamId)

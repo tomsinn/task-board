@@ -16,6 +16,7 @@ import {
     estimateReadingTimeMinutes,
     findWikiBreadcrumbTrail,
 } from '@/lib/wiki';
+import { usePermission } from '@/hooks/use-permission';
 import type { WikiPage } from '@/types/wiki';
 
 type Props = {
@@ -55,6 +56,7 @@ export function WikiPageViewer({
     onSelectPage,
     onCreateSubpage,
 }: Props) {
+    const { can } = usePermission();
     const trail = findWikiBreadcrumbTrail(tree, page.id);
     const readingTime = estimateReadingTimeMinutes(page.content);
     const [confirmOpen, setConfirmOpen] = useState(false);
@@ -123,61 +125,73 @@ export function WikiPageViewer({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={onCreateSubpage}
-                        data-testid="wiki-subpage-button"
-                    >
-                        <FilePlus2 className="size-4" />
-                        Subpage
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={onEdit}
-                        data-testid="wiki-edit-button"
-                    >
-                        <Pencil className="size-4" />
-                        Edit
-                    </Button>
-                    <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-                        <DialogTrigger asChild>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="size-8 text-destructive hover:text-destructive"
-                                aria-label={`Delete ${page.title}`}
-                                data-testid="wiki-delete-button"
-                            >
-                                <Trash2 className="size-4" />
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogTitle>
-                                Delete &ldquo;{page.title}&rdquo;?
-                            </DialogTitle>
-                            <DialogDescription>
-                                The page will be permanently deleted. Child
-                                pages are moved up to this page&rsquo;s parent.
-                            </DialogDescription>
-                            <DialogFooter className="gap-2">
-                                <DialogClose asChild>
-                                    <Button variant="secondary">Cancel</Button>
-                                </DialogClose>
+                    {can('wiki.create') && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={onCreateSubpage}
+                            data-testid="wiki-subpage-button"
+                        >
+                            <FilePlus2 className="size-4" />
+                            Subpage
+                        </Button>
+                    )}
+                    {can('wiki.update') && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={onEdit}
+                            data-testid="wiki-edit-button"
+                        >
+                            <Pencil className="size-4" />
+                            Edit
+                        </Button>
+                    )}
+                    {can('wiki.delete') && (
+                        <Dialog
+                            open={confirmOpen}
+                            onOpenChange={setConfirmOpen}
+                        >
+                            <DialogTrigger asChild>
                                 <Button
-                                    variant="destructive"
-                                    data-testid="confirm-wiki-delete"
-                                    onClick={() => {
-                                        setConfirmOpen(false);
-                                        onDelete();
-                                    }}
+                                    variant="ghost"
+                                    size="icon"
+                                    className="size-8 text-destructive hover:text-destructive"
+                                    aria-label={`Delete ${page.title}`}
+                                    data-testid="wiki-delete-button"
                                 >
-                                    Delete page
+                                    <Trash2 className="size-4" />
                                 </Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogTitle>
+                                    Delete &ldquo;{page.title}&rdquo;?
+                                </DialogTitle>
+                                <DialogDescription>
+                                    The page will be permanently deleted. Child
+                                    pages are moved up to this page&rsquo;s
+                                    parent.
+                                </DialogDescription>
+                                <DialogFooter className="gap-2">
+                                    <DialogClose asChild>
+                                        <Button variant="secondary">
+                                            Cancel
+                                        </Button>
+                                    </DialogClose>
+                                    <Button
+                                        variant="destructive"
+                                        data-testid="confirm-wiki-delete"
+                                        onClick={() => {
+                                            setConfirmOpen(false);
+                                            onDelete();
+                                        }}
+                                    >
+                                        Delete page
+                                    </Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                    )}
                 </div>
             </div>
 

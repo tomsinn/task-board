@@ -107,25 +107,27 @@ final class SearchWorkspaceAction
             ])
             ->all();
 
-        $wikiPages = WikiPage::query()
-            ->visibleTo($user)
-            ->where(fn (Builder $query): Builder => $query
-                ->where('title', 'like', $like)
-                ->orWhere('slug', 'like', $like)
-                ->orWhere('content', 'like', $like))
-            ->with('team:id,name')
-            ->orderBy('title')
-            ->limit(self::WIKI_LIMIT)
-            ->get()
-            ->map(fn (WikiPage $page): array => [
-                'id' => (int) $page->getKey(),
-                'title' => $page->title,
-                'slug' => $page->slug,
-                'team_id' => (int) $page->team_id,
-                'team_name' => $page->team->name,
-                'url' => route('wiki.index', ['team_id' => $page->team_id, 'page' => $page->slug]),
-            ])
-            ->all();
+        $wikiPages = $this->canViewWiki($user)
+            ? WikiPage::query()
+                ->visibleTo($user)
+                ->where(fn (Builder $query): Builder => $query
+                    ->where('title', 'like', $like)
+                    ->orWhere('slug', 'like', $like)
+                    ->orWhere('content', 'like', $like))
+                ->with('team:id,name')
+                ->orderBy('title')
+                ->limit(self::WIKI_LIMIT)
+                ->get()
+                ->map(fn (WikiPage $page): array => [
+                    'id' => (int) $page->getKey(),
+                    'title' => $page->title,
+                    'slug' => $page->slug,
+                    'team_id' => (int) $page->team_id,
+                    'team_name' => $page->team->name,
+                    'url' => route('wiki.index', ['team_id' => $page->team_id, 'page' => $page->slug]),
+                ])
+                ->all()
+            : [];
 
         return [
             'projects' => $projects,
@@ -133,6 +135,14 @@ final class SearchWorkspaceAction
             'tasks' => $tasks,
             'wiki' => $wikiPages,
         ];
+    }
+
+    /**
+     * Determine whether the user may search wiki pages.
+     */
+    private function canViewWiki(User $user): bool
+    {
+        return $user->hasAnyRole(['super-admin', 'admin']) || $user->can('wiki.view');
     }
 
     /**

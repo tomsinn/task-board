@@ -4,6 +4,7 @@ import { WikiPageEditor } from '@/components/wiki/wiki-page-editor';
 import { WikiPageViewer } from '@/components/wiki/wiki-page-viewer';
 import { WikiTreeSidebar } from '@/components/wiki/wiki-tree-sidebar';
 import { Button } from '@/components/ui/button';
+import { usePermission } from '@/hooks/use-permission';
 import { useWikiNavigation } from '@/hooks/use-wiki-navigation';
 import { useWikiPageEditor } from '@/hooks/use-wiki-page-editor';
 import wikiRoutes from '@/routes/wiki';
@@ -19,6 +20,7 @@ type CreateTarget = {
 
 export default function WikiIndex() {
     const { teams, tree, activePage } = usePage<WikiIndexPageProps>().props;
+    const { can } = usePermission();
     const { activeTeamId, selectTeam, selectPage } = useWikiNavigation();
     const editor = useWikiPageEditor();
     const [create, setCreate] = useState<CreateTarget>({
@@ -26,10 +28,26 @@ export default function WikiIndex() {
         parentId: null,
     });
 
+    const canCreateWiki = activeTeamId !== null && can('wiki.create');
+    const canEditWiki = can('wiki.update');
+    const canDeleteWiki = can('wiki.delete');
+
     const openCreate = (parentId: number | null): void =>
         setCreate({ open: true, parentId });
 
+    const handleEdit = (page: WikiPage): void => {
+        if (!canEditWiki) {
+            return;
+        }
+
+        editor.startEditing(page);
+    };
+
     const handleDelete = (page: WikiPage): void => {
+        if (!canDeleteWiki) {
+            return;
+        }
+
         router.delete(WikiPageController.destroy.url({ wikiPage: page.id }), {
             preserveScroll: true,
         });
@@ -48,7 +66,7 @@ export default function WikiIndex() {
                     activeTeamId={activeTeamId}
                     tree={tree}
                     activePageId={activePage?.id ?? null}
-                    canCreate={activeTeamId !== null}
+                    canCreate={canCreateWiki}
                     onSelectTeam={selectTeam}
                     onSelectPage={selectPage}
                     onCreate={() => openCreate(null)}
@@ -69,13 +87,15 @@ export default function WikiIndex() {
                                     ? 'This team has no wiki pages yet. Create the first one.'
                                     : 'Pick a page from the tree, or create a new one.'}
                         </p>
-                        {activeTeamId !== null && tree.length === 0 && (
+                        {canCreateWiki && tree.length === 0 && (
                             <Button onClick={() => openCreate(null)}>
                                 Create the first page
                             </Button>
                         )}
                     </div>
-                ) : editor.isEditing && editor.editingPage !== null ? (
+                ) : editor.isEditing &&
+                  editor.editingPage !== null &&
+                  canEditWiki ? (
                     <WikiPageEditor
                         page={editor.editingPage}
                         tree={tree}
@@ -91,7 +111,7 @@ export default function WikiIndex() {
                     <WikiPageViewer
                         page={activePage}
                         tree={tree}
-                        onEdit={() => editor.startEditing(activePage)}
+                        onEdit={() => handleEdit(activePage)}
                         onDelete={() => handleDelete(activePage)}
                         onSelectPage={selectPage}
                         onCreateSubpage={() => openCreate(activePage.id)}
@@ -99,7 +119,7 @@ export default function WikiIndex() {
                 )}
             </div>
 
-            {activeTeamId !== null && (
+            {activeTeamId !== null && canCreateWiki && (
                 <CreateWikiPageDialog
                     open={create.open}
                     onOpenChange={(open) =>

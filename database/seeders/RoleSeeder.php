@@ -43,6 +43,10 @@ class RoleSeeder extends Seeder
             'invoices.create',
             'invoices.update',
             'invoices.delete',
+            'wiki.view',
+            'wiki.create',
+            'wiki.update',
+            'wiki.delete',
         ]);
 
         $member = Role::firstOrCreate(['name' => 'member', 'guard_name' => 'web']);
@@ -59,6 +63,10 @@ class RoleSeeder extends Seeder
             'sprints.manage',
             'clients.view',
             'invoices.view',
+            'wiki.view',
+            'wiki.create',
+            'wiki.update',
+            'wiki.delete',
         ]);
 
         $viewer = Role::firstOrCreate(['name' => 'viewer', 'guard_name' => 'web']);
@@ -67,6 +75,7 @@ class RoleSeeder extends Seeder
             'projects.view',
             'epics.view',
             'tasks.view',
+            'wiki.view',
         ]);
     }
 }

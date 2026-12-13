@@ -84,6 +84,7 @@ const NAV_ITEM_PERMISSIONS: Record<string, string> = {
     Board: 'tasks.view',
     Backlog: 'tasks.view',
     Invoices: 'invoices.view',
+    Wiki: 'wiki.view',
 };
 
 export function AppSidebar() {

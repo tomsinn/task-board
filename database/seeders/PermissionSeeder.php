@@ -51,6 +51,10 @@ class PermissionSeeder extends Seeder
             'invoices.create',
             'invoices.update',
             'invoices.delete',
+            'wiki.view',
+            'wiki.create',
+            'wiki.update',
+            'wiki.delete',
         ];
 
         foreach ($permissions as $permission) {
