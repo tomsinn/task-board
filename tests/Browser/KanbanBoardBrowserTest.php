@@ -12,7 +12,7 @@ use App\Models\User;
  * Seed a member, their team, a project with three board columns, and one
  * task sitting in the first column.
  *
- * @return array{user: User, team: Team, project: Project, todo: BoardColumn, in_progress: BoardColumn, task: Task}
+ * @return array{user: User, team: Team, project: Project, todo: BoardColumn, in_progress: BoardColumn, done: BoardColumn, task: Task}
  */
 function kanbanFixture(): array
 {
@@ -39,7 +39,7 @@ function kanbanFixture(): array
         'position' => 1,
     ]);
 
-    BoardColumn::factory()->create([
+    $done = BoardColumn::factory()->create([
         'project_id' => $project->id,
         'name' => 'Done',
         'position' => 2,
@@ -59,6 +59,7 @@ function kanbanFixture(): array
         'project' => $project,
         'todo' => $todo,
         'in_progress' => $inProgress,
+        'done' => $done,
         'task' => $task,
     ];
 }
@@ -135,4 +136,59 @@ test('member can delete a task from the detail sheet', function (): void {
         ->click('@task-detail-delete-confirm');
 
     $this->assertDatabaseMissing('tasks', ['id' => $fixture['task']->id]);
+});
+
+test('member can create a board column from the board page', function (): void {
+    $fixture = kanbanFixture();
+
+    $this->actingAs($fixture['user']);
+
+    visit('/board/'.$fixture['project']->id)
+        ->click('@board-add-column')
+        ->type('#column-name', 'QA Review')
+        ->click('@column-color-info')
+        ->type('#column-wip-limit', '4')
+        ->click('@column-form-submit')
+        ->assertSee('QA Review');
+
+    $this->assertDatabaseHas('board_columns', [
+        'project_id' => $fixture['project']->id,
+        'name' => 'QA Review',
+        'color' => 'info',
+        'wip_limit' => 4,
+    ]);
+});
+
+test('member can rename a board column from its settings dialog', function (): void {
+    $fixture = kanbanFixture();
+
+    $this->actingAs($fixture['user']);
+
+    visit('/board/'.$fixture['project']->id)
+        ->click('@kanban-column-settings-'.$fixture['in_progress']->id)
+        ->type('#column-name', 'Working')
+        ->click('@column-form-submit');
+
+    $this->assertDatabaseHas('board_columns', [
+        'id' => $fixture['in_progress']->id,
+        'name' => 'Working',
+    ]);
+});
+
+test('member can delete an empty board column but not one that contains tasks', function (): void {
+    $fixture = kanbanFixture();
+    $done = $fixture['done'];
+
+    $this->actingAs($fixture['user']);
+
+    visit('/board/'.$fixture['project']->id)
+        ->click('@kanban-column-settings-'.$fixture['todo']->id)
+        ->assertButtonDisabled('@delete-column-button');
+
+    visit('/board/'.$fixture['project']->id)
+        ->click('@kanban-column-settings-'.$done->id)
+        ->click('@delete-column-button')
+        ->click('@confirm-delete-column-button');
+
+    $this->assertDatabaseMissing('board_columns', ['id' => $done->id]);
 });

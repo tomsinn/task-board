@@ -82,7 +82,9 @@ test('viewer sees board tasks but cannot create or manage tasks', function (): v
     visit('/board/'.$fixture['project']->id)
         ->assertSee('Shared visibility task')
         ->assertMissing('@board-create-task')
+        ->assertMissing('@board-add-column')
         ->assertMissing('@kanban-add-task-'.$fixture['column']->id)
+        ->assertMissing('@kanban-column-settings-'.$fixture['column']->id)
         ->assertDontSee('Time Tracking')
         ->assertDontSee('Invoices');
 });

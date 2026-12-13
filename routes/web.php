@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\BoardColumnController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
@@ -45,6 +46,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('tasks/{task}/subtasks/{subtask}', [TaskSubtaskController::class, 'destroy'])->name('tasks.subtasks.destroy');
 
             Route::patch('columns/reorder', [BoardController::class, 'reorderColumns'])->name('columns.reorder');
+            Route::post('columns', [BoardColumnController::class, 'store'])->name('columns.store');
+            Route::patch('columns/{column}', [BoardColumnController::class, 'update'])->name('columns.update');
+            Route::delete('columns/{column}', [BoardColumnController::class, 'destroy'])->name('columns.destroy');
 
             Route::post('sprints', [SprintController::class, 'store'])->name('sprints.store');
             Route::patch('sprints/{sprint}/start', [SprintController::class, 'start'])->name('sprints.start');

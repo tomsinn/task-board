@@ -1,5 +1,6 @@
 import { Head, usePage } from '@inertiajs/react';
 import { useCallback, useMemo, useState } from 'react';
+import { BoardColumnFormDialog } from '@/components/board/board-column-form-dialog';
 import { BoardEmptyState } from '@/components/board/board-empty-state';
 import { BoardFilterBar } from '@/components/board/board-filter-bar';
 import { BoardNavToggle } from '@/components/board/board-nav-toggle';
@@ -38,6 +39,8 @@ export default function BoardShow() {
     const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
     const [createOpen, setCreateOpen] = useState(false);
     const [createColumnId, setCreateColumnId] = useState<number | null>(null);
+    const [columnDialogOpen, setColumnDialogOpen] = useState(false);
+    const [editingColumnId, setEditingColumnId] = useState<number | null>(null);
     const [filters, setFilters] = useState<BoardFilters>(DEFAULT_BOARD_FILTERS);
     const [activeSprintOnly, setActiveSprintOnly] = useState(false);
 
@@ -73,6 +76,30 @@ export default function BoardShow() {
         [board.columns, selectedTaskId],
     );
 
+    // Look the edited column up by id so the dialog reflects the freshest
+    // server state after Inertia reloads.
+    const editingColumn = useMemo(
+        () =>
+            editingColumnId === null
+                ? null
+                : (board.columns.find(
+                      (column) => column.id === editingColumnId,
+                  ) ?? null),
+        [board.columns, editingColumnId],
+    );
+
+    const openColumnDialog = useCallback(
+        (columnId: number | null): void => {
+            if (!can.manageBoard) {
+                return;
+            }
+
+            setEditingColumnId(columnId);
+            setColumnDialogOpen(true);
+        },
+        [can.manageBoard],
+    );
+
     const openCreateSheet = useCallback(
         (columnId: number | null): void => {
             if (!can.createTask) {
@@ -92,7 +119,7 @@ export default function BoardShow() {
     // "C" opens the create task sheet while the user can create tasks.
     useBoardShortcuts({
         canEdit: can.createTask,
-        isBlocked: createOpen || selectedTask !== null,
+        isBlocked: createOpen || selectedTask !== null || columnDialogOpen,
         onCreateTask: handleShortcutCreateTask,
     });
 
@@ -131,6 +158,15 @@ export default function BoardShow() {
                             data-testid="board-create-task"
                         >
                             + Create task
+                        </Button>
+                    )}
+                    {can.manageBoard && (
+                        <Button
+                            variant="outline"
+                            onClick={() => openColumnDialog(null)}
+                            data-testid="board-add-column"
+                        >
+                            + Add column
                         </Button>
                     )}
                 </div>
@@ -191,8 +227,10 @@ export default function BoardShow() {
                             canDragTasks={canDragTasks}
                             canDragColumns={canDragColumns}
                             canCreateTask={can.createTask}
+                            canManageColumns={can.manageBoard}
                             onSelectTask={setSelectedTaskId}
                             onAddTask={() => openCreateSheet(column.id)}
+                            onManageColumn={() => openColumnDialog(column.id)}
                         />
                     ))}
                 </div>
@@ -214,6 +252,20 @@ export default function BoardShow() {
                     defaultColumnId={createColumnId}
                     open={createOpen}
                     onClose={() => setCreateOpen(false)}
+                />
+            )}
+            {can.manageBoard && columnDialogOpen && (
+                <BoardColumnFormDialog
+                    projectId={board.currentProject.id}
+                    open={columnDialogOpen}
+                    onOpenChange={(open) => {
+                        setColumnDialogOpen(open);
+
+                        if (!open) {
+                            setEditingColumnId(null);
+                        }
+                    }}
+                    column={editingColumn}
                 />
             )}
         </>

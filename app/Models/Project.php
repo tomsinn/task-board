@@ -118,6 +118,16 @@ class Project extends Model
     }
 
     /**
+     * Alias of boardColumns() used by scoped route model binding on the board.columns.* routes.
+     *
+     * @return HasMany<BoardColumn, $this>
+     */
+    public function columns(): HasMany
+    {
+        return $this->boardColumns();
+    }
+
+    /**
      * The epics that belong to the project.
      *
      * @return HasMany<Epic, $this>

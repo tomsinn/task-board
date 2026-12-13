@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { Settings } from 'lucide-react';
 import { TaskCard } from '@/components/board/task-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,8 +20,11 @@ type Props = {
     canDragTasks?: boolean;
     canDragColumns?: boolean;
     canCreateTask?: boolean;
+    /** Enables the column settings (gear) button for board managers. */
+    canManageColumns?: boolean;
     onSelectTask: (taskId: number) => void;
     onAddTask: () => void;
+    onManageColumn?: () => void;
 };
 
 function DropIndicator() {
@@ -40,8 +44,10 @@ export function KanbanColumn({
     canDragTasks: canDragTasksProp,
     canDragColumns: canDragColumnsProp,
     canCreateTask: canCreateTaskProp,
+    canManageColumns = false,
     onSelectTask,
     onAddTask,
+    onManageColumn,
 }: Props) {
     const [overIndex, setOverIndex] = useState<number | null>(null);
     const [isColumnOver, setIsColumnOver] = useState(false);
@@ -208,6 +214,24 @@ export function KanbanColumn({
                     {column.tasks.length}
                     {column.wip_limit !== null ? ` / ${column.wip_limit}` : ''}
                 </Badge>
+                {canManageColumns && onManageColumn !== undefined && (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+                        title="Column settings"
+                        aria-label={`Configure ${column.name} column`}
+                        draggable={false}
+                        onMouseDown={(event) => event.stopPropagation()}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onManageColumn();
+                        }}
+                        data-testid={`kanban-column-settings-${column.id}`}
+                    >
+                        <Settings />
+                    </Button>
+                )}
             </div>
 
             <div className="relative flex min-h-24 flex-1 flex-col gap-2 px-2 pb-2">

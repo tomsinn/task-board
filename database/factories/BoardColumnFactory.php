@@ -23,7 +23,7 @@ class BoardColumnFactory extends Factory
         return [
             'project_id' => Project::factory(),
             'name' => fake()->words(2, true),
-            'color' => fake()->randomElement(['gray', 'info', 'warning', 'success', 'danger']),
+            'color' => fake()->randomElement(['gray', 'info', 'warning', 'success']),
             'position' => null,
             'wip_limit' => null,
             'is_completed' => false,
