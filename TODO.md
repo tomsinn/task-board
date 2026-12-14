@@ -10,12 +10,6 @@
 - What it does: Manages external customer inquiries via a shared inbox, SLA timers, ticket priorities, canned responses, and customer satisfaction ratings.
 - Why it fits your stack: Shares DNA with issue tracking (statuses, assignees, comments, audit trails) while adding customer-facing portals and SLA tracking.
 
-# Invoicing, Billing & Expense Management
-
-- Examples: FreshBooks, Stripe Billing, Expensify
-- What it does: Creates client invoices, tracks paid/overdue balances, manages recurring retainers, and logs employee expenses/receipts.
-- Why it fits your stack: Great showcase for financial precision, PDF generation, tax calculations, and Filament admin reporting.
-
 # OKRs & Performance Goal Tracking
 
 - Examples: Lattice, 15Five, Workboard

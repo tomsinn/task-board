@@ -3,47 +3,52 @@
 
 # Project Stack & Architecture
 - **Backend:** PHP 8.5, Laravel 13, Filament v5 (`app/Filament`), Fortify auth, strict typing (`declare(strict_types=1);`).
-- **Packages:** Spatie Laravel Permission (`^8.5`) for roles/permissions (`teams => false`); Spatie Laravel Query Builder (`^7.3`) for API/list filtering, sorting, and includes.
+- **Packages:** Spatie Laravel Permission (`^8.5`) for roles/permissions (`teams => false`), Spatie Laravel Query Builder (`^7.3`) for API/list filtering, sorting, and includes, and `barryvdh/laravel-dompdf` for server-side PDF rendering.
 - **Frontend:** React 19 + TypeScript with Inertia.js v3 (`@inertiajs/react`), Laravel Wayfinder (`laravel/wayfinder`) for type-safe route generation, and shadcn/ui (`resources/js/components/ui`) + Tailwind CSS v4.
-- **Environment:** Docker via Laravel Sail. Prefix all PHP, Artisan, Composer, Node, and Pest commands with `./vendor/bin/sail` (e.g., `./vendor/bin/sail composer test`).
+- **Environment:** Docker via Laravel Sail (with MySQL, Redis, Mailpit, and Playwright Chromium). Prefix all PHP, Artisan, Composer, Node, and Pest commands with `./vendor/bin/sail`.
 
 # Domain Model & Relationships
 - **Core Entities:** `Team`, `Project`, `BoardColumn`, `Epic`, `Sprint`, `Task`, `TaskComment`, `TaskSubtask`, `TaskActivity`, `TimeEntry`, `WikiPage`, `Client`, `Invoice`, and `InvoiceItem` (using PHP Enums `SprintStatus`, `TaskPriority`, `TaskType`, and `InvoiceStatus` with strict typing).
-- **Relationships & Visibility:**
+- **Roles, Permissions & Visibility:**
+  - Global Spatie roles (`super-admin`, `admin`, `editor`, `member`, `viewer`) seeded in `PermissionSeeder` and `RoleSeeder` (`teams => false`).
+  - Policies (`ProjectPolicy`, `TaskPolicy`, `TaskCommentPolicy`, `ClientPolicy`, `InvoicePolicy`, `WikiPagePolicy`, `TimeEntryPolicy`) use `App\Policies\Concerns\ChecksWorkspaceAccess` (`isAdmin()`, `isMemberOfTeam()`, `isMemberOfAnyTeam()`) combined with granular Spatie permissions (`tasks.*`, `board.manage`, `sprints.*`, `time-entries.*`, `wiki.*`, `clients.*`, `invoices.*`).
   - `Team` <-> `User` (`team_user` pivot) and `Team` <-> `Project` (`project_team` pivot).
-  - `Project::visibleTo($user)` scopes projects to the user's team memberships (bypassed for `admin` and `super-admin` via `ProjectPolicy`). Board mutations authorize `updateBoard` on `$project`.
-  - `WikiPage::visibleTo($user)`, `Client::visibleTo($user)`, and `Invoice::visibleTo($user)` scope records to the user's `team_user` memberships (bypassed for `admin` and `super-admin` via their respective policies).
+  - `Project::visibleTo($user)`, `WikiPage::visibleTo($user)`, `Client::visibleTo($user)`, and `Invoice::visibleTo($user)` scope records to the user's `team_user` memberships (bypassed for `admin` and `super-admin`).
   - `Project` belongs to nullable `Client` (with nullable `hourly_rate_cents`) and has many `BoardColumns`, `Epics`, `Sprints` (with `activeSprint()` HasOne), `Tasks`, `TimeEntries`, `WikiPages`, and `Invoices`.
   - `Task` belongs to `Project` (required) and has nullable `board_column_id`, `sprint_id`, `epic_id`, `team_id`, `assignee_id`, and `reporter_id` (`users.id`), plus `comments()`, `subtasks()` (ordered by `position`, `id`), `activities()` (`latest('id')`), and `timeEntries()`.
   - `TimeEntry` belongs to `User` and `Project` (with nullable `Task` and nullable `Invoice`); `ended_at === null` denotes an active running timer (max 1 running timer per user), and `scopeUnbilled` filters billable, completed entries where `invoice_id IS NULL`.
-  - `Invoice` belongs to `Team`, `Client`, and `createdBy` (`User`), with nullable `Project`, `items()` (`InvoiceItem`), and `timeEntries()`. Store all monetary amounts in integer cents (`*_cents`) and tax rates in integer basis points (`tax_rate_bps`) to avoid floating-point rounding drift. Voiding or deleting a `draft` invoice must detach `time_entries` (`invoice_id = null`).
+  - `Invoice` belongs to `Team`, `Client`, and `createdBy` (`User`), with nullable `Project`, `items()` (`InvoiceItem`), and `timeEntries()`. Store all monetary amounts in integer cents (`*_cents`) and tax rates in integer basis points (`tax_rate_bps`) to avoid floating-point rounding drift. Voiding or deleting a `draft` invoice must detach `time_entries` (`invoice_id = null`). PDF rendering uses `RenderInvoicePdfAction` (`resources/views/invoices/pdf.blade.php`), and queued email dispatch uses `SendInvoiceEmailAction` + `InvoiceMail` (`ShouldQueue`).
   - `WikiPage` belongs to `Team` and `author` (`User`), with nullable `Project`, self-referencing `parent` (`WikiPage`), `children()`, and `updatedBy` (`User`), and unique `(team_id, slug)`.
 - **Observers & Notifications:**
   - `Task` uses `#[ObservedBy([TaskObserver::class])]` to record `TaskActivity` audit entries and dispatch database notifications (`TaskAssignedNotification`, `TaskCommentedNotification`).
-  - Bulk query updates (`->update()`, such as in `ReorderBoardTasksAction` or detaching `TimeEntry` rows on invoice void/delete) bypass Eloquent model events—explicitly invoke `RecordTaskActivityAction` whenever bulk updates change tracked `Task` fields.
+  - Bulk query updates (`->update()`, such as in `ReorderBoardTasksAction`, `DeleteBoardColumnAction`, or detaching `TimeEntry` rows on invoice void/delete) bypass Eloquent model events—explicitly invoke `RecordTaskActivityAction` whenever bulk updates change tracked `Task` fields.
 
 # Backend & Frontend Architecture Patterns
-- **Thin Controllers & Single-Responsibility Actions:** Keep controllers focused on HTTP authorization (`$this->authorize(...)`), `FormRequest` validation (`app/Http/Requests/<Domain>/*Request.php`), delegating domain logic/props assembly to `app/Actions/<Domain>/*Action.php` (`BuildBoardPropsAction`, `BuildBacklogPropsAction`, `BuildDashboardPropsAction`, `BuildTimeTrackingPropsAction`, `BuildWikiPropsAction`, `BuildInvoicingPropsAction`, `SearchWorkspaceAction`, etc.), and returning `Inertia::render(...)` or `back()` / `redirect()`.
-- **Inertia Payload Serialization:** Always serialize models for Inertia props through `app/Http/Resources/*Resource.php` (never pass raw Eloquent models directly to Inertia) and eager-load all nested relations in `Build*PropsAction` to prevent N+1 queries.
+- **Thin Controllers & Single-Responsibility Actions:** Keep controllers focused on HTTP authorization (`$this->authorize(...)`), `FormRequest` validation (`app/Http/Requests/<Domain>/*Request.php`), delegating domain logic/props assembly to `app/Actions/<Domain>/*Action.php` (`BuildBoardPropsAction`, `BuildBacklogPropsAction`, `BuildDashboardPropsAction`, `BuildTimeTrackingPropsAction`, `BuildWikiPropsAction`, `BuildInvoicingPropsAction`, `SearchWorkspaceAction`, `RenderInvoicePdfAction`, `SendInvoiceEmailAction`, etc.), and returning `Inertia::render(...)`, PDF download responses, or `back()` / `to_route()`.
+- **Inertia Payload Serialization:** Always serialize models for Inertia props through `app/Http/Resources/*Resource.php` (never pass raw Eloquent models directly to Inertia—use `->resolve($request)` on single resources as well as collections so payloads are not wrapped in `data`) and eager-load all nested relations in `Build*PropsAction` to prevent N+1 queries.
 - **Route Model Binding & Optional Parameters:**
   - Group project-nested mutation routes under `Route::prefix('board/{project}')->name('board.')->scopeBindings()` so cross-project child IDs automatically return `404`.
   - On optional route parameters (`{project?}`, e.g. `board/{project?}` and `backlog/{project?}`), always check `$project !== null && $project->exists` because Laravel resolves omitted optional bindings to an unpersisted model instance (`exists === false`).
 - **Eloquent & Filament v5 Conventions:**
   - Use PHP 8.4+ `#[Fillable([...])]` attributes and `protected function casts(): array` methods on all models.
   - Place Filament resources under `app/Filament/Resources/<Domain>/` and relation managers under `app/Filament/Resources/<Resource>/RelationManagers/`, using unified `Filament\Schemas\Schema` for forms.
+  - Use `App\Filament\Support\MoneyField::input(...)` and `MoneyField::column(...)` for all `*_cents` fields in Filament so forms and tables display/accept dollars while storing integer cents.
+  - `UserResource` and `RoleResource` dynamically generate permission cards by prefix from `Permission::query()`—never hardcode permission module lists.
 - **Modular Frontend Structure:**
-  - Keep pages (`resources/js/pages/**/*.tsx`) as thin shells. Extract pure helpers/formatters into `resources/js/lib/*.ts`, Inertia mutations/state into `resources/js/hooks/use-*.ts`, and UI blocks into focused components under `resources/js/components/<domain>/`.
+  - Keep pages (`resources/js/pages/**/*.tsx`) as thin shells (<250 lines). Extract pure helpers/formatters into `resources/js/lib/*.ts`, Inertia mutations/state into `resources/js/hooks/use-*.ts`, and UI blocks into focused components under `resources/js/components/<domain>/`.
+  - Gate navigation items (`AppSidebar`) and UI actions (`can('...')`, `canManageOwned(...)`) using `usePermission()`, backed by server-side policies.
   - Reuse shared global UI (`GlobalTimerWidget`, `NotificationsBell`, `GlobalSearchDialog`, `ThemeToggle`) across `AppSidebarHeader` and `AppHeader`, and preserve `?task={id}` deep-link state in `useTaskDetail`.
   - Disable board drag-and-drop (`canDrag = false`) whenever quick filters or active-sprint filters are active so column position indices always match full-column server state.
 
 # Agent Workflow & Quality Gates
 1. **Explore & use Laravel Boost first:** Before writing migrations, queries, or routes, use `database-schema` to inspect live tables/columns, `list-routes` to check existing endpoints, and `search-docs` for Laravel 13 / Filament v5 / Inertia v3 APIs. Inspect `app/Filament`, `routes/web.php`, and `resources/js/` before creating files, and reuse existing shadcn/ui components without adding dependencies without approval.
-2. **Wayfinder & Inertia:** Use Wayfinder generated route actions/functions (`@/actions/...` and `@/routes/...`) in React instead of hardcoding URLs, and run `./vendor/bin/sail artisan wayfinder:generate` whenever `routes/web.php` changes. Pass page data via Inertia props (or `HandleInertiaRequests` shared props for global UI like `notifications` and `activeTimer`) rather than ad-hoc JSON endpoints unless requested.
-3. **Authorization & Queries:** Use Spatie Permission (`teams => false`—never use `setPermissionsTeamId()`; roles are global per user). Enforce project/team access in Laravel Policies via Eloquent relationships (`project_team` / `team_user`), and use `QueryBuilder::for(...)` for filtered/sorted index queries.
-4. **Tests:** Write tests using Pest (`tests/Feature`, `tests/Unit`)—never legacy PHPUnit class syntax. Chain multiple assertions in a single test using `->and(...)` instead of calling `expect()` multiple times or wrapping assertions in `array_map` (e.g., `expect($a)->toBe('one')->and($b)->toBe('two')`).
+2. **Wayfinder & Inertia:** Use Wayfinder generated route actions/functions (`@/actions/...` and `@/routes/...`) in React instead of hardcoding URLs, and run `./vendor/bin/sail artisan wayfinder:generate` whenever `routes/web.php` changes. Pass page data via Inertia props (or `HandleInertiaRequests` shared props for global UI like `notifications`, `activeTimer`, and `teams`) rather than ad-hoc JSON endpoints unless requested.
+3. **Authorization & Queries:** Use Spatie Permission (`teams => false`—never use `setPermissionsTeamId()`; roles are global per user). Enforce project/team access in Laravel Policies via `ChecksWorkspaceAccess` and Eloquent relationships (`project_team` / `team_user`), and use `QueryBuilder::for(...)` for filtered/sorted index queries.
+4. **Tests:** Write tests using Pest v4 (`tests/Unit`, `tests/Feature`, `tests/Browser`)—use `seedWorkspacePermissions()` and `createUserWithRole()` from `tests/Pest.php` instead of duplicating role helpers. Chain multiple assertions in a single test using `->and(...)` instead of calling `expect()` multiple times or wrapping assertions in `array_map`.
 5. **Run project scripts before finishing:**
-   - Auto-format and run all PHP + JS/TS checks and Pest tests: `./vendor/bin/sail composer ci:fix`
+   - Auto-format and run all PHP + JS/TS checks and Pest tests: `./vendor/bin/sail composer check:fix`
+   - Read-only CI check: `./vendor/bin/sail composer check`
    - Format code: `./vendor/bin/sail composer lint` (Pint)
    - Static analysis: `./vendor/bin/sail composer types:check` (Larastan/PHPStan)
-   - Run tests: `./vendor/bin/sail artisan test` (or target specific Pest files)
+   - Run browser tests: `./vendor/bin/sail bin pest tests/Browser`
 6. **Stay concise:** Prefer targeted `replace_in_file` edits over rewriting entire files.
