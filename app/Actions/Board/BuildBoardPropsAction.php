@@ -7,6 +7,7 @@ namespace App\Actions\Board;
 use App\Http\Resources\BoardColumnResource;
 use App\Models\Epic;
 use App\Models\Project;
+use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
@@ -35,14 +36,7 @@ final class BuildBoardPropsAction
      */
     public function execute(Request $request, User $user, Collection $visibleProjects, ?Project $project): array
     {
-        $projectsList = $visibleProjects
-            ->map(fn (Project $item): array => [
-                'id' => (int) $item->getKey(),
-                'name' => $item->name,
-                'key' => $item->key,
-            ])
-            ->values()
-            ->all();
+        $projectsList = $this->projectOptions($visibleProjects);
 
         if ($project === null) {
             return [
@@ -76,6 +70,101 @@ final class BuildBoardPropsAction
             'activeSprint',
         ]);
 
+        return [
+            'projects' => $projectsList,
+            'currentProject' => $this->serializeProject($project, $request),
+            'epics' => $this->epicOptions($project),
+            'members' => $this->extractMembers($project),
+            ...$this->permissions($user, $project),
+        ];
+    }
+
+    /**
+     * Serialize the current project, including board columns and the active sprint, for Inertia props.
+     *
+     * @return array<string, mixed>
+     */
+    private function serializeProject(Project $project, Request $request): array
+    {
+        return [
+            'id' => (int) $project->getKey(),
+            'name' => $project->name,
+            'key' => $project->key,
+            'board_columns' => BoardColumnResource::collection($project->boardColumns)->resolve($request),
+            'active_sprint' => $this->serializeActiveSprint($project->activeSprint),
+        ];
+    }
+
+    /**
+     * Serialize the project's active sprint for Inertia props.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function serializeActiveSprint(?Sprint $sprint): ?array
+    {
+        if ($sprint === null) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $sprint->getKey(),
+            'name' => $sprint->name,
+            'goal' => $sprint->goal,
+            'status' => $sprint->status->value,
+            'starts_at' => $sprint->starts_at?->toDateString(),
+            'ends_at' => $sprint->ends_at?->toDateString(),
+        ];
+    }
+
+    /**
+     * Map visible projects to switcher options.
+     *
+     * @param  Collection<int, Project>  $visibleProjects
+     * @return array<int, array{id: int, name: string, key: string}>
+     */
+    private function projectOptions(Collection $visibleProjects): array
+    {
+        return $visibleProjects
+            ->map(fn (Project $item): array => [
+                'id' => (int) $item->getKey(),
+                'name' => $item->name,
+                'key' => $item->key,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Map the project's epics to filter options.
+     *
+     * @return array<int, array{id: int, name: string}>
+     */
+    private function epicOptions(Project $project): array
+    {
+        return $project->epics
+            ->map(fn (Epic $epic): array => [
+                'id' => (int) $epic->getKey(),
+                'name' => $epic->name,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Resolve the current user's board permissions for the project.
+     *
+     * @return array{
+     *     canEdit: bool,
+     *     can: array{
+     *         createTask: bool,
+     *         updateTask: bool,
+     *         deleteTask: bool,
+     *         manageBoard: bool,
+     *     },
+     * }
+     */
+    private function permissions(User $user, Project $project): array
+    {
         $isAdmin = $user->hasAnyRole(['super-admin', 'admin']);
         $isMember = $isAdmin || $project->hasMember($user);
 
@@ -85,29 +174,6 @@ final class BuildBoardPropsAction
         $canManageBoard = $user->can('updateBoard', $project);
 
         return [
-            'projects' => $projectsList,
-            'currentProject' => [
-                'id' => (int) $project->getKey(),
-                'name' => $project->name,
-                'key' => $project->key,
-                'board_columns' => BoardColumnResource::collection($project->boardColumns)->resolve($request),
-                'active_sprint' => $project->activeSprint !== null ? [
-                    'id' => (int) $project->activeSprint->getKey(),
-                    'name' => $project->activeSprint->name,
-                    'goal' => $project->activeSprint->goal,
-                    'status' => $project->activeSprint->status->value,
-                    'starts_at' => $project->activeSprint->starts_at?->toDateString(),
-                    'ends_at' => $project->activeSprint->ends_at?->toDateString(),
-                ] : null,
-            ],
-            'epics' => $project->epics
-                ->map(fn (Epic $epic): array => [
-                    'id' => (int) $epic->getKey(),
-                    'name' => $epic->name,
-                ])
-                ->values()
-                ->all(),
-            'members' => $this->extractMembers($project),
             'canEdit' => $canCreateTask || $canUpdateTask || $canDeleteTask || $canManageBoard,
             'can' => [
                 'createTask' => $canCreateTask,

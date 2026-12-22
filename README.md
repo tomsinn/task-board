@@ -113,18 +113,18 @@ This codebase enforces strict separation of concerns across both backend and fro
 
 All commands should be executed inside the Docker environment via `./vendor/bin/sail`:
 
-| Task                       | Command                                              | Description                                                                   |
-| :------------------------- | :--------------------------------------------------- | :---------------------------------------------------------------------------- |
-| **Start Containers**       | `./vendor/bin/sail up -d`                            | Start all Docker services in detached mode                                    |
-| **Stop Containers**        | `./vendor/bin/sail down`                             | Stop and remove running Sail containers                                       |
-| **Dev Server (Full)**      | `./vendor/bin/sail composer run dev`                 | Run Vite, queue worker, and log tail concurrently                             |
-| **Dev Server (Vite)**      | `./vendor/bin/sail npm run dev`                      | Start the Vite frontend dev server with HMR                                   |
-| **Queue Worker**           | `./vendor/bin/sail artisan queue:work`               | Process queued jobs (such as `InvoiceMail` PDF email delivery)                |
-| **Reset Database**         | `./vendor/bin/sail artisan migrate:fresh --seed`     | Drop all tables, re-run migrations, and seed permissions, roles & demo data   |
-| **Wayfinder Sync**         | `./vendor/bin/sail artisan wayfinder:generate`       | Regenerate TypeScript route definitions after editing `routes/web.php`        |
-| **Format Code**            | `./vendor/bin/sail composer lint`                    | Auto-format PHP files using Laravel Pint                                      |
-| **Static Analysis**        | `./vendor/bin/sail composer types:check`             | Run Larastan / PHPStan static analysis                                        |
-| **Unit & Feature Tests**   | `./vendor/bin/sail artisan test`                     | Execute Pest unit and feature test suites                                     |
-| **Browser E2E Tests**      | `./vendor/bin/sail bin pest tests/Browser`           | Execute Pest v4 Chromium browser end-to-end tests                             |
-| **Check Suite (Read-Only)**| `./vendor/bin/sail composer check`                   | Verify formatting, ESLint/Prettier, `tsc`, PHPStan, and Pest tests            |
-| **Check & Fix Suite**      | `./vendor/bin/sail composer check:fix`          | Auto-fix formatting/linting and run full type checks and Pest tests           |
+| Task                        | Command                                          | Description                                                                 |
+| :-------------------------- | :----------------------------------------------- | :-------------------------------------------------------------------------- |
+| **Start Containers**        | `./vendor/bin/sail up -d`                        | Start all Docker services in detached mode                                  |
+| **Stop Containers**         | `./vendor/bin/sail down`                         | Stop and remove running Sail containers                                     |
+| **Dev Server (Full)**       | `./vendor/bin/sail composer run dev`             | Run Vite, queue worker, and log tail concurrently                           |
+| **Dev Server (Vite)**       | `./vendor/bin/sail npm run dev`                  | Start the Vite frontend dev server with HMR                                 |
+| **Queue Worker**            | `./vendor/bin/sail artisan queue:work`           | Process queued jobs (such as `InvoiceMail` PDF email delivery)              |
+| **Reset Database**          | `./vendor/bin/sail artisan migrate:fresh --seed` | Drop all tables, re-run migrations, and seed permissions, roles & demo data |
+| **Wayfinder Sync**          | `./vendor/bin/sail artisan wayfinder:generate`   | Regenerate TypeScript route definitions after editing `routes/web.php`      |
+| **Format Code**             | `./vendor/bin/sail composer lint`                | Auto-format PHP files using Laravel Pint                                    |
+| **Static Analysis**         | `./vendor/bin/sail composer types:check`         | Run Larastan / PHPStan static analysis                                      |
+| **Unit & Feature Tests**    | `./vendor/bin/sail artisan test`                 | Execute Pest unit and feature test suites                                   |
+| **Browser E2E Tests**       | `./vendor/bin/sail bin pest tests/Browser`       | Execute Pest v4 Chromium browser end-to-end tests                           |
+| **Check Suite (Read-Only)** | `./vendor/bin/sail composer check`               | Verify formatting, ESLint/Prettier, `tsc`, PHPStan, and Pest tests          |
+| **Check & Fix Suite**       | `./vendor/bin/sail composer check:fix`           | Auto-fix formatting/linting and run full type checks and Pest tests         |
