@@ -40,14 +40,7 @@ final class BuildBacklogPropsAction
      */
     public function execute(Request $request, User $user, Collection $visibleProjects, ?Project $project): array
     {
-        $projectsList = $visibleProjects
-            ->map(fn (Project $item): array => [
-                'id' => (int) $item->getKey(),
-                'name' => $item->name,
-                'key' => $item->key,
-            ])
-            ->values()
-            ->all();
+        $projectsList = $this->projectOptions($visibleProjects);
 
         if ($project === null) {
             return [
@@ -84,9 +77,6 @@ final class BuildBacklogPropsAction
             'sprints.tasks.reporter',
         ]);
 
-        $canCreateSprint = $user->can('createSprint', $project);
-        $canManageSprints = $user->can('manageSprints', $project);
-
         return [
             'projects' => $projectsList,
             'currentProject' => [
@@ -97,28 +87,97 @@ final class BuildBacklogPropsAction
             'activeSprint' => $project->activeSprint !== null
                 ? $this->serializeSprint($project->activeSprint, $request)
                 : null,
-            'planningSprints' => $project->sprints
-                ->filter(fn (Sprint $sprint): bool => $sprint->status === SprintStatus::Planning)
-                ->values()
-                ->map(fn (Sprint $sprint): array => $this->serializeSprint($sprint, $request))
-                ->all(),
-            'backlogTasks' => TaskResource::collection(
-                $project->tasks()
-                    ->whereNull('sprint_id')
-                    ->whereDoesntHave('boardColumn', fn (Builder $query): Builder => $query->where('is_completed', true))
-                    ->with(['assignee', 'epic', 'team', 'reporter'])
-                    ->orderBy('position')
-                    ->get()
-            )->resolve($request),
+            'planningSprints' => $this->planningSprints($project, $request),
+            'backlogTasks' => $this->backlogTasks($project, $request),
             'columns' => BoardColumnResource::collection($project->boardColumns)->resolve($request),
-            'epics' => $project->epics
-                ->map(fn (Epic $epic): array => [
-                    'id' => (int) $epic->getKey(),
-                    'name' => $epic->name,
-                ])
-                ->values()
-                ->all(),
+            'epics' => $this->epicOptions($project),
             'members' => $this->extractMembers($project),
+            ...$this->permissions($user, $project),
+        ];
+    }
+
+    /**
+     * Map visible projects to switcher options.
+     *
+     * @param  Collection<int, Project>  $visibleProjects
+     * @return array<int, array{id: int, name: string, key: string}>
+     */
+    private function projectOptions(Collection $visibleProjects): array
+    {
+        return $visibleProjects
+            ->map(fn (Project $item): array => [
+                'id' => (int) $item->getKey(),
+                'name' => $item->name,
+                'key' => $item->key,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Map the project's epics to filter options.
+     *
+     * @return array<int, array{id: int, name: string}>
+     */
+    private function epicOptions(Project $project): array
+    {
+        return $project->epics
+            ->map(fn (Epic $epic): array => [
+                'id' => (int) $epic->getKey(),
+                'name' => $epic->name,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Serialize the project's planning sprints, including their tasks, for Inertia props.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function planningSprints(Project $project, Request $request): array
+    {
+        return $project->sprints
+            ->filter(fn (Sprint $sprint): bool => $sprint->status === SprintStatus::Planning)
+            ->values()
+            ->map(fn (Sprint $sprint): array => $this->serializeSprint($sprint, $request))
+            ->all();
+    }
+
+    /**
+     * Serialize backlog tasks: tasks without a sprint and not in a completed column, ordered by position.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function backlogTasks(Project $project, Request $request): array
+    {
+        return TaskResource::collection(
+            $project->tasks()
+                ->whereNull('sprint_id')
+                ->whereDoesntHave('boardColumn', fn (Builder $query): Builder => $query->where('is_completed', true))
+                ->with(['assignee', 'epic', 'team', 'reporter'])
+                ->orderBy('position')
+                ->get()
+        )->resolve($request);
+    }
+
+    /**
+     * Resolve the current user's backlog permissions for the project.
+     *
+     * @return array{
+     *     canEdit: bool,
+     *     can: array{
+     *         createSprint: bool,
+     *         manageSprints: bool,
+     *     },
+     * }
+     */
+    private function permissions(User $user, Project $project): array
+    {
+        $canCreateSprint = $user->can('createSprint', $project);
+        $canManageSprints = $user->can('manageSprints', $project);
+
+        return [
             'canEdit' => $canCreateSprint || $canManageSprints,
             'can' => [
                 'createSprint' => $canCreateSprint,
