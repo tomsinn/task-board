@@ -40,21 +40,28 @@ final class SearchWorkspaceAction
         $query = trim($query);
 
         if (mb_strlen($query) < self::MIN_QUERY_LENGTH) {
-            return [
-                'projects' => [],
-                'epics' => [],
-                'tasks' => [],
-                'wiki' => [],
-            ];
+            return $this->emptyResults();
         }
 
         $like = '%'.$this->escapeLikeTerm($query).'%';
+        $visibleProjectIds = Project::query()->visibleTo($user)->select('id');
 
-        $visibleProjectIds = Project::query()
-            ->visibleTo($user)
-            ->pluck('id');
+        return [
+            'projects' => $this->searchProjects($user, $like),
+            'epics' => $this->searchEpics($visibleProjectIds, $like),
+            'tasks' => $this->searchTasks($visibleProjectIds, $like),
+            'wiki' => $this->searchWiki($user, $like),
+        ];
+    }
 
-        $projects = Project::query()
+    /**
+     * Search visible projects by name or key.
+     *
+     * @return array<int, array{id: int, name: string, key: string}>
+     */
+    private function searchProjects(User $user, string $like): array
+    {
+        return Project::query()
             ->visibleTo($user)
             ->where(fn (Builder $query): Builder => $query
                 ->where('name', 'like', $like)
@@ -68,8 +75,17 @@ final class SearchWorkspaceAction
                 'key' => $project->key,
             ])
             ->all();
+    }
 
-        $epics = Epic::query()
+    /**
+     * Search epics by name within the given visible projects.
+     *
+     * @param  Builder<Project>  $visibleProjectIds
+     * @return array<int, array{id: int, name: string, project_id: int, project_name: string, project_key: string}>
+     */
+    private function searchEpics(Builder $visibleProjectIds, string $like): array
+    {
+        return Epic::query()
             ->whereIn('project_id', $visibleProjectIds)
             ->where('name', 'like', $like)
             ->with('project:id,name,key')
@@ -84,8 +100,17 @@ final class SearchWorkspaceAction
                 'project_key' => $epic->project->key,
             ])
             ->all();
+    }
 
-        $tasks = Task::query()
+    /**
+     * Search tasks by key or title within the given visible projects.
+     *
+     * @param  Builder<Project>  $visibleProjectIds
+     * @return array<int, array{id: int, key: string, title: string, type: string, priority: string, project_id: int, project_name: string, project_key: string, column_name: string|null}>
+     */
+    private function searchTasks(Builder $visibleProjectIds, string $like): array
+    {
+        return Task::query()
             ->whereIn('project_id', $visibleProjectIds)
             ->where(fn (Builder $query): Builder => $query
                 ->where('key', 'like', $like)
@@ -106,43 +131,66 @@ final class SearchWorkspaceAction
                 'column_name' => $task->boardColumn?->name,
             ])
             ->all();
-
-        $wikiPages = $this->canViewWiki($user)
-            ? WikiPage::query()
-                ->visibleTo($user)
-                ->where(fn (Builder $query): Builder => $query
-                    ->where('title', 'like', $like)
-                    ->orWhere('slug', 'like', $like)
-                    ->orWhere('content', 'like', $like))
-                ->with('team:id,name')
-                ->orderBy('title')
-                ->limit(self::WIKI_LIMIT)
-                ->get()
-                ->map(fn (WikiPage $page): array => [
-                    'id' => (int) $page->getKey(),
-                    'title' => $page->title,
-                    'slug' => $page->slug,
-                    'team_id' => (int) $page->team_id,
-                    'team_name' => $page->team->name,
-                    'url' => route('wiki.index', ['team_id' => $page->team_id, 'page' => $page->slug]),
-                ])
-                ->all()
-            : [];
-
-        return [
-            'projects' => $projects,
-            'epics' => $epics,
-            'tasks' => $tasks,
-            'wiki' => $wikiPages,
-        ];
     }
 
     /**
-     * Determine whether the user may search wiki pages.
+     * Search wiki pages by title, slug, or content when the user may view them.
+     *
+     * @return array<int, array{id: int, title: string, slug: string, team_id: int, team_name: string, url: string}>
+     */
+    private function searchWiki(User $user, string $like): array
+    {
+        if (! $this->canViewWiki($user)) {
+            return [];
+        }
+
+        return WikiPage::query()
+            ->visibleTo($user)
+            ->where(fn (Builder $query): Builder => $query
+                ->where('title', 'like', $like)
+                ->orWhere('slug', 'like', $like)
+                ->orWhere('content', 'like', $like))
+            ->with('team:id,name')
+            ->orderBy('title')
+            ->limit(self::WIKI_LIMIT)
+            ->get()
+            ->map(fn (WikiPage $page): array => [
+                'id' => (int) $page->getKey(),
+                'title' => $page->title,
+                'slug' => $page->slug,
+                'team_id' => (int) $page->team_id,
+                'team_name' => $page->team->name,
+                'url' => route('wiki.index', ['team_id' => $page->team_id, 'page' => $page->slug]),
+            ])
+            ->all();
+    }
+
+    /**
+     * Determine whether the user may search wiki pages, via the wiki view policy.
      */
     private function canViewWiki(User $user): bool
     {
-        return $user->hasAnyRole(['super-admin', 'admin']) || $user->can('wiki.view');
+        return $user->can('viewAny', WikiPage::class);
+    }
+
+    /**
+     * Empty result groups returned when the query is too short.
+     *
+     * @return array{
+     *     projects: array<int, array{id: int, name: string, key: string}>,
+     *     epics: array<int, array{id: int, name: string, project_id: int, project_name: string, project_key: string}>,
+     *     tasks: array<int, array{id: int, key: string, title: string, type: string, priority: string, project_id: int, project_name: string, project_key: string, column_name: string|null}>,
+     *     wiki: array<int, array{id: int, title: string, slug: string, team_id: int, team_name: string, url: string}>,
+     * }
+     */
+    private function emptyResults(): array
+    {
+        return [
+            'projects' => [],
+            'epics' => [],
+            'tasks' => [],
+            'wiki' => [],
+        ];
     }
 
     /**
