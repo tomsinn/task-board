@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actions\Task;
 
+use App\Concerns\FormatsTaskActivity;
 use App\Enums\TaskPriority;
 use App\Enums\TaskType;
-use App\Models\BoardColumn;
 use App\Models\Epic;
 use App\Models\Sprint;
 use App\Models\Task;
@@ -14,10 +14,11 @@ use App\Models\TaskActivity;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 
-final class RecordTaskActivityAction
+final class RecordTaskUpdatedAction
 {
+    use FormatsTaskActivity;
+
     /**
      * Task attributes tracked in the audit trail. Position-only changes are
      * deliberately ignored to keep the history free of reordering noise.
@@ -34,31 +35,12 @@ final class RecordTaskActivityAction
     ];
 
     /**
-     * Record that the task was created.
-     */
-    public function recordCreated(Task $task, ?int $actorId = null): void
-    {
-        $actorId = $this->resolveActorId($actorId);
-
-        if ($actorId === null) {
-            return;
-        }
-
-        TaskActivity::query()->create([
-            'task_id' => $task->getKey(),
-            'user_id' => $actorId,
-            'action' => 'created',
-            'changes' => null,
-        ]);
-    }
-
-    /**
      * Record tracked field changes on the task, resolving human-readable
      * labels so history stays readable even if related records are deleted.
      *
      * @param  array<string, mixed>  $originalAttributes
      */
-    public function recordUpdated(Task $task, array $originalAttributes, ?int $actorId = null): void
+    public function execute(Task $task, array $originalAttributes, ?int $actorId = null): void
     {
         $actorId = $this->resolveActorId($actorId);
 
@@ -93,42 +75,6 @@ final class RecordTaskActivityAction
             'action' => 'updated',
             'changes' => $changes,
         ]);
-    }
-
-    /**
-     * Record a cross-column board move performed through bulk updates that
-     * bypass Eloquent model events.
-     */
-    public function recordColumnMoved(Task $task, ?int $fromColumnId, int $toColumnId, ?int $actorId = null): void
-    {
-        $actorId = $this->resolveActorId($actorId);
-
-        if ($actorId === null) {
-            return;
-        }
-
-        TaskActivity::query()->create([
-            'task_id' => $task->getKey(),
-            'user_id' => $actorId,
-            'action' => 'column_moved',
-            'changes' => [[
-                'field' => 'board_column_id',
-                'from' => $this->columnName($fromColumnId),
-                'to' => $this->columnName($toColumnId),
-            ]],
-        ]);
-    }
-
-    /**
-     * Resolve the acting user id, falling back to the authenticated user.
-     */
-    private function resolveActorId(?int $actorId): ?int
-    {
-        if ($actorId !== null) {
-            return $actorId;
-        }
-
-        return Auth::check() ? (int) Auth::id() : null;
     }
 
     /**
@@ -191,10 +137,5 @@ final class RecordTaskActivityAction
         }
 
         return is_string($value) ? Carbon::parse($value)->toDateString() : null;
-    }
-
-    private function columnName(mixed $value): ?string
-    {
-        return $value !== null ? BoardColumn::find((int) $value)?->name : null;
     }
 }

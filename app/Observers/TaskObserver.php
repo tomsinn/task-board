@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Observers;
 
-use App\Actions\Task\RecordTaskActivityAction;
+use App\Actions\Task\RecordTaskCreatedAction;
+use App\Actions\Task\RecordTaskUpdatedAction;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\TaskAssignedNotification;
@@ -12,14 +13,17 @@ use Illuminate\Support\Facades\Auth;
 
 final class TaskObserver
 {
-    public function __construct(private readonly RecordTaskActivityAction $recordTaskActivity) {}
+    public function __construct(
+        private readonly RecordTaskCreatedAction $recordTaskCreated,
+        private readonly RecordTaskUpdatedAction $recordTaskUpdated,
+    ) {}
 
     /**
      * Record the creation of a task in its audit trail.
      */
     public function created(Task $task): void
     {
-        $this->recordTaskActivity->recordCreated($task);
+        $this->recordTaskCreated->execute($task);
         $this->notifyAssignedUser($task);
     }
 
@@ -28,7 +32,7 @@ final class TaskObserver
      */
     public function updated(Task $task): void
     {
-        $this->recordTaskActivity->recordUpdated($task, $task->getOriginal());
+        $this->recordTaskUpdated->execute($task, $task->getOriginal());
 
         if ($task->wasChanged('assignee_id')) {
             $this->notifyAssignedUser($task);

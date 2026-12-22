@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Board;
 
-use App\Actions\Task\RecordTaskActivityAction;
+use App\Actions\Task\RecordTaskColumnMovedAction;
 use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 final class ReorderBoardTasksAction
 {
-    public function __construct(private readonly RecordTaskActivityAction $recordTaskActivity) {}
+    public function __construct(private readonly RecordTaskColumnMovedAction $recordTaskColumnMoved) {}
 
     /**
      * Move a task into a target column at a specific position (or at the end if null)
@@ -32,7 +32,7 @@ final class ReorderBoardTasksAction
             $this->applyPositions($project, $targetIds, $targetColumnId);
 
             if ($sourceColumnId !== null && $sourceColumnId !== $targetColumnId) {
-                $this->recordTaskActivity->recordColumnMoved($task, $sourceColumnId, $targetColumnId);
+                $this->recordTaskColumnMoved->execute($task, $sourceColumnId, $targetColumnId);
 
                 $this->applyPositions($project, $this->columnTaskIds($project, $sourceColumnId));
             }
