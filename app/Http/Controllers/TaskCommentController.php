@@ -30,7 +30,7 @@ class TaskCommentController extends Controller
             'body' => $request->validated()['body'],
         ]);
 
-        $this->notifyTaskCommented->handle($task, $comment);
+        $this->notifyTaskCommented->execute($task, $comment);
 
         return back();
     }

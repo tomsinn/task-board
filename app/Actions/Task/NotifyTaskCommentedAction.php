@@ -15,7 +15,7 @@ class NotifyTaskCommentedAction
      * Notify the task's assignee and reporter about a new comment,
      * deduplicated by user id and excluding the comment author.
      */
-    public function handle(Task $task, TaskComment $comment): void
+    public function execute(Task $task, TaskComment $comment): void
     {
         $authorId = $comment->user_id;
 
