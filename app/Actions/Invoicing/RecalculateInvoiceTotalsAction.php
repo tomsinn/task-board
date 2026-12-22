@@ -6,7 +6,7 @@ namespace App\Actions\Invoicing;
 
 use App\Models\Invoice;
 
-class RecalculateInvoiceTotalsAction
+final class RecalculateInvoiceTotalsAction
 {
     /**
      * Recalculate the subtotal, tax, and total (in integer cents) for the

@@ -7,7 +7,7 @@ namespace App\Actions\Invoicing;
 use App\Models\Invoice;
 use Barryvdh\DomPDF\Facade\Pdf;
 
-class RenderInvoicePdfAction
+final class RenderInvoicePdfAction
 {
     /**
      * Render the invoice as a DomPDF document ready for download or mailing.

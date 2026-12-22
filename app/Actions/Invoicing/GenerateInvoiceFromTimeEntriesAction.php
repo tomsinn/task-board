@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
-class GenerateInvoiceFromTimeEntriesAction
+final class GenerateInvoiceFromTimeEntriesAction
 {
     public function __construct(
         private readonly GenerateNextInvoiceNumberAction $invoiceNumberAction,

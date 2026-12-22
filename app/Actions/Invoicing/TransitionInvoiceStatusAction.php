@@ -8,7 +8,7 @@ use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use Illuminate\Support\Facades\DB;
 
-class TransitionInvoiceStatusAction
+final class TransitionInvoiceStatusAction
 {
     /**
      * Allowed status transitions.

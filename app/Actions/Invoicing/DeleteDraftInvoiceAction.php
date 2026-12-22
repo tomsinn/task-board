@@ -8,7 +8,7 @@ use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use Illuminate\Support\Facades\DB;
 
-class DeleteDraftInvoiceAction
+final class DeleteDraftInvoiceAction
 {
     /**
      * Delete the given draft invoice and return its time entries to the

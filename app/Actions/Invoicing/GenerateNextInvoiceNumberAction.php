@@ -6,7 +6,7 @@ namespace App\Actions\Invoicing;
 
 use App\Models\Invoice;
 
-class GenerateNextInvoiceNumberAction
+final class GenerateNextInvoiceNumberAction
 {
     /**
      * Generate the next sequential invoice number for the given team,

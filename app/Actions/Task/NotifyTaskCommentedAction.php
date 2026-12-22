@@ -9,7 +9,7 @@ use App\Models\TaskComment;
 use App\Models\User;
 use App\Notifications\TaskCommentedNotification;
 
-class NotifyTaskCommentedAction
+final class NotifyTaskCommentedAction
 {
     /**
      * Notify the task's assignee and reporter about a new comment,

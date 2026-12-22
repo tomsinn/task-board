@@ -10,7 +10,7 @@ use App\Models\Invoice;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
-class SendInvoiceEmailAction
+final class SendInvoiceEmailAction
 {
     public function __construct(
         private readonly TransitionInvoiceStatusAction $transitionInvoiceStatus,
