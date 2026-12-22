@@ -7,6 +7,7 @@ namespace App\Actions\Board;
 use App\Actions\Task\RecordTaskActivityAction;
 use App\Models\Project;
 use App\Models\Task;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 final class ReorderBoardTasksAction
@@ -22,52 +23,67 @@ final class ReorderBoardTasksAction
         $sourceColumnId = $task->board_column_id !== null ? (int) $task->board_column_id : null;
 
         DB::transaction(function () use ($project, $task, $sourceColumnId, $targetColumnId, $position): void {
-            $targetIds = $project->tasks()
-                ->where('board_column_id', $targetColumnId)
-                ->whereKeyNot($task->getKey())
-                ->orderBy('position')
-                ->orderBy('id')
-                ->pluck('id')
-                ->all();
+            $targetIds = $this->columnTaskIds($project, $targetColumnId, (int) $task->getKey());
 
-            $insertAt = $position !== null
-                ? min(max($position - 1, 0), count($targetIds))
-                : count($targetIds);
+            $insertAt = $this->resolveInsertIndex($position, count($targetIds));
 
             array_splice($targetIds, $insertAt, 0, [(int) $task->getKey()]);
 
-            foreach ($targetIds as $index => $taskId) {
-                $project->tasks()
-                    ->whereKey($taskId)
-                    ->update([
-                        'board_column_id' => $targetColumnId,
-                        'position' => $index + 1,
-                    ]);
-            }
+            $this->applyPositions($project, $targetIds, $targetColumnId);
 
             if ($sourceColumnId !== null && $sourceColumnId !== $targetColumnId) {
                 $this->recordTaskActivity->recordColumnMoved($task, $sourceColumnId, $targetColumnId);
 
-                $this->resequenceColumn($project, $sourceColumnId);
+                $this->applyPositions($project, $this->columnTaskIds($project, $sourceColumnId));
             }
         });
     }
 
     /**
-     * Re-sequence task positions within a single column.
+     * Fetch the ordered task IDs within a column, optionally excluding one task.
+     *
+     * @return array<int, int>
      */
-    public function resequenceColumn(Project $project, int $columnId): void
+    private function columnTaskIds(Project $project, int $columnId, ?int $excludeTaskId = null): array
     {
-        $taskIds = $project->tasks()
+        return $project->tasks()
             ->where('board_column_id', $columnId)
+            ->when($excludeTaskId !== null, fn (Builder $query): Builder => $query->whereKeyNot($excludeTaskId))
             ->orderBy('position')
             ->orderBy('id')
-            ->pluck('id');
+            ->pluck('id')
+            ->all();
+    }
 
+    /**
+     * Resolve the 0-based index at which to splice the moved task into the target column's ordered IDs.
+     */
+    private function resolveInsertIndex(?int $position, int $taskCount): int
+    {
+        if ($position === null) {
+            return $taskCount;
+        }
+
+        return min(max($position - 1, 0), $taskCount);
+    }
+
+    /**
+     * Re-sequence 1-based positions for an ordered list of task IDs, optionally moving them into a column.
+     *
+     * @param  array<int, int>  $taskIds
+     */
+    private function applyPositions(Project $project, array $taskIds, ?int $columnId = null): void
+    {
         foreach ($taskIds as $index => $taskId) {
+            $attributes = ['position' => $index + 1];
+
+            if ($columnId !== null) {
+                $attributes['board_column_id'] = $columnId;
+            }
+
             $project->tasks()
                 ->whereKey($taskId)
-                ->update(['position' => $index + 1]);
+                ->update($attributes);
         }
     }
 }
