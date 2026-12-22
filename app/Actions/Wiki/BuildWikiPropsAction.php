@@ -37,67 +37,146 @@ final class BuildWikiPropsAction
         $activeTeam = $this->resolveActiveTeam($teams, $teamId);
 
         if ($activeTeam === null) {
-            return [
-                'teams' => [],
-                'projects' => [],
-                'activeTeamId' => null,
-                'activeProjectId' => null,
-                'tree' => [],
-                'activePage' => null,
-            ];
+            return $this->emptyPayload();
         }
 
         $activeTeamId = (int) $activeTeam->getKey();
-
-        $projects = $activeTeam->projects()
-            ->orderBy('name')
-            ->get(['projects.id', 'projects.name', 'projects.key']);
-
-        $pages = WikiPage::query()
-            ->visibleTo($user)
-            ->where('team_id', $activeTeamId)
-            ->with(['author:id,name', 'updatedBy:id,name', 'project:id,name,key'])
-            ->orderBy('position')
-            ->orderBy('title')
-            ->get();
-
-        $roots = $pages->filter(fn (WikiPage $page): bool => $page->parent_id === null)->values();
-
-        foreach ($roots as $root) {
-            $this->attachChildren($root, $pages);
-        }
-
+        $projects = $this->teamProjectOptions($activeTeam);
+        $pages = $this->teamPages($activeTeamId, $user);
+        $roots = $this->buildTree($pages);
         $activePage = $this->resolveActivePage($pages, $pageParam);
 
         if ($activePage !== null) {
             $this->attachChildren($activePage, $pages);
         }
 
-        $activeProjectId = $projectId !== null && $projects->contains(fn (Project $project): bool => (int) $project->getKey() === $projectId)
-            ? $projectId
-            : null;
-
         return [
-            'teams' => $teams
-                ->map(fn (Team $team): array => [
-                    'id' => (int) $team->getKey(),
-                    'name' => $team->name,
-                ])
-                ->values()
-                ->all(),
-            'projects' => $projects
-                ->map(fn (Project $project): array => [
-                    'id' => (int) $project->getKey(),
-                    'name' => $project->name,
-                    'key' => $project->key,
-                ])
-                ->values()
-                ->all(),
+            'teams' => $this->serializeTeamOptions($teams),
+            'projects' => $this->serializeProjectOptions($projects),
             'activeTeamId' => $activeTeamId,
-            'activeProjectId' => $activeProjectId,
+            'activeProjectId' => $this->resolveActiveProjectId($projects, $projectId),
             'tree' => WikiPageResource::collection($roots)->resolve($request),
             'activePage' => $activePage !== null ? WikiPageResource::make($activePage)->resolve($request) : null,
         ];
+    }
+
+    /**
+     * Build the null-state props returned when the user has no visible team.
+     *
+     * @return array{
+     *     teams: array<int, array{id: int, name: string}>,
+     *     projects: array<int, array{id: int, name: string, key: string}>,
+     *     activeTeamId: null,
+     *     activeProjectId: null,
+     *     tree: array<int, array<string, mixed>>,
+     *     activePage: null,
+     * }
+     */
+    private function emptyPayload(): array
+    {
+        return [
+            'teams' => [],
+            'projects' => [],
+            'activeTeamId' => null,
+            'activeProjectId' => null,
+            'tree' => [],
+            'activePage' => null,
+        ];
+    }
+
+    /**
+     * Fetch the team's projects as ordered select options.
+     *
+     * @return Collection<int, Project>
+     */
+    private function teamProjectOptions(Team $team): Collection
+    {
+        return $team->projects()
+            ->orderBy('name')
+            ->get(['projects.id', 'projects.name', 'projects.key']);
+    }
+
+    /**
+     * Fetch the visible wiki pages for the team, eager-loading their relations.
+     *
+     * @return Collection<int, WikiPage>
+     */
+    private function teamPages(int $teamId, User $user): Collection
+    {
+        return WikiPage::query()
+            ->visibleTo($user)
+            ->where('team_id', $teamId)
+            ->with(['author:id,name', 'updatedBy:id,name', 'project:id,name,key'])
+            ->orderBy('position')
+            ->orderBy('title')
+            ->get();
+    }
+
+    /**
+     * Build the root page collection with children attached recursively.
+     *
+     * @param  Collection<int, WikiPage>  $pages
+     * @return Collection<int, WikiPage>
+     */
+    private function buildTree(Collection $pages): Collection
+    {
+        $roots = $pages->filter(fn (WikiPage $page): bool => $page->parent_id === null)->values();
+
+        foreach ($roots as $root) {
+            $this->attachChildren($root, $pages);
+        }
+
+        return $roots;
+    }
+
+    /**
+     * Resolve the requested project id, keeping it only when it belongs
+     * to one of the given project options.
+     *
+     * @param  Collection<int, Project>  $projects
+     */
+    private function resolveActiveProjectId(Collection $projects, ?int $projectId): ?int
+    {
+        if ($projectId !== null && $projects->contains(fn (Project $project): bool => (int) $project->getKey() === $projectId)) {
+            return $projectId;
+        }
+
+        return null;
+    }
+
+    /**
+     * Serialize the teams as team select options.
+     *
+     * @param  Collection<int, Team>  $teams
+     * @return array<int, array{id: int, name: string}>
+     */
+    private function serializeTeamOptions(Collection $teams): array
+    {
+        return $teams
+            ->map(fn (Team $team): array => [
+                'id' => (int) $team->getKey(),
+                'name' => $team->name,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Serialize the projects as project select options.
+     *
+     * @param  Collection<int, Project>  $projects
+     * @return array<int, array{id: int, name: string, key: string}>
+     */
+    private function serializeProjectOptions(Collection $projects): array
+    {
+        return $projects
+            ->map(fn (Project $project): array => [
+                'id' => (int) $project->getKey(),
+                'name' => $project->name,
+                'key' => $project->key,
+            ])
+            ->values()
+            ->all();
     }
 
     /**
