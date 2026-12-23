@@ -13,7 +13,6 @@ use App\Models\TimeEntry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\Request;
 
 final class BuildInvoicingPropsAction
 {
@@ -29,7 +28,7 @@ final class BuildInvoicingPropsAction
      *     filters: array{team_id: int|null, status: string|null},
      * }
      */
-    public function execute(Request $request, User $user, ?int $teamId = null, ?string $status = null): array
+    public function execute(User $user, ?int $teamId = null, ?string $status = null): array
     {
         $clients = $this->visibleClients($user, $teamId);
         $projects = $this->visibleProjects($user, $teamId);
@@ -37,14 +36,14 @@ final class BuildInvoicingPropsAction
         $invoices = $this->visibleInvoices($user, $teamId, $status);
 
         return [
-            'clients' => ClientResource::collection($clients)->resolve($request),
+            'clients' => ClientResource::collection($clients)->resolve(),
             'projects' => $this->serializeProjectOptions($projects),
             'unbilled_entries' => $unbilledEntries
                 ->map(fn (TimeEntry $entry): array => $this->mapUnbilledEntry($entry))
                 ->values()
                 ->all(),
             'unbilled_totals' => $this->buildUnbilledTotals($unbilledEntries),
-            'invoices' => InvoiceResource::collection($invoices)->resolve($request),
+            'invoices' => InvoiceResource::collection($invoices)->resolve(),
             'filters' => [
                 'team_id' => $teamId,
                 'status' => $status,

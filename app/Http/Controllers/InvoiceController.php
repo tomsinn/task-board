@@ -42,7 +42,6 @@ class InvoiceController extends Controller
         return Inertia::render(
             'invoices/index',
             $buildInvoicingProps->execute(
-                $request,
                 $request->user(),
                 isset($validated['team_id']) ? (int) $validated['team_id'] : null,
                 isset($validated['status']) ? (string) $validated['status'] : null,
