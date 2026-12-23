@@ -10,7 +10,6 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\WikiPage;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\Request;
 
 final class BuildWikiPropsAction
 {
@@ -27,7 +26,6 @@ final class BuildWikiPropsAction
      * }
      */
     public function execute(
-        Request $request,
         User $user,
         ?int $teamId = null,
         ?int $projectId = null,
@@ -55,8 +53,8 @@ final class BuildWikiPropsAction
             'projects' => $this->serializeProjectOptions($projects),
             'activeTeamId' => $activeTeamId,
             'activeProjectId' => $this->resolveActiveProjectId($projects, $projectId),
-            'tree' => WikiPageResource::collection($roots)->resolve($request),
-            'activePage' => $activePage !== null ? WikiPageResource::make($activePage)->resolve($request) : null,
+            'tree' => WikiPageResource::collection($roots)->resolve(),
+            'activePage' => $activePage !== null ? WikiPageResource::make($activePage)->resolve() : null,
         ];
     }
 

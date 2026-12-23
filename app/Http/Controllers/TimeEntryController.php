@@ -38,7 +38,6 @@ class TimeEntryController extends Controller
         return Inertia::render(
             'time-entries/index',
             $buildTimeTrackingProps->execute(
-                $request,
                 $request->user(),
                 isset($validated['week_start']) ? (string) $validated['week_start'] : null,
                 isset($validated['project_id']) ? (int) $validated['project_id'] : null,

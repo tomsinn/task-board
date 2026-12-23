@@ -34,7 +34,6 @@ class WikiPageController extends Controller
         return Inertia::render(
             'wiki/index',
             $buildWikiProps->execute(
-                $request,
                 $request->user(),
                 isset($validated['team_id']) ? (int) $validated['team_id'] : null,
                 isset($validated['project_id']) ? (int) $validated['project_id'] : null,

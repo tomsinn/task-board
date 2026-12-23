@@ -10,6 +10,7 @@ use App\Models\Sprint;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 final class CompleteSprintAction
 {
@@ -18,7 +19,7 @@ final class CompleteSprintAction
      *
      * @param  int|null  $targetSprintId  Planning sprint of the project, or null to move tasks to the backlog.
      *
-     * @throws ValidationException
+     * @throws ValidationException|Throwable
      */
     public function execute(Project $project, Sprint $sprint, ?int $targetSprintId): void
     {

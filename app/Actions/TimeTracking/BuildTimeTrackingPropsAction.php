@@ -12,7 +12,6 @@ use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection as SupportCollection;
 
@@ -32,7 +31,6 @@ final class BuildTimeTrackingPropsAction
      * }
      */
     public function execute(
-        Request $request,
         User $user,
         ?string $weekStart = null,
         ?int $projectId = null,
@@ -46,7 +44,7 @@ final class BuildTimeTrackingPropsAction
         $tasks = $this->taskOptions($projects->pluck('id'), $projectId);
 
         return [
-            'entries' => TimeEntryResource::collection($entries)->resolve($request),
+            'entries' => TimeEntryResource::collection($entries)->resolve(),
             'week_start' => $weekStartDate->toDateString(),
             'week_end' => $weekEndDate->toDateString(),
             'summary' => $this->summarize($entries, $weekStartDate, $weekEndDate),
