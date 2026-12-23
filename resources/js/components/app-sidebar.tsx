@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import {
     BookOpen,
     Clock,
-    FolderGit2,
+    House,
     LayoutGrid,
     ListChecks,
     NotebookPen,
@@ -28,6 +28,7 @@ import { dashboard } from '@/routes';
 import invoicesRoutes from '@/routes/invoices';
 import timeEntriesRoutes from '@/routes/time-entries';
 import wikiRoutes from '@/routes/wiki';
+import docsRoutes from '@/routes/docs';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -65,13 +66,13 @@ const mainNavItems: NavItem[] = [
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
+        title: 'Welcome Page',
+        href: '/',
+        icon: House,
     },
     {
         title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
+        href: docsRoutes.index(),
         icon: BookOpen,
     },
 ];
