@@ -195,7 +195,11 @@ final class BuildInvoicingPropsAction
      */
     private function estimateAmountCents(TimeEntry $entry): int
     {
-        $minutes = ((int) $entry->duration_seconds) / 60;
+        $minutes = $this->minutesFor($entry);
+
+        if ($minutes <= 0) {
+            return 0;
+        }
 
         $clientRate = $entry->project->client?->default_hourly_rate_cents;
         $rate = $entry->project->hourly_rate_cents ?? $clientRate;
@@ -204,6 +208,6 @@ final class BuildInvoicingPropsAction
             return 0;
         }
 
-        return (int) round($minutes * $rate);
+        return (int) round(($minutes / 60) * $rate);
     }
 }
