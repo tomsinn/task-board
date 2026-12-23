@@ -2,6 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { CapabilitiesGrid } from '@/components/welcome/capabilities-grid';
+import { TechStackShowcase } from '@/components/welcome/tech-stack-showcase';
 import { WorkspacePreview } from '@/components/welcome/workspace-preview';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
@@ -128,6 +129,8 @@ export default function Welcome() {
                             </Button>
                         </div>
                     </section>
+
+                    <TechStackShowcase />
                 </main>
 
                 <footer className="border-t">
