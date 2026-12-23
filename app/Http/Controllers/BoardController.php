@@ -7,6 +7,8 @@ namespace App\Http\Controllers;
 use App\Actions\Board\BuildBoardPropsAction;
 use App\Actions\Board\ReorderBoardColumnsAction;
 use App\Actions\Board\ReorderBoardTasksAction;
+use App\Http\Requests\Board\ReorderBoardColumnsRequest;
+use App\Http\Requests\Board\ReorderBoardTasksRequest;
 use App\Http\Requests\StoreBoardTaskRequest;
 use App\Http\Requests\UpdateBoardTaskRequest;
 use App\Models\Project;
@@ -14,7 +16,6 @@ use App\Models\Task;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -52,15 +53,11 @@ class BoardController extends Controller
      * Move a task to a board column at the given position and re-sequence positions.
      */
     public function reorderTasks(
-        Request $request,
+        ReorderBoardTasksRequest $request,
         Project $project,
         ReorderBoardTasksAction $reorderTasks,
     ): RedirectResponse {
-        $validated = $request->validate([
-            'task_id' => ['required', 'integer', Rule::exists('tasks', 'id')->where('project_id', $project->getKey())],
-            'board_column_id' => ['required', 'integer', Rule::exists('board_columns', 'id')->where('project_id', $project->getKey())],
-            'position' => ['required', 'integer', 'min:1'],
-        ]);
+        $validated = $request->validated();
 
         $task = $project->tasks()->whereKey($validated['task_id'])->firstOrFail();
 
@@ -80,18 +77,13 @@ class BoardController extends Controller
      * Re-sequence board column positions based on the given order.
      */
     public function reorderColumns(
-        Request $request,
+        ReorderBoardColumnsRequest $request,
         Project $project,
         ReorderBoardColumnsAction $reorderColumns,
     ): RedirectResponse {
         $this->authorize('updateBoard', $project);
 
-        $validated = $request->validate([
-            'column_ids' => ['required', 'array'],
-            'column_ids.*' => ['integer', Rule::exists('board_columns', 'id')->where('project_id', $project->getKey())],
-        ]);
-
-        $reorderColumns->execute($project, $validated['column_ids']);
+        $reorderColumns->execute($project, $request->validated()['column_ids']);
 
         return to_route('board.show', $project);
     }
