@@ -46,7 +46,7 @@ class SprintController extends Controller
 
         return Inertia::render(
             'board/backlog',
-            $buildBacklogProps->execute($request, $user, $visibleProjects, $project),
+            $buildBacklogProps->execute($user, $visibleProjects, $project),
         );
     }
 

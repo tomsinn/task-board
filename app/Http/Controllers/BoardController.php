@@ -44,7 +44,7 @@ class BoardController extends Controller
 
         return Inertia::render(
             'board/show',
-            $buildBoardProps->execute($request, $user, $visibleProjects, $project),
+            $buildBoardProps->execute($user, $visibleProjects, $project),
         );
     }
 

@@ -14,7 +14,6 @@ use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\Request;
 
 final class BuildBacklogPropsAction
 {
@@ -38,7 +37,7 @@ final class BuildBacklogPropsAction
      *     },
      * }
      */
-    public function execute(Request $request, User $user, Collection $visibleProjects, ?Project $project): array
+    public function execute(User $user, Collection $visibleProjects, ?Project $project): array
     {
         $projectsList = $this->projectOptions($visibleProjects);
 
@@ -85,11 +84,11 @@ final class BuildBacklogPropsAction
                 'key' => $project->key,
             ],
             'activeSprint' => $project->activeSprint !== null
-                ? $this->serializeSprint($project->activeSprint, $request)
+                ? $this->serializeSprint($project->activeSprint)
                 : null,
-            'planningSprints' => $this->planningSprints($project, $request),
-            'backlogTasks' => $this->backlogTasks($project, $request),
-            'columns' => BoardColumnResource::collection($project->boardColumns)->resolve($request),
+            'planningSprints' => $this->planningSprints($project),
+            'backlogTasks' => $this->backlogTasks($project),
+            'columns' => BoardColumnResource::collection($project->boardColumns)->resolve(),
             'epics' => $this->epicOptions($project),
             'members' => $this->extractMembers($project),
             ...$this->permissions($user, $project),
@@ -135,12 +134,12 @@ final class BuildBacklogPropsAction
      *
      * @return array<int, array<string, mixed>>
      */
-    private function planningSprints(Project $project, Request $request): array
+    private function planningSprints(Project $project): array
     {
         return $project->sprints
             ->filter(fn (Sprint $sprint): bool => $sprint->status === SprintStatus::Planning)
             ->values()
-            ->map(fn (Sprint $sprint): array => $this->serializeSprint($sprint, $request))
+            ->map(fn (Sprint $sprint): array => $this->serializeSprint($sprint))
             ->all();
     }
 
@@ -149,7 +148,7 @@ final class BuildBacklogPropsAction
      *
      * @return array<int, array<string, mixed>>
      */
-    private function backlogTasks(Project $project, Request $request): array
+    private function backlogTasks(Project $project): array
     {
         return TaskResource::collection(
             $project->tasks()
@@ -158,7 +157,7 @@ final class BuildBacklogPropsAction
                 ->with(['assignee', 'epic', 'team', 'reporter'])
                 ->orderBy('position')
                 ->get()
-        )->resolve($request);
+        )->resolve();
     }
 
     /**
@@ -191,7 +190,7 @@ final class BuildBacklogPropsAction
      *
      * @return array<string, mixed>
      */
-    private function serializeSprint(Sprint $sprint, Request $request): array
+    private function serializeSprint(Sprint $sprint): array
     {
         return [
             'id' => (int) $sprint->getKey(),
@@ -200,7 +199,7 @@ final class BuildBacklogPropsAction
             'status' => $sprint->status->value,
             'starts_at' => $sprint->starts_at?->toDateString(),
             'ends_at' => $sprint->ends_at?->toDateString(),
-            'tasks' => TaskResource::collection($sprint->tasks)->resolve($request),
+            'tasks' => TaskResource::collection($sprint->tasks)->resolve(),
         ];
     }
 

@@ -12,7 +12,6 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\Request;
 
 final class BuildBoardPropsAction
 {
@@ -34,7 +33,7 @@ final class BuildBoardPropsAction
      *     },
      * }
      */
-    public function execute(Request $request, User $user, Collection $visibleProjects, ?Project $project): array
+    public function execute(User $user, Collection $visibleProjects, ?Project $project): array
     {
         $projectsList = $this->projectOptions($visibleProjects);
 
@@ -72,7 +71,7 @@ final class BuildBoardPropsAction
 
         return [
             'projects' => $projectsList,
-            'currentProject' => $this->serializeProject($project, $request),
+            'currentProject' => $this->serializeProject($project),
             'epics' => $this->epicOptions($project),
             'members' => $this->extractMembers($project),
             ...$this->permissions($user, $project),
@@ -84,13 +83,13 @@ final class BuildBoardPropsAction
      *
      * @return array<string, mixed>
      */
-    private function serializeProject(Project $project, Request $request): array
+    private function serializeProject(Project $project): array
     {
         return [
             'id' => (int) $project->getKey(),
             'name' => $project->name,
             'key' => $project->key,
-            'board_columns' => BoardColumnResource::collection($project->boardColumns)->resolve($request),
+            'board_columns' => BoardColumnResource::collection($project->boardColumns)->resolve(),
             'active_sprint' => $this->serializeActiveSprint($project->activeSprint),
         ];
     }
