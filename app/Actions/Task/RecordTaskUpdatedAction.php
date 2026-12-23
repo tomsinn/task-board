@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Task;
 
-use App\Concerns\FormatsTaskActivity;
+use App\Actions\Task\Concerns\FormatsTaskActivity;
 use App\Enums\TaskPriority;
 use App\Enums\TaskType;
 use App\Models\Epic;

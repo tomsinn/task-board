@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Task;
 
-use App\Concerns\FormatsTaskActivity;
+use App\Actions\Task\Concerns\FormatsTaskActivity;
 use App\Models\Task;
 use App\Models\TaskActivity;
 

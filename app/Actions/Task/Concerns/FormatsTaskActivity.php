@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Concerns;
+namespace App\Actions\Task\Concerns;
 
 use App\Models\BoardColumn;
 use Illuminate\Support\Facades\Auth;
