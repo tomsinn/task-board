@@ -9,6 +9,7 @@ use Database\Factories\InvoiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,11 +17,30 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property int $team_id
+ * @property int $client_id
+ * @property int|null $project_id
+ * @property int $created_by_id
+ * @property string $invoice_number
  * @property InvoiceStatus $status
- * @property-read Carbon $issue_date
- * @property-read Carbon $due_date
- * @property-read Carbon|null $sent_at
- * @property-read Carbon|null $paid_at
+ * @property Carbon $issue_date
+ * @property Carbon $due_date
+ * @property int $tax_rate_bps
+ * @property int $subtotal_cents
+ * @property int $tax_cents
+ * @property int $total_cents
+ * @property string|null $notes
+ * @property Carbon|null $sent_at
+ * @property Carbon|null $paid_at
+ * @property-read int $id
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
+ * @property-read Team $team
+ * @property-read Client $client
+ * @property-read Project|null $project
+ * @property-read User $createdBy
+ * @property-read Collection<int, InvoiceItem> $items
+ * @property-read Collection<int, TimeEntry> $timeEntries
  */
 #[Fillable([
     'team_id', 'client_id', 'project_id', 'created_by_id', 'invoice_number', 'status',

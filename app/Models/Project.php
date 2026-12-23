@@ -9,6 +9,7 @@ use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,7 +17,27 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property string $name
+ * @property string $key
+ * @property int|null $client_id
+ * @property int|null $hourly_rate_cents
+ * @property-read int $id
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
+ * @property-read Collection<int, Team> $teams
+ * @property-read Client|null $client
+ * @property-read Collection<int, BoardColumn> $boardColumns
+ * @property-read Collection<int, BoardColumn> $columns
+ * @property-read Collection<int, Epic> $epics
+ * @property-read Collection<int, Task> $tasks
+ * @property-read Collection<int, Sprint> $sprints
+ * @property-read Sprint|null $activeSprint
+ * @property-read Collection<int, TimeEntry> $timeEntries
+ * @property-read Collection<int, WikiPage> $wikiPages
+ */
 #[Fillable(['name', 'key', 'client_id', 'hourly_rate_cents'])]
 class Project extends Model
 {

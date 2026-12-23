@@ -7,13 +7,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
- * @property int $id
  * @property int $task_id
  * @property int|null $user_id
  * @property string $action
  * @property list<array{field: string, from: string|null, to: string|null}>|null $changes
+ * @property-read int $id
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
  * @property-read Task $task
  * @property-read User|null $actor
  */

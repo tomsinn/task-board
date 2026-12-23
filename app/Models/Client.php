@@ -8,11 +8,29 @@ use Database\Factories\ClientFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $team_id
+ * @property string $name
+ * @property string|null $email
+ * @property string|null $company_name
+ * @property string|null $address
+ * @property int $default_hourly_rate_cents
+ * @property string $currency
+ * @property string|null $notes
+ * @property-read int $id
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
+ * @property-read Team $team
+ * @property-read Collection<int, Project> $projects
+ * @property-read Collection<int, Invoice> $invoices
+ */
 #[Fillable(['team_id', 'name', 'email', 'company_name', 'address', 'default_hourly_rate_cents', 'currency', 'notes'])]
 class Client extends Model
 {

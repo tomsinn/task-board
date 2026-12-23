@@ -60,7 +60,7 @@ class TaskResource extends JsonResource
                     ->map(fn (TaskComment $comment): array => [
                         'id' => (int) $comment->getKey(),
                         'body' => $comment->body,
-                        'created_at' => $comment->created_at?->toIso8601String(),
+                        'created_at' => $comment->created_at->toIso8601String(),
                         'author' => [
                             'id' => (int) $comment->author->getKey(),
                             'name' => $comment->author->name,
@@ -86,7 +86,7 @@ class TaskResource extends JsonResource
                         'id' => (int) $activity->getKey(),
                         'action' => $activity->action,
                         'changes' => $activity->changes,
-                        'created_at' => $activity->created_at?->toIso8601String(),
+                        'created_at' => $activity->created_at->toIso8601String(),
                         'actor' => $activity->actor !== null ? [
                             'id' => (int) $activity->actor->getKey(),
                             'name' => $activity->actor->name,

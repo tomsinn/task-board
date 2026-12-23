@@ -36,7 +36,7 @@ class WikiPageResource extends JsonResource
                 'name' => $this->project->name,
                 'key' => $this->project->key,
             ] : null,
-            'author' => $this->relationLoaded('author') && $this->author !== null ? [
+            'author' => $this->relationLoaded('author') ? [
                 'id' => (int) $this->author->getKey(),
                 'name' => $this->author->name,
             ] : null,
@@ -47,8 +47,8 @@ class WikiPageResource extends JsonResource
             'children' => $this->relationLoaded('children')
                 ? WikiPageResource::collection($this->children)->resolve($request)
                 : [],
-            'created_at' => $this->created_at?->toIso8601String(),
-            'updated_at' => $this->updated_at?->toIso8601String(),
+            'created_at' => $this->created_at->toIso8601String(),
+            'updated_at' => $this->updated_at->toIso8601String(),
         ];
     }
 }

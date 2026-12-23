@@ -9,7 +9,18 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $task_id
+ * @property string $title
+ * @property bool $is_completed
+ * @property int $position
+ * @property-read int $id
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
+ * @property-read Task $task
+ */
 #[Fillable(['task_id', 'title', 'is_completed', 'position'])]
 class TaskSubtask extends Model
 {

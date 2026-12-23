@@ -14,11 +14,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * @property-read Carbon $started_at
- * @property-read Carbon|null $ended_at
- * @property-read User|null $user
+ * @property int $user_id
+ * @property int $project_id
+ * @property int|null $task_id
+ * @property string|null $description
+ * @property Carbon $started_at
+ * @property Carbon|null $ended_at
+ * @property int $duration_seconds
+ * @property bool $is_billable
+ * @property int|null $invoice_id
+ * @property-read int $id
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
+ * @property-read User $user
  * @property-read Project $project
  * @property-read Task|null $task
+ * @property-read Invoice|null $invoice
  */
 #[Fillable(['user_id', 'project_id', 'task_id', 'description', 'started_at', 'ended_at', 'duration_seconds', 'is_billable', 'invoice_id'])]
 class TimeEntry extends Model

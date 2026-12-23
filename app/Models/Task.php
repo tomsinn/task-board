@@ -19,9 +19,30 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * @property-read TaskPriority $priority
- * @property-read TaskType $type
- * @property-read Carbon|null $due_date
+ * @property string $key
+ * @property int $project_id
+ * @property int|null $epic_id
+ * @property int|null $team_id
+ * @property int|null $assignee_id
+ * @property int|null $reporter_id
+ * @property int|null $board_column_id
+ * @property int|null $sprint_id
+ * @property string $title
+ * @property string|null $description
+ * @property TaskPriority $priority
+ * @property TaskType $type
+ * @property Carbon|null $due_date
+ * @property int $position
+ * @property-read int $id
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
+ * @property-read Project $project
+ * @property-read BoardColumn|null $boardColumn
+ * @property-read Sprint|null $sprint
+ * @property-read Epic|null $epic
+ * @property-read Team|null $team
+ * @property-read User|null $assignee
+ * @property-read User|null $reporter
  * @property-read Collection<int, TaskComment> $comments
  * @property-read Collection<int, TaskActivity> $activities
  * @property-read Collection<int, TaskSubtask> $subtasks
@@ -42,29 +63,27 @@ class Task extends Model
         static::creating(function (Task $task): void {
             $project = $task->project;
 
-            if ($project !== null) {
-                if (blank($task->key)) {
-                    $task->key = $project->generateTaskKey();
+            if (blank($task->key)) {
+                $task->key = $project->generateTaskKey();
+            }
+
+            if ($task->board_column_id === null) {
+                $task->board_column_id = $project->boardColumns()->value('id');
+            }
+
+            /** @var int|null $position */
+            $position = $task->getAttribute('position');
+
+            if ($position === null && $task->board_column_id !== null) {
+                $nextPosition = (int) $project->tasks()
+                    ->where('board_column_id', $task->board_column_id)
+                    ->max('position') + 1;
+
+                if ($nextPosition < 1) {
+                    $nextPosition = 1;
                 }
 
-                if ($task->board_column_id === null) {
-                    $task->board_column_id = $project->boardColumns()->value('id');
-                }
-
-                /** @var int|null $position */
-                $position = $task->getAttribute('position');
-
-                if ($position === null && $task->board_column_id !== null) {
-                    $nextPosition = (int) $project->tasks()
-                        ->where('board_column_id', $task->board_column_id)
-                        ->max('position') + 1;
-
-                    if ($nextPosition < 1) {
-                        $nextPosition = 1;
-                    }
-
-                    $task->position = $nextPosition;
-                }
+                $task->position = $nextPosition;
             }
 
             if (blank($task->reporter_id) && Auth::check()) {

@@ -50,7 +50,7 @@ class InvoiceResource extends JsonResource
                 'id' => (int) $this->createdBy->getKey(),
                 'name' => $this->createdBy->name,
             ],
-            'created_at' => $this->created_at?->toIso8601String(),
+            'created_at' => $this->created_at->toIso8601String(),
         ];
     }
 }

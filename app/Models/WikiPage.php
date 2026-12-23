@@ -13,9 +13,29 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
+ * @property int $team_id
+ * @property int|null $project_id
+ * @property int|null $parent_id
+ * @property int $author_id
+ * @property int|null $updated_by_id
+ * @property string $title
+ * @property string $slug
+ * @property string|null $content
+ * @property string|null $icon
+ * @property int $position
+ * @property bool $is_pinned
+ * @property-read int $id
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
+ * @property-read Team $team
+ * @property-read Project|null $project
+ * @property-read WikiPage|null $parent
  * @property-read Collection<int, WikiPage> $children
+ * @property-read User $author
+ * @property-read User|null $updatedBy
  */
 #[Fillable(['team_id', 'project_id', 'parent_id', 'author_id', 'updated_by_id', 'title', 'slug', 'content', 'icon', 'position', 'is_pinned'])]
 class WikiPage extends Model

@@ -30,7 +30,7 @@ class ClientResource extends JsonResource
             'default_hourly_rate_cents' => (int) $this->default_hourly_rate_cents,
             'currency' => $this->currency,
             'notes' => $this->notes,
-            'created_at' => $this->created_at?->toIso8601String(),
+            'created_at' => $this->created_at->toIso8601String(),
         ];
     }
 }

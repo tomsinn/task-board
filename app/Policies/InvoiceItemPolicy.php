@@ -37,10 +37,6 @@ class InvoiceItemPolicy
     {
         $invoice = $item->invoice;
 
-        if ($invoice === null) {
-            return $this->isAdmin($user);
-        }
-
         return $this->isAdmin($user) || $user->teams()->whereKey($invoice->team_id)->exists();
     }
 
