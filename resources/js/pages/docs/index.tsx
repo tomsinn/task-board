@@ -20,21 +20,21 @@ export default function DocsIndex() {
     return (
         <>
             <Head title="Documentation" />
-            <div className="flex h-full flex-1 flex-col gap-6 overflow-y-auto p-4">
+            <div className="flex h-full flex-1 flex-col gap-6 p-4">
                 <DocsHeader
                     runtime={runtime}
                     query={query}
                     onQueryChange={setQuery}
                 />
 
-                <div className="flex gap-8">
+                <div className="flex items-start gap-8">
                     <div className="flex min-w-0 flex-1 flex-col gap-10 pb-10">
                         <DocsModuleGrid query={query} />
                         <DocsShortcutsAndRoles query={query} />
                         <DocsTechStack query={query} />
                     </div>
 
-                    <aside className="hidden w-56 shrink-0 lg:block">
+                    <aside className="hidden w-56 shrink-0 self-start lg:sticky lg:top-20 lg:block">
                         <DocsTableOfContents />
                     </aside>
                 </div>

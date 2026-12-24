@@ -3,8 +3,9 @@ import { docsSections, type DocsSectionId } from '@/lib/docs-content';
 import { cn } from '@/lib/utils';
 
 /**
- * Sticky table of contents for the docs page. Highlights the currently
- * visible section using an IntersectionObserver over the section anchors.
+ * Table of contents for the docs page. Rendered inside the sticky
+ * aside in the docs page; highlights the currently visible section
+ * using an IntersectionObserver over the section anchors.
  */
 export function DocsTableOfContents() {
     const [activeSection, setActiveSection] =
@@ -33,10 +34,7 @@ export function DocsTableOfContents() {
     }, []);
 
     return (
-        <nav
-            aria-label="On this page"
-            className="sticky top-6 flex flex-col gap-3"
-        >
+        <nav aria-label="On this page" className="flex flex-col gap-3">
             <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 On this page
             </p>

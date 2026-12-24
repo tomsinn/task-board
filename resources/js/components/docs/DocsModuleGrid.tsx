@@ -42,7 +42,7 @@ export function DocsModuleGrid({ query }: DocsModuleGridProps) {
     const modules = filterDocsModules(docsModules, query);
 
     return (
-        <section id="modules" className="flex scroll-mt-6 flex-col gap-4">
+        <section id="modules" className="flex scroll-mt-24 flex-col gap-4">
             <div className="flex flex-col gap-1">
                 <h2 className="text-xl font-semibold tracking-tight">
                     Core Modules &amp; Workflows

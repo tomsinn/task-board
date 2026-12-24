@@ -27,7 +27,7 @@ export function DocsTechStack({ query }: DocsTechStackProps) {
         return (
             <section
                 id="architecture"
-                className="flex scroll-mt-6 flex-col gap-4"
+                className="flex scroll-mt-24 flex-col gap-4"
             >
                 <h2 className="text-xl font-semibold tracking-tight">
                     Technical Architecture &amp; Stack
@@ -40,7 +40,7 @@ export function DocsTechStack({ query }: DocsTechStackProps) {
     }
 
     return (
-        <section id="architecture" className="flex scroll-mt-6 flex-col gap-4">
+        <section id="architecture" className="flex scroll-mt-24 flex-col gap-4">
             <div className="flex flex-col gap-1">
                 <h2 className="text-xl font-semibold tracking-tight">
                     Technical Architecture &amp; Stack

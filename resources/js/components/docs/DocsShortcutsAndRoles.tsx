@@ -35,7 +35,10 @@ export function DocsShortcutsAndRoles({ query }: DocsShortcutsAndRolesProps) {
 
     return (
         <>
-            <section id="shortcuts" className="flex scroll-mt-6 flex-col gap-4">
+            <section
+                id="shortcuts"
+                className="flex scroll-mt-24 flex-col gap-4"
+            >
                 <div className="flex flex-col gap-1">
                     <h2 className="text-xl font-semibold tracking-tight">
                         Keyboard Shortcuts &amp; Power Tips
@@ -101,7 +104,7 @@ export function DocsShortcutsAndRoles({ query }: DocsShortcutsAndRolesProps) {
                     </div>
                 )}
             </section>{' '}
-            <section id="roles" className="flex scroll-mt-6 flex-col gap-4">
+            <section id="roles" className="flex scroll-mt-24 flex-col gap-4">
                 <div className="flex flex-col gap-1">
                     <h2 className="text-xl font-semibold tracking-tight">
                         Roles &amp; Access Control
