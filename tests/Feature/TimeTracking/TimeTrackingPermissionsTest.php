@@ -7,11 +7,7 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\TimeEntry;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
-use Tests\TestCase;
-
-uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
     seedWorkspacePermissions();

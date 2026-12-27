@@ -11,14 +11,10 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
-use Tests\TestCase;
 
 use function Pest\Laravel\assertDatabaseHas;
-
-uses(TestCase::class, RefreshDatabase::class);
 
 /**
  * Create a user with the admin role so Filament resources are accessible.

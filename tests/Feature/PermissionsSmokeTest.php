@@ -10,10 +10,6 @@ use App\Models\User;
 use App\Models\WikiPage;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
-
-uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->seed([PermissionSeeder::class, RoleSeeder::class]);

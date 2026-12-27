@@ -8,12 +8,8 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
-use Tests\TestCase;
-
-uses(TestCase::class, RefreshDatabase::class);
 
 function dashboardRole(string $role): void
 {

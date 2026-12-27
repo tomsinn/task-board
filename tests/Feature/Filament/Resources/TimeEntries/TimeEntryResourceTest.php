@@ -6,12 +6,8 @@ use App\Filament\Resources\TimeEntries\Pages\EditTimeEntry;
 use App\Models\Project;
 use App\Models\TimeEntry;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
-use Tests\TestCase;
-
-uses(TestCase::class, RefreshDatabase::class);
 
 /**
  * Ensure the given role exists.

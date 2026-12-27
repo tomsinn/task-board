@@ -12,11 +12,7 @@ use App\Models\Team;
 use App\Models\TimeEntry;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
-use Tests\TestCase;
-
-uses(TestCase::class, RefreshDatabase::class);
 
 /**
  * Create a team with a project and a client, attaching the given members.

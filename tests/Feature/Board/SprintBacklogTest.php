@@ -9,11 +9,7 @@ use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
-use Tests\TestCase;
-
-uses(TestCase::class, RefreshDatabase::class);
 
 /**
  * Create a project attached to a team the given users belong to.

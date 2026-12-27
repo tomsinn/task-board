@@ -126,10 +126,10 @@ export default function WikiIndex() {
                             {teams.length === 0
                                 ? 'Join a team to start a knowledge base.'
                                 : activeTeamId === null
-                                    ? 'Select a team to view its wiki.'
-                                    : tree.length === 0
-                                        ? 'This team has no wiki pages yet. Create the first one.'
-                                        : 'Pick a page from the tree, or create a new one.'}
+                                  ? 'Select a team to view its wiki.'
+                                  : tree.length === 0
+                                    ? 'This team has no wiki pages yet. Create the first one.'
+                                    : 'Pick a page from the tree, or create a new one.'}
                         </p>
                         {canCreateWiki && tree.length === 0 && (
                             <Button onClick={() => openCreate(null)}>
@@ -138,9 +138,9 @@ export default function WikiIndex() {
                         )}
                     </div>
                 ) : editor.isEditing &&
-                editor.editingPage !== null &&
-                editor.editingPage.id === activePage.id &&
-                canEditWiki ? (
+                  editor.editingPage !== null &&
+                  editor.editingPage.id === activePage.id &&
+                  canEditWiki ? (
                     <WikiPageEditor
                         page={editor.editingPage}
                         tree={tree}

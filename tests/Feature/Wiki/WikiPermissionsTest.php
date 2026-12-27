@@ -5,11 +5,7 @@ declare(strict_types=1);
 use App\Models\Team;
 use App\Models\User;
 use App\Models\WikiPage;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
-use Tests\TestCase;
-
-uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
     seedWorkspacePermissions();

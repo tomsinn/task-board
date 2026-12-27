@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Browser');
+    ->in('Feature', 'Browser');
 
 /**
  * Seed the workspace permissions and roles.
