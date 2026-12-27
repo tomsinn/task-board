@@ -16,7 +16,7 @@ class UserSeeder extends Seeder
         $users = [
             [
                 'name' => 'Super Admin',
-                'email' => 'email@example.com',
+                'email' => 'super@example.com',
                 'role' => 'super-admin',
             ],
             [
@@ -33,6 +33,11 @@ class UserSeeder extends Seeder
                 'name' => 'Member User',
                 'email' => 'member@example.com',
                 'role' => 'member',
+            ],
+            [
+                'name' => 'Viewer User',
+                'email' => 'viewer@example.com',
+                'role' => 'viewer',
             ],
         ];
 

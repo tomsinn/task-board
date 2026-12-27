@@ -22,6 +22,10 @@ class DatabaseSeeder extends Seeder
             ClientSeeder::class,
             EpicSeeder::class,
             TaskSeeder::class,
+            SprintSeeder::class,
+            TaskCollaborationSeeder::class,
+            InvoiceSeeder::class,
+            WikiPageSeeder::class,
         ]);
     }
 }
