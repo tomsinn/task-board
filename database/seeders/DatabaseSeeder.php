@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             SprintSeeder::class,
             TaskCollaborationSeeder::class,
             InvoiceSeeder::class,
+            TimeEntrySeeder::class,
             WikiPageSeeder::class,
         ]);
     }

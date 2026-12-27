@@ -12,17 +12,44 @@ use App\Models\Project;
 use App\Models\Team;
 use App\Models\TimeEntry;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 class InvoiceSeeder extends Seeder
 {
+    /**
+     * Total invoices to keep in the demo dataset: three deterministic anchor
+     * invoices plus Faker-generated bulk volume up to this count.
+     */
+    private const TARGET_INVOICE_COUNT = 30;
+
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
+        fake()->seed(2026);
+
         foreach ($this->invoiceData() as $spec) {
-            $this->seedInvoice($spec);
+            $this->seedAnchorInvoice($spec);
+        }
+
+        if (Invoice::count() >= self::TARGET_INVOICE_COUNT) {
+            return;
+        }
+
+        /** @var list<int> $userIds */
+        $userIds = User::query()->orderBy('id')->pluck('id')->all();
+
+        if ($userIds === []) {
+            return;
+        }
+
+        // Idempotent bulk volume (matching the UserSeeder pattern): only fill
+        // the gap between what already exists and the target count.
+        for ($sequence = Invoice::count() + 1; $sequence <= self::TARGET_INVOICE_COUNT; $sequence++) {
+            $this->seedBulkInvoice($sequence, $userIds);
         }
     }
 
@@ -47,7 +74,7 @@ class InvoiceSeeder extends Seeder
      *     entries: list<array{description: string, minutes: int, days_ago: int, user_email: string}>,
      * }  $spec
      */
-    private function seedInvoice(array $spec): void
+    private function seedAnchorInvoice(array $spec): void
     {
         if (Invoice::query()->where('invoice_number', $spec['number'])->exists()) {
             return;
@@ -124,6 +151,148 @@ class InvoiceSeeder extends Seeder
                 ],
             );
         }
+    }
+
+    /**
+     * Create one Faker-driven invoice together with dedicated billable time
+     * entries and matching line items. Amounts use exact integer-cent math so
+     * the line items always sum up to the invoice subtotal.
+     *
+     * @param  list<int>  $userIds
+     */
+    private function seedBulkInvoice(int $sequence, array $userIds): void
+    {
+        $workspace = fake()->randomElement([
+            ['team_name' => 'Platform Engineering', 'client_name' => 'Acme Corporation', 'project_key' => 'PORT', 'unit_rate_cents' => 13500],
+            ['team_name' => 'Growth & Analytics', 'client_name' => 'Globex Inc', 'project_key' => 'API', 'unit_rate_cents' => 15000],
+        ]);
+
+        $team = Team::query()->where('name', $workspace['team_name'])->first();
+        $client = Client::query()->where('name', $workspace['client_name'])->first();
+        $project = Project::query()->where('key', $workspace['project_key'])->first();
+
+        if ($team === null || $client === null || $project === null) {
+            return;
+        }
+
+        // Cycle deterministically through every status so the mix stays even.
+        $statuses = InvoiceStatus::cases();
+        $status = $statuses[$sequence % count($statuses)];
+
+        $issueDate = now()->subDays(fake()->numberBetween(1, 60))->toDateString();
+        $dueDate = Carbon::parse($issueDate)->addDays(30)->toDateString();
+        $taxRateBps = fake()->randomElement([0, 500, 1000, 2000]);
+
+        [$sentAt, $paidAt] = $this->timestampsForStatus($status, $issueDate);
+
+        $subtotalCents = 0;
+        $entries = [];
+
+        for ($index = 0; $index < fake()->numberBetween(1, 3); $index++) {
+            $durationSeconds = fake()->numberBetween(30, 240) * 60;
+            $minutes = intdiv($durationSeconds, 60);
+            $amountCents = intdiv($minutes * $workspace['unit_rate_cents'], 60);
+
+            $entries[] = [
+                'started_at' => $this->randomWorkdayTimeAfter($issueDate),
+                'duration_seconds' => $durationSeconds,
+                'amount_cents' => $amountCents,
+            ];
+
+            $subtotalCents += $amountCents;
+        }
+
+        $taxCents = intdiv($subtotalCents * $taxRateBps, 10000);
+
+        $invoice = Invoice::factory()->create([
+            'team_id' => $team->getKey(),
+            'client_id' => $client->getKey(),
+            'project_id' => $project->getKey(),
+            'created_by_id' => fake()->randomElement($userIds),
+            'invoice_number' => sprintf('INV-%s-%04d', now()->format('Y'), $sequence),
+            'status' => $status,
+            'issue_date' => $issueDate,
+            'due_date' => $dueDate,
+            'tax_rate_bps' => $taxRateBps,
+            'subtotal_cents' => $subtotalCents,
+            'tax_cents' => $taxCents,
+            'total_cents' => $subtotalCents + $taxCents,
+            'notes' => null,
+            'sent_at' => $sentAt,
+            'paid_at' => $paidAt,
+        ]);
+
+        foreach ($entries as $index => $entry) {
+            $timeEntry = TimeEntry::factory()->state([
+                'user_id' => fake()->randomElement($userIds),
+                'project_id' => $project->getKey(),
+                'description' => fake()->sentence(4),
+                'started_at' => $entry['started_at'],
+                'ended_at' => $entry['started_at']->copy()->addSeconds($entry['duration_seconds']),
+                'duration_seconds' => $entry['duration_seconds'],
+                'is_billable' => true,
+                'invoice_id' => $invoice->getKey(),
+            ])->create();
+
+            InvoiceItem::factory()
+                ->forTimeEntry($timeEntry)
+                ->state([
+                    'invoice_id' => $invoice->getKey(),
+                    'unit_rate_cents' => $workspace['unit_rate_cents'],
+                    'amount_cents' => $entry['amount_cents'],
+                    'position' => $index + 1,
+                ])
+                ->create();
+        }
+    }
+
+    /**
+     * Resolve sent_at/paid_at timestamps that match the invoice status,
+     * keeping them chronologically ordered and never in the future.
+     *
+     * @return array{0: CarbonInterface|null, 1: CarbonInterface|null}
+     */
+    private function timestampsForStatus(InvoiceStatus $status, string $issueDate): array
+    {
+        if ($status === InvoiceStatus::Draft || $status === InvoiceStatus::Void) {
+            return [null, null];
+        }
+
+        $sentAt = Carbon::parse($issueDate)
+            ->addHours(fake()->numberBetween(1, 24))
+            ->setTime(fake()->numberBetween(9, 17), fake()->numberBetween(0, 59));
+
+        if ($sentAt->isFuture()) {
+            $sentAt = now()->subDay();
+        }
+
+        if ($status !== InvoiceStatus::Paid) {
+            return [$sentAt, null];
+        }
+
+        $paidAt = $sentAt->copy()->addDays(fake()->numberBetween(3, 20));
+
+        if ($paidAt->isFuture()) {
+            $paidAt = now()->subHours(fake()->numberBetween(1, 24));
+        }
+
+        return [$sentAt, $paidAt];
+    }
+
+    /**
+     * Pick a random workday time after the given issue date, clamped to now.
+     */
+    private function randomWorkdayTimeAfter(string $issueDate): CarbonInterface
+    {
+        $occurredAt = Carbon::parse($issueDate)
+            ->addHours(fake()->numberBetween(1, 96))
+            ->setTime(fake()->numberBetween(9, 17), fake()->numberBetween(0, 59));
+
+        if ($occurredAt->isFuture()) {
+            $occurredAt = now()->subHours(fake()->numberBetween(1, 12));
+        }
+
+        return $occurredAt;
     }
 
     /**
