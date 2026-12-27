@@ -13,6 +13,19 @@ use Illuminate\Database\Seeder;
 class TimeEntrySeeder extends Seeder
 {
     /**
+     * Primary demo accounts that should each have a full month of clean,
+     * sequential time logs when testing `/time-entries`.
+     *
+     * @var list<string>
+     */
+    private const DEMO_USER_EMAILS = [
+        'super@example.com',
+        'admin@example.com',
+        'editor@example.com',
+        'member@example.com',
+    ];
+
+    /**
      * Projects to spread the demo time logs across.
      *
      * @var list<string>
@@ -20,10 +33,9 @@ class TimeEntrySeeder extends Seeder
     private const PROJECT_KEYS = ['PORT', 'API', 'MOB'];
 
     /**
-     * Number of unbilled entries that makes the demo dataset rich enough; once
-     * reached, the seeder becomes a no-op so repeat runs stay idempotent.
+     * Idempotency threshold: 4 demo users x ~22 workdays x ~3 blocks/day ≈ 250+ entries.
      */
-    private const UNBILLED_THRESHOLD = 60;
+    private const UNBILLED_THRESHOLD = 200;
 
     /**
      * Seed the application's database.
@@ -52,18 +64,7 @@ class TimeEntrySeeder extends Seeder
 
         /** @var list<int> $userIds */
         $userIds = User::query()
-            ->whereIn('email', [
-                'admin@example.com',
-                'editor@example.com',
-                'member@example.com',
-                'viewer@example.com',
-                'alice@example.com',
-                'bob@example.com',
-                'carol@example.com',
-                'david@example.com',
-                'emma@example.com',
-                'frank@example.com',
-            ])
+            ->whereIn('email', self::DEMO_USER_EMAILS)
             ->orderBy('id')
             ->pluck('id')
             ->all();
@@ -72,49 +73,56 @@ class TimeEntrySeeder extends Seeder
             return;
         }
 
-        // Two to three completed logs per day across the past 30 days, so the
-        // Time Tracking weekly summary and the unbilled picker stay populated.
-        foreach (range(0, 29) as $daysAgo) {
-            $entriesToday = fake()->numberBetween(2, 3);
+        $now = now();
 
-            for ($index = 0; $index < $entriesToday; $index++) {
-                $this->seedTimeEntry($projectIds, $taskIdsByProject, $userIds, $daysAgo);
+        foreach ($userIds as $userId) {
+            // Cover the last 30 days (29 days ago up through today).
+            foreach (range(29, 0) as $daysAgo) {
+                $dayStart = $now->copy()->subDays($daysAgo)->setTime(9, 0);
+
+                // Skip weekends on older weeks so the calendar looks realistic,
+                // while always populating the last 3 days so recent views stay full.
+                if ($daysAgo > 2 && $dayStart->isWeekend()) {
+                    continue;
+                }
+
+                $cursor = $dayStart->copy();
+                $blocksToday = fake()->numberBetween(2, 4);
+
+                for ($block = 0; $block < $blocksToday; $block++) {
+                    // 45 to 120 minutes in 15-minute increments for clean timesheets.
+                    $durationMinutes = fake()->numberBetween(3, 8) * 15;
+                    $durationSeconds = $durationMinutes * 60;
+                    $endedAt = $cursor->copy()->addSeconds($durationSeconds);
+
+                    // Never spill past 17:30 or into the future on the current day.
+                    if ($endedAt->greaterThan($now) || $endedAt->hour > 17) {
+                        break;
+                    }
+
+                    $projectKey = fake()->randomElement(self::PROJECT_KEYS);
+                    $projectId = (int) $projectIds[$projectKey];
+                    $candidateTaskIds = $taskIdsByProject[$projectId] ?? [];
+
+                    TimeEntry::factory()->state([
+                        'user_id' => $userId,
+                        'project_id' => $projectId,
+                        'task_id' => $candidateTaskIds !== [] && fake()->boolean(65)
+                            ? fake()->randomElement($candidateTaskIds)
+                            : null,
+                        'description' => fake()->sentence(4),
+                        'started_at' => $cursor->copy(),
+                        'ended_at' => $endedAt,
+                        'duration_seconds' => $durationSeconds,
+                        'is_billable' => fake()->boolean(75),
+                        'invoice_id' => null,
+                    ])->create();
+
+                    // Advance cursor by duration + a 15–45 minute break between blocks.
+                    $breakMinutes = fake()->numberBetween(1, 3) * 15;
+                    $cursor = $endedAt->copy()->addMinutes($breakMinutes);
+                }
             }
         }
-    }
-
-    /**
-     * Create one completed time log for a random project, optionally linked to
-     * an existing task and assigned to an existing workspace member.
-     *
-     * @param  array<string, int>  $projectIds
-     * @param  array<int, list<int>>  $taskIdsByProject
-     * @param  list<int>  $userIds
-     */
-    private function seedTimeEntry(array $projectIds, array $taskIdsByProject, array $userIds, int $daysAgo): void
-    {
-        $projectKey = fake()->randomElement(self::PROJECT_KEYS);
-        $projectId = (int) $projectIds[$projectKey];
-
-        $durationSeconds = fake()->numberBetween(30, 240) * 60;
-        $startedAt = now()->subDays($daysAgo)->setTime(fake()->numberBetween(9, 17), fake()->numberBetween(0, 55));
-
-        if ($startedAt->isFuture()) {
-            $startedAt = now()->subHours(fake()->numberBetween(1, 8));
-        }
-
-        $candidateTaskIds = $taskIdsByProject[$projectId] ?? [];
-
-        TimeEntry::factory()->state([
-            'user_id' => fake()->randomElement($userIds),
-            'project_id' => $projectId,
-            'task_id' => $candidateTaskIds !== [] && fake()->boolean(60) ? fake()->randomElement($candidateTaskIds) : null,
-            'description' => fake()->sentence(4),
-            'started_at' => $startedAt,
-            'ended_at' => $startedAt->copy()->addSeconds($durationSeconds),
-            'duration_seconds' => $durationSeconds,
-            'is_billable' => fake()->boolean(75),
-            'invoice_id' => null,
-        ])->create();
     }
 }

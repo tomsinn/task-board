@@ -179,7 +179,7 @@ class InvoiceSeeder extends Seeder
         $statuses = InvoiceStatus::cases();
         $status = $statuses[$sequence % count($statuses)];
 
-        $issueDate = now()->subDays(fake()->numberBetween(1, 60))->toDateString();
+        $issueDate = now()->subDays(fake()->numberBetween(1, 45))->toDateString();
         $dueDate = Carbon::parse($issueDate)->addDays(30)->toDateString();
         $taxRateBps = fake()->randomElement([0, 500, 1000, 2000]);
 
@@ -194,7 +194,7 @@ class InvoiceSeeder extends Seeder
             $amountCents = intdiv($minutes * $workspace['unit_rate_cents'], 60);
 
             $entries[] = [
-                'started_at' => $this->randomWorkdayTimeAfter($issueDate),
+                'started_at' => $this->randomWorkdayTimeBefore($issueDate),
                 'duration_seconds' => $durationSeconds,
                 'amount_cents' => $amountCents,
             ];
@@ -280,19 +280,15 @@ class InvoiceSeeder extends Seeder
     }
 
     /**
-     * Pick a random workday time after the given issue date, clamped to now.
+     * Pick a random workday time in the days leading up to the given issue
+     * date. The issue date is always at least one day in the past, so the
+     * returned timestamp is guaranteed to be in the past as well.
      */
-    private function randomWorkdayTimeAfter(string $issueDate): CarbonInterface
+    private function randomWorkdayTimeBefore(string $issueDate): CarbonInterface
     {
-        $occurredAt = Carbon::parse($issueDate)
-            ->addHours(fake()->numberBetween(1, 96))
+        return Carbon::parse($issueDate)
+            ->subDays(fake()->numberBetween(1, 21))
             ->setTime(fake()->numberBetween(9, 17), fake()->numberBetween(0, 59));
-
-        if ($occurredAt->isFuture()) {
-            $occurredAt = now()->subHours(fake()->numberBetween(1, 12));
-        }
-
-        return $occurredAt;
     }
 
     /**
