@@ -1,6 +1,6 @@
 import { Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { ClientFormDialog } from '@/components/invoicing/client-form-dialog';
 import { ClientsPanel } from '@/components/invoicing/clients-panel';
 import { GenerateInvoiceDialog } from '@/components/invoicing/generate-invoice-dialog';
@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/select';
 import { useInvoicingFilter } from '@/hooks/use-invoicing-filter';
 import { usePermission } from '@/hooks/use-permission';
+import { formatWeekRange } from '@/lib/time-tracking';
 import invoicesRoutes from '@/routes/invoices';
 import type { PageProps } from '@/types';
 import type {
@@ -35,10 +36,18 @@ const STATUS_OPTIONS: { value: InvoiceStatus; label: string }[] = [
 ];
 
 export default function Invoices() {
-    const { clients, projects, unbilled_entries, unbilled_totals, invoices } =
-        usePage<InvoicingIndexProps>().props;
+    const {
+        clients,
+        projects,
+        unbilled_entries,
+        unbilled_totals,
+        invoices,
+        week_start,
+        week_end,
+    } = usePage<InvoicingIndexProps>().props;
     const { teams } = usePage<PageProps>().props;
-    const { status, setStatus } = useInvoicingFilter();
+    const { status, setStatus, shiftWeek, toggleCurrentWeek } =
+        useInvoicingFilter();
     const { can } = usePermission();
     const [generateOpen, setGenerateOpen] = useState(false);
     const [clientDialogOpen, setClientDialogOpen] = useState(false);
@@ -65,10 +74,39 @@ export default function Invoices() {
                     <div>
                         <h1 className="text-xl font-semibold">Invoices</h1>
                         <p className="text-sm text-muted-foreground">
-                            Bill unbilled time to your clients.
+                            {week_start !== null && week_end !== null
+                                ? formatWeekRange(week_start, week_end)
+                                : 'Bill unbilled time to your clients.'}
                         </p>
                     </div>
                     <div className="flex items-end gap-3">
+                        <div className="flex items-center gap-2">
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={() => shiftWeek(-7)}
+                                aria-label="Previous week"
+                            >
+                                <ChevronLeft className="size-4" />
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={() => shiftWeek(7)}
+                                aria-label="Next week"
+                            >
+                                <ChevronRight className="size-4" />
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={toggleCurrentWeek}
+                            >
+                                {week_start !== null
+                                    ? 'All weeks'
+                                    : 'This week'}
+                            </Button>
+                        </div>
                         <div className="grid w-40 gap-1.5">
                             <Label htmlFor="filter-status">Status</Label>
                             <Select

@@ -144,6 +144,8 @@ export type InvoicingIndexProps = PageProps & {
     unbilled_entries: UnbilledTimeEntry[];
     unbilled_totals: InvoicingSummary;
     invoices: Invoice[];
+    week_start: string | null;
+    week_end: string | null;
     filters: InvoicingFilters;
 };
 

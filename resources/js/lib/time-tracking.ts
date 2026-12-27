@@ -146,6 +146,18 @@ export function shiftWeekStart(weekStartIso: string, days: number): string {
 }
 
 /**
+ * Compute the Monday of the current week as a YYYY-MM-DD date key,
+ * mirroring the server-side start-of-week convention.
+ */
+export function currentWeekStart(): string {
+    const today = new Date();
+    const daysFromMonday = (today.getDay() + 6) % 7;
+    today.setDate(today.getDate() - daysFromMonday);
+
+    return toLocalDateKey(today);
+}
+
+/**
  * Format a week range for the page header, e.g. "Dec 8 – Dec 14, 2026".
  */
 export function formatWeekRange(
