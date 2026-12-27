@@ -11,6 +11,7 @@ use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\TimeEntry;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -25,15 +26,20 @@ final class BuildInvoicingPropsAction
      *     unbilled_entries: array<int, array<string, mixed>>,
      *     unbilled_totals: array{minutes: int, estimated_amount_cents: int},
      *     invoices: array<int, array<string, mixed>>,
+     *     week_start: string|null,
+     *     week_end: string|null,
      *     filters: array{team_id: int|null, status: string|null},
      * }
      */
-    public function execute(User $user, ?int $teamId = null, ?string $status = null): array
+    public function execute(User $user, ?int $teamId = null, ?string $status = null, ?string $week = null): array
     {
+        $weekStart = $week !== null ? CarbonImmutable::parse($week)->startOfWeek() : null;
+        $weekEnd = $weekStart?->endOfWeek();
+
         $clients = $this->visibleClients($user, $teamId);
         $projects = $this->visibleProjects($user, $teamId);
         $unbilledEntries = $this->unbilledEntries($user, $teamId);
-        $invoices = $this->visibleInvoices($user, $teamId, $status);
+        $invoices = $this->visibleInvoices($user, $teamId, $status, $weekStart, $weekEnd);
 
         return [
             'clients' => ClientResource::collection($clients)->resolve(),
@@ -44,6 +50,8 @@ final class BuildInvoicingPropsAction
                 ->all(),
             'unbilled_totals' => $this->buildUnbilledTotals($unbilledEntries),
             'invoices' => InvoiceResource::collection($invoices)->resolve(),
+            'week_start' => $weekStart?->toDateString(),
+            'week_end' => $weekEnd?->toDateString(),
             'filters' => [
                 'team_id' => $teamId,
                 'status' => $status,
@@ -99,17 +107,19 @@ final class BuildInvoicingPropsAction
 
     /**
      * Fetch the invoices visible to the user, optionally filtered by
-     * team and status.
+     * team, status, and issue date week.
      *
      * @return Collection<int, Invoice>
      */
-    private function visibleInvoices(User $user, ?int $teamId, ?string $status): Collection
+    private function visibleInvoices(User $user, ?int $teamId, ?string $status, ?CarbonImmutable $weekStart, ?CarbonImmutable $weekEnd): Collection
     {
         return Invoice::query()
             ->with(['client:id,name', 'project:id,name,key', 'items', 'createdBy:id,name'])
             ->visibleTo($user)
             ->when($teamId !== null, fn (Builder $query): Builder => $query->where('team_id', $teamId))
             ->when($status !== null, fn (Builder $query): Builder => $query->where('status', $status))
+            ->when($weekStart !== null && $weekEnd !== null, fn (Builder $query): Builder => $query
+                ->whereBetween('issue_date', [$weekStart->toDateString(), $weekEnd->toDateString()]))
             ->orderByDesc('id')
             ->get();
     }

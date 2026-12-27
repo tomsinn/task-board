@@ -11,6 +11,7 @@ use App\Models\Project;
 use App\Models\Team;
 use App\Models\TimeEntry;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -323,6 +324,40 @@ test('the invoicing index rejects invalid filters', function (): void {
 
     $this->actingAs($user)->get(route('invoices.index', ['team_id' => 999999]))
         ->assertSessionHasErrors('team_id');
+
+    $this->actingAs($user)->get(route('invoices.index', ['week' => 'not-a-date']))
+        ->assertSessionHasErrors('week');
+});
+
+test('the invoicing index filters invoices by issue date week', function (): void {
+    $user = createUserWithRole('editor');
+    $context = invoicingTeamContext($user);
+
+    $weekStart = CarbonImmutable::parse('2026-12-10')->startOfWeek();
+
+    $inWeek = Invoice::factory()->create([
+        'team_id' => $context['team']->getKey(),
+        'issue_date' => '2026-12-10',
+    ]);
+    Invoice::factory()->create([
+        'team_id' => $context['team']->getKey(),
+        'issue_date' => '2026-12-21',
+    ]);
+
+    $this->actingAs($user)->get(route('invoices.index', ['week' => '2026-12-10']))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('invoices/index', false)
+            ->has('invoices', 1)
+            ->where('invoices.0.id', $inWeek->getKey())
+            ->where('week_start', $weekStart->toDateString())
+            ->where('week_end', $weekStart->endOfWeek()->toDateString()));
+
+    $this->actingAs($user)->get(route('invoices.index'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('invoices/index', false)
+            ->has('invoices', 2)
+            ->where('week_start', null)
+            ->where('week_end', null));
 });
 
 test('the invoice number generator pads sequences to four digits', function (): void {

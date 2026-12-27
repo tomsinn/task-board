@@ -45,6 +45,7 @@ class InvoiceController extends Controller
                 $request->user(),
                 isset($validated['team_id']) ? (int) $validated['team_id'] : null,
                 isset($validated['status']) ? (string) $validated['status'] : null,
+                isset($validated['week']) ? (string) $validated['week'] : null,
             ),
         );
     }

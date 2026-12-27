@@ -24,6 +24,7 @@ class InvoicesIndexRequest extends FormRequest
                 fn (InvoiceStatus $case): string => $case->value,
                 InvoiceStatus::cases(),
             ))],
+            'week' => ['nullable', 'date'],
         ];
     }
 }
