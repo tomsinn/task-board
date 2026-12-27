@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import WikiPageController from '@/actions/App/Http/Controllers/WikiPageController';
 import {
     defaultWikiFormValues,
@@ -10,6 +10,7 @@ import type { WikiPage, WikiPageFormValues } from '@/types/wiki';
 
 export type UseWikiPageEditorReturn = {
     isEditing: boolean;
+    isDirty: boolean;
     editingPage: WikiPage | null;
     values: WikiPageFormValues;
     errors: Partial<Record<keyof WikiPageFormValues, string>>;
@@ -61,6 +62,22 @@ export function useWikiPageEditor(): UseWikiPageEditorReturn {
         setErrors({});
     }, []);
 
+    const isDirty = useMemo((): boolean => {
+        if (editingPage === null) {
+            return false;
+        }
+
+        const initial = wikiPageToFormValues(editingPage);
+
+        return (
+            values.title !== initial.title ||
+            values.parent_id !== initial.parent_id ||
+            values.icon !== initial.icon ||
+            values.content !== initial.content ||
+            values.is_pinned !== initial.is_pinned
+        );
+    }, [editingPage, values]);
+
     const canSubmit = values.title.trim() !== '';
 
     const submitUpdate = useCallback(
@@ -97,6 +114,7 @@ export function useWikiPageEditor(): UseWikiPageEditorReturn {
 
     return {
         isEditing: editingPage !== null,
+        isDirty,
         editingPage,
         values,
         errors,

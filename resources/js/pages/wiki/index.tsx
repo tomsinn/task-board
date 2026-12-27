@@ -32,8 +32,50 @@ export default function WikiIndex() {
     const canEditWiki = can('wiki.update');
     const canDeleteWiki = can('wiki.delete');
 
-    const openCreate = (parentId: number | null): void =>
+    const confirmDiscardEdits = (): boolean => {
+        if (!editor.isEditing) {
+            return true;
+        }
+
+        if (
+            editor.isDirty &&
+            !window.confirm('Discard your unsaved changes to this wiki page?')
+        ) {
+            return false;
+        }
+
+        editor.cancelEditing();
+
+        return true;
+    };
+
+    const handleSelectTeam = (teamId: number): void => {
+        if (teamId === activeTeamId || !confirmDiscardEdits()) {
+            return;
+        }
+
+        selectTeam(teamId);
+    };
+
+    const handleSelectPage = (page: Pick<WikiPage, 'id' | 'slug'>): void => {
+        if (page.id === activePage?.id && !editor.isEditing) {
+            return;
+        }
+
+        if (!confirmDiscardEdits()) {
+            return;
+        }
+
+        selectPage(page);
+    };
+
+    const openCreate = (parentId: number | null): void => {
+        if (!confirmDiscardEdits()) {
+            return;
+        }
+
         setCreate({ open: true, parentId });
+    };
 
     const handleEdit = (page: WikiPage): void => {
         if (!canEditWiki) {
@@ -47,6 +89,8 @@ export default function WikiIndex() {
         if (!canDeleteWiki) {
             return;
         }
+
+        editor.cancelEditing();
 
         router.delete(WikiPageController.destroy.url({ wikiPage: page.id }), {
             preserveScroll: true,
@@ -67,8 +111,8 @@ export default function WikiIndex() {
                     tree={tree}
                     activePageId={activePage?.id ?? null}
                     canCreate={canCreateWiki}
-                    onSelectTeam={selectTeam}
-                    onSelectPage={selectPage}
+                    onSelectTeam={handleSelectTeam}
+                    onSelectPage={handleSelectPage}
                     onCreate={() => openCreate(null)}
                 />
 
@@ -82,10 +126,10 @@ export default function WikiIndex() {
                             {teams.length === 0
                                 ? 'Join a team to start a knowledge base.'
                                 : activeTeamId === null
-                                  ? 'Select a team to view its wiki.'
-                                  : tree.length === 0
-                                    ? 'This team has no wiki pages yet. Create the first one.'
-                                    : 'Pick a page from the tree, or create a new one.'}
+                                    ? 'Select a team to view its wiki.'
+                                    : tree.length === 0
+                                        ? 'This team has no wiki pages yet. Create the first one.'
+                                        : 'Pick a page from the tree, or create a new one.'}
                         </p>
                         {canCreateWiki && tree.length === 0 && (
                             <Button onClick={() => openCreate(null)}>
@@ -94,8 +138,9 @@ export default function WikiIndex() {
                         )}
                     </div>
                 ) : editor.isEditing &&
-                  editor.editingPage !== null &&
-                  canEditWiki ? (
+                editor.editingPage !== null &&
+                editor.editingPage.id === activePage.id &&
+                canEditWiki ? (
                     <WikiPageEditor
                         page={editor.editingPage}
                         tree={tree}
@@ -113,7 +158,7 @@ export default function WikiIndex() {
                         tree={tree}
                         onEdit={() => handleEdit(activePage)}
                         onDelete={() => handleDelete(activePage)}
-                        onSelectPage={selectPage}
+                        onSelectPage={handleSelectPage}
                         onCreateSubpage={() => openCreate(activePage.id)}
                     />
                 )}
