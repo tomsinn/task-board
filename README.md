@@ -105,7 +105,12 @@ This codebase enforces strict separation of concerns across both backend and fro
 - **Workspace App:** `http://localhost`
 - **Filament Admin Panel:** `http://localhost/admin`
 - **Mailpit Web Inbox:** `http://localhost:8025` (captures queued invoice emails when running `./vendor/bin/sail artisan queue:work`)
-- **Seeded Users:** Check `database/seeders/DatabaseSeeder.php` for default admin and team member credentials created by `migrate:fresh --seed`.
+- **Seeded Demo Accounts** (password: `password` for all):
+  - `super@example.com` (`super-admin`)
+  - `admin@example.com` (`admin`)
+  - `editor@example.com` (`editor`)
+  - `member@example.com` (`member`)
+  - `viewer@example.com` (`viewer`, read-only)
 
 ---
 

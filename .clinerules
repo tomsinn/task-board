@@ -10,7 +10,7 @@
 # Domain Model & Relationships
 - **Core Entities:** `Team`, `Project`, `BoardColumn`, `Epic`, `Sprint`, `Task`, `TaskComment`, `TaskSubtask`, `TaskActivity`, `TimeEntry`, `WikiPage`, `Client`, `Invoice`, and `InvoiceItem` (using PHP Enums `SprintStatus`, `TaskPriority`, `TaskType`, and `InvoiceStatus` with strict typing).
 - **Roles, Permissions & Visibility:**
-  - Global Spatie roles (`super-admin`, `admin`, `editor`, `member`, `viewer`) seeded in `PermissionSeeder` and `RoleSeeder` (`teams => false`).
+  - Global Spatie roles (`super-admin`, `admin`, `editor`, `member`, `viewer`) seeded in `PermissionSeeder` and `RoleSeeder` (`teams => false`), with matching demo users (`super@example.com`, `admin@example.com`, `editor@example.com`, `member@example.com`, `viewer@example.com`) in `UserSeeder`.
   - Policies (`ProjectPolicy`, `TaskPolicy`, `TaskCommentPolicy`, `ClientPolicy`, `InvoicePolicy`, `WikiPagePolicy`, `TimeEntryPolicy`) use `App\Policies\Concerns\ChecksWorkspaceAccess` (`isAdmin()`, `isMemberOfTeam()`, `isMemberOfAnyTeam()`) combined with granular Spatie permissions (`tasks.*`, `board.manage`, `sprints.*`, `time-entries.*`, `wiki.*`, `clients.*`, `invoices.*`).
   - `Team` <-> `User` (`team_user` pivot) and `Team` <-> `Project` (`project_team` pivot).
   - `Project::visibleTo($user)`, `WikiPage::visibleTo($user)`, `Client::visibleTo($user)`, and `Invoice::visibleTo($user)` scope records to the user's `team_user` memberships (bypassed for `admin` and `super-admin`).
@@ -22,6 +22,9 @@
 - **Observers & Notifications:**
   - `Task` uses `#[ObservedBy([TaskObserver::class])]` to record `TaskActivity` audit entries (`RecordTaskCreatedAction`, `RecordTaskUpdatedAction`) and dispatch database notifications (`TaskAssignedNotification`, `TaskCommentedNotification`).
   - Bulk query updates (`->update()`, such as in `ReorderBoardTasksAction`, `DeleteBoardColumnAction`, or detaching `TimeEntry` rows on invoice void/delete) bypass Eloquent model events—explicitly invoke `RecordTaskColumnMovedAction` or `RecordTaskUpdatedAction` whenever bulk updates change tracked `Task` fields.
+- **Database Seeders:**
+  - Keep every seeder in `database/seeders/` (`UserSeeder`, `TeamSeeder`, `ProjectSeeder`, `ClientSeeder`, `EpicSeeder`, `TaskSeeder`, `SprintSeeder`, `TaskCollaborationSeeder`, `InvoiceSeeder`, `TimeEntrySeeder`, `WikiPageSeeder`) strictly idempotent so running `artisan db:seed` multiple times creates zero duplicates.
+  - Use `firstOrCreate` for deterministic anchor records and deterministic `fake()->seed(2026)` + count-threshold guards for bulk Faker volume.
 
 # Backend & Frontend Architecture Patterns
 - **Thin Controllers & Single-Responsibility Actions:** Keep controllers focused on HTTP authorization (`$this->authorize(...)`), `FormRequest` validation (`app/Http/Requests/<Domain>/*Request.php`), delegating domain logic/props assembly to `final` `app/Actions/<Domain>/*Action.php` classes exposing a single public `execute()` method (`BuildBoardPropsAction`, `BuildBacklogPropsAction`, `BuildDashboardPropsAction`, `BuildTimeTrackingPropsAction`, `BuildWikiPropsAction`, `BuildInvoicingPropsAction`, `SearchWorkspaceAction`, `RenderInvoicePdfAction`, `SendInvoiceEmailAction`, etc.), and returning `Inertia::render(...)`, PDF download responses, or `back()` / `to_route()`. Action classes must never accept `Illuminate\Http\Request` parameters—pass explicit typed scalars, arrays, or DTOs instead—and call `->resolve()` without `$request` on Resources.
@@ -40,6 +43,7 @@
   - Gate navigation items (`AppSidebar`) and UI actions (`can('...')`, `canManageOwned(...)`) using `usePermission()`, backed by server-side policies.
   - Reuse shared global UI (`GlobalTimerWidget`, `NotificationsBell`, `GlobalSearchDialog`, `ThemeToggle`) across `AppSidebarHeader` and `AppHeader`, and preserve `?task={id}` deep-link state in `useTaskDetail`.
   - Disable board drag-and-drop (`canDrag = false`) whenever quick filters or active-sprint filters are active so column position indices always match full-column server state.
+  - In inline editors (`useWikiPageEditor`), always reset edit state (confirming discard if `isDirty`) when navigating to another record or switching team scope.
 
 # Agent Workflow & Quality Gates
 1. **Explore & use Laravel Boost first:** Before writing migrations, queries, or routes, use `database-schema` to inspect live tables/columns, `list-routes` to check existing endpoints, and `search-docs` for Laravel 13 / Filament v5 / Inertia v3 APIs. Inspect `app/Filament`, `routes/web.php`, and `resources/js/` before creating files, and reuse existing shadcn/ui components without adding dependencies without approval.
@@ -47,9 +51,9 @@
 3. **Authorization & Queries:** Use Spatie Permission (`teams => false`—never use `setPermissionsTeamId()`; roles are global per user). Enforce project/team access in Laravel Policies via `ChecksWorkspaceAccess` and Eloquent relationships (`project_team` / `team_user`), and use `QueryBuilder::for(...)` for filtered/sorted index queries.
 4. **Tests:** Write tests using Pest v4 (`tests/Unit`, `tests/Feature`, `tests/Browser`)—use `seedWorkspacePermissions()` and `createUserWithRole()` from `tests/Pest.php` instead of duplicating role helpers. Chain multiple assertions in a single test using `->and(...)` instead of calling `expect()` multiple times or wrapping assertions in `array_map`.
 5. **Run project scripts before finishing:**
-   - Auto-format and run all PHP + JS/TS checks and Pest tests: `./vendor/bin/sail composer check:fix`
-   - Read-only CI check: `./vendor/bin/sail composer check`
-   - Format code: `./vendor/bin/sail composer lint` (Pint)
-   - Static analysis: `./vendor/bin/sail composer types:check` (Larastan/PHPStan)
-   - Run browser tests: `./vendor/bin/sail bin pest tests/Browser`
+  - Auto-format and run all PHP + JS/TS checks and Pest tests: `./vendor/bin/sail composer check:fix`
+  - Read-only CI check: `./vendor/bin/sail composer check`
+  - Format code: `./vendor/bin/sail composer lint` (Pint)
+  - Static analysis: `./vendor/bin/sail composer types:check` (Larastan/PHPStan)
+  - Run browser tests: `./vendor/bin/sail bin pest tests/Browser`
 6. **Stay concise:** Prefer targeted `replace_in_file` edits over rewriting entire files.
