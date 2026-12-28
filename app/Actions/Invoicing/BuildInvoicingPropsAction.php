@@ -218,6 +218,6 @@ final class BuildInvoicingPropsAction
             return 0;
         }
 
-        return (int) round(($minutes / 60) * $rate);
+        return (int) round($minutes / 60 * $rate);
     }
 }

@@ -215,7 +215,13 @@ class Project extends Model
     {
         $initials = '';
 
-        foreach (preg_split('/\s+/', trim($this->name)) ?: [] as $word) {
+        $words = preg_split('/\s+/', trim($this->name));
+
+        if ($words === false) {
+            $words = [];
+        }
+
+        foreach ($words as $word) {
             $initials .= strtoupper($word[0]);
 
             if (strlen($initials) >= 4) {

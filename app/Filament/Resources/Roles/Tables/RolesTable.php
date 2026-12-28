@@ -14,12 +14,8 @@ class RolesTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->columns([
-                //
-            ])
-            ->filters([
-                //
-            ])
+            ->columns([])
+            ->filters([])
             ->recordActions([
                 EditAction::make(),
             ])

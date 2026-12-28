@@ -160,10 +160,7 @@ final class BuildTimeTrackingPropsAction
             return Carbon::parse($weekStart)->startOfWeek();
         }
 
-        /** @var CarbonInterface $currentWeekStart */
-        $currentWeekStart = now()->startOfWeek();
-
-        return $currentWeekStart;
+        return now()->startOfWeek();
     }
 
     /**

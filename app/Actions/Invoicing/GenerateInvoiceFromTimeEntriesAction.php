@@ -190,6 +190,6 @@ final class GenerateInvoiceFromTimeEntriesAction
      */
     private function calculateAmountInCents(int $minutes, int $rate): int
     {
-        return (int) round(($minutes / 60) * $rate);
+        return (int) round($minutes / 60 * $rate);
     }
 }

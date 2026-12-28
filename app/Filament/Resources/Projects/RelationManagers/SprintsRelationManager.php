@@ -80,9 +80,7 @@ class SprintsRelationManager extends RelationManager
                     ->counts('tasks')
                     ->sortable(),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->headerActions([
                 CreateAction::make(),
             ])

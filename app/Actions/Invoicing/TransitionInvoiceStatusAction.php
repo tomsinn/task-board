@@ -12,8 +12,6 @@ final class TransitionInvoiceStatusAction
 {
     /**
      * Allowed status transitions.
-     *
-     * @var array<string, list<string>>
      */
     private const ALLOWED_TRANSITIONS = [
         InvoiceStatus::Draft->value => [InvoiceStatus::Sent->value, InvoiceStatus::Void->value],

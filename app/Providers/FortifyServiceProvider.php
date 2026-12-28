@@ -19,14 +19,6 @@ use Laravel\Fortify\Fortify;
 class FortifyServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
-
-    /**
      * Bootstrap any application services.
      */
     public function boot(): void
@@ -94,9 +86,10 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('passkeys', function (Request $request) {
-            return Limit::perMinute(10)->by(
-                ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
-            );
+            $credentialId = $request->input('credential.id');
+            $identifier = $credentialId ? (string) $credentialId : $request->session()->getId();
+
+            return Limit::perMinute(10)->by($identifier.'|'.$request->ip());
         });
     }
 }

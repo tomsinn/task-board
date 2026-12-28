@@ -20,10 +20,14 @@ class InvoicesIndexRequest extends FormRequest
     {
         return [
             'team_id' => ['nullable', 'integer', Rule::exists('teams', 'id')],
-            'status' => ['nullable', 'string', Rule::in(array_map(
-                fn (InvoiceStatus $case): string => $case->value,
-                InvoiceStatus::cases(),
-            ))],
+            'status' => [
+                'nullable',
+                'string',
+                Rule::in(array_map(
+                    fn (InvoiceStatus $case): string => $case->value,
+                    InvoiceStatus::cases(),
+                )),
+            ],
             'week' => ['nullable', 'date'],
         ];
     }

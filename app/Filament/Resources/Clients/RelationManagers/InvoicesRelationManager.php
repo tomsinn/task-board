@@ -94,9 +94,7 @@ class InvoicesRelationManager extends RelationManager
                     ->sortable()
                     ->toggleable(),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->headerActions([
                 CreateAction::make(),
             ])

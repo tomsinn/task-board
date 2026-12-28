@@ -75,9 +75,7 @@ class TasksRelationManager extends RelationManager
                     ->sortable()
                     ->toggleable(),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->headerActions([
                 CreateAction::make(),
                 AssociateAction::make(),

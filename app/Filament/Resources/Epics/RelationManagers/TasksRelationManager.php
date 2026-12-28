@@ -40,9 +40,7 @@ class TasksRelationManager extends RelationManager
                 TextColumn::make('title')
                     ->searchable(),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->headerActions([
                 CreateAction::make(),
                 AssociateAction::make(),

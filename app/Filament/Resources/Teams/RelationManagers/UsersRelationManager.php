@@ -40,9 +40,7 @@ class UsersRelationManager extends RelationManager
                 TextColumn::make('name')
                     ->searchable(),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->headerActions([
                 CreateAction::make(),
                 AttachAction::make(),

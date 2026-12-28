@@ -10,9 +10,9 @@ use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenTraits;
 use PhpCsFixer\Fixer\Basic\BracesPositionFixer;
 use PhpCsFixer\Fixer\Basic\SingleLineEmptyBodyFixer;
 use PhpCsFixer\Fixer\ClassNotation\OrderedClassElementsFixer;
+use PhpCsFixer\Fixer\Comment\NoEmptyCommentFixer;
 use PhpCsFixer\Fixer\Whitespace\ArrayIndentationFixer;
 use SlevomatCodingStandard\Sniffs\Commenting\DocCommentSpacingSniff;
-use SlevomatCodingStandard\Sniffs\Commenting\EmptyCommentSniff;
 use SlevomatCodingStandard\Sniffs\Commenting\UselessFunctionDocCommentSniff;
 use SlevomatCodingStandard\Sniffs\Functions\UnusedParameterSniff;
 use SlevomatCodingStandard\Sniffs\Namespaces\AlphabeticallySortedUsesSniff;
@@ -95,13 +95,13 @@ return [
         SingleLineEmptyBodyFixer::class,
         ArrayIndentationFixer::class,
         OrderedClassElementsFixer::class,
-        '\PHP_CodeSniffer\Standards\Generic\Sniffs\Files\LineLengthSniff',
-        '\PHP_CodeSniffer\Standards\Squiz\Sniffs\WhiteSpace\ObjectOperatorSpacingSniff',
-        '\PHP_CodeSniffer\Standards\Squiz\Sniffs\WhiteSpace\ScopeClosingBraceSniff',
+        'PHP_CodeSniffer\Standards\Generic\Sniffs\Files\LineLengthSniff',
+        'PHP_CodeSniffer\Standards\PEAR\Sniffs\WhiteSpace\ObjectOperatorIndentSniff',
+        'PHP_CodeSniffer\Standards\PEAR\Sniffs\WhiteSpace\ScopeClosingBraceSniff',
         DocCommentSpacingSniff::class,
 
         // Laravel boilerplate & framework interface signatures
-        EmptyCommentSniff::class,
+        NoEmptyCommentFixer::class,
         UnusedParameterSniff::class,
 
         // Codified Action convention (`final class *Action`)

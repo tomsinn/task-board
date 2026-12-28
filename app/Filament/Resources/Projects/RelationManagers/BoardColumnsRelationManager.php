@@ -86,9 +86,7 @@ class BoardColumnsRelationManager extends RelationManager
                     ->boolean()
                     ->sortable(),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->headerActions([
                 CreateAction::make(),
             ])

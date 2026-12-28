@@ -17,7 +17,7 @@ final class RecalculateInvoiceTotalsAction
     public function execute(Invoice $invoice): Invoice
     {
         $subtotal = (int) $invoice->items()->sum('amount_cents');
-        $tax = (int) round(($subtotal * (int) $invoice->tax_rate_bps) / 10_000);
+        $tax = (int) round($subtotal * (int) $invoice->tax_rate_bps / 10_000);
         $total = $subtotal + $tax;
 
         $invoice->forceFill([

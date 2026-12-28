@@ -28,11 +28,13 @@ final class RecordTaskColumnMovedAction
             'task_id' => $task->getKey(),
             'user_id' => $actorId,
             'action' => 'column_moved',
-            'changes' => [[
-                'field' => 'board_column_id',
-                'from' => $this->columnName($fromColumnId),
-                'to' => $this->columnName($toColumnId),
-            ]],
+            'changes' => [
+                [
+                    'field' => 'board_column_id',
+                    'from' => $this->columnName($fromColumnId),
+                    'to' => $this->columnName($toColumnId),
+                ],
+            ],
         ]);
     }
 }
