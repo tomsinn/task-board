@@ -7,8 +7,14 @@ use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenFinalClasses;
 use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenNormalClasses;
 use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenPrivateMethods;
 use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenTraits;
-use NunoMaduro\PhpInsights\Domain\Metrics\Architecture\Classes;
+use PhpCsFixer\Fixer\Basic\BracesPositionFixer;
+use PhpCsFixer\Fixer\Basic\SingleLineEmptyBodyFixer;
+use PhpCsFixer\Fixer\ClassNotation\OrderedClassElementsFixer;
+use PhpCsFixer\Fixer\Whitespace\ArrayIndentationFixer;
+use SlevomatCodingStandard\Sniffs\Commenting\DocCommentSpacingSniff;
+use SlevomatCodingStandard\Sniffs\Commenting\EmptyCommentSniff;
 use SlevomatCodingStandard\Sniffs\Commenting\UselessFunctionDocCommentSniff;
+use SlevomatCodingStandard\Sniffs\Functions\UnusedParameterSniff;
 use SlevomatCodingStandard\Sniffs\Namespaces\AlphabeticallySortedUsesSniff;
 use SlevomatCodingStandard\Sniffs\TypeHints\DeclareStrictTypesSniff;
 use SlevomatCodingStandard\Sniffs\TypeHints\DisallowMixedTypeHintSniff;
@@ -69,9 +75,7 @@ return [
     ],
 
     'add' => [
-        Classes::class => [
-            ForbiddenFinalClasses::class,
-        ],
+        //
     ],
 
     'remove' => [
@@ -85,6 +89,23 @@ return [
         PropertyTypeHintSniff::class,
         ReturnTypeHintSniff::class,
         UselessFunctionDocCommentSniff::class,
+
+        // Formatting & docblocks handled by Pint in `composer check:fix`
+        BracesPositionFixer::class,
+        SingleLineEmptyBodyFixer::class,
+        ArrayIndentationFixer::class,
+        OrderedClassElementsFixer::class,
+        '\PHP_CodeSniffer\Standards\Generic\Sniffs\Files\LineLengthSniff',
+        '\PHP_CodeSniffer\Standards\Squiz\Sniffs\WhiteSpace\ObjectOperatorSpacingSniff',
+        '\PHP_CodeSniffer\Standards\Squiz\Sniffs\WhiteSpace\ScopeClosingBraceSniff',
+        DocCommentSpacingSniff::class,
+
+        // Laravel boilerplate & framework interface signatures
+        EmptyCommentSniff::class,
+        UnusedParameterSniff::class,
+
+        // Codified Action convention (`final class *Action`)
+        ForbiddenFinalClasses::class,
     ],
 
     'config' => [
@@ -105,11 +126,11 @@ return [
     */
 
     'requirements' => [
-        // 'min-quality' => 0,
-        // 'min-complexity' => 0,
-        // 'min-architecture' => 0,
-        // 'min-style' => 0,
-        // 'disable-security-check' => false,
+        'min-quality' => 90,
+        'min-complexity' => 90,
+        'min-architecture' => 85,
+        'min-style' => 95,
+        'disable-security-check' => false,
     ],
 
     /*

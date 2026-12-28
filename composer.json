@@ -86,6 +86,7 @@
             "npm run check:fix",
             "npm run types:check",
             "@types:check",
+            "@php artisan insights --no-interaction",
             "@php artisan test"
         ],
         "post-autoload-dump": [
