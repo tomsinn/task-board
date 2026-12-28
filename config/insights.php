@@ -15,6 +15,7 @@ use PhpCsFixer\Fixer\Comment\NoEmptyCommentFixer;
 use PhpCsFixer\Fixer\Whitespace\ArrayIndentationFixer;
 use SlevomatCodingStandard\Sniffs\Commenting\DocCommentSpacingSniff;
 use SlevomatCodingStandard\Sniffs\Commenting\UselessFunctionDocCommentSniff;
+use SlevomatCodingStandard\Sniffs\Functions\FunctionLengthSniff;
 use SlevomatCodingStandard\Sniffs\Functions\UnusedParameterSniff;
 use SlevomatCodingStandard\Sniffs\Namespaces\AlphabeticallySortedUsesSniff;
 use SlevomatCodingStandard\Sniffs\TypeHints\DeclareStrictTypesSniff;
@@ -96,9 +97,10 @@ return [
         SingleLineEmptyBodyFixer::class,
         ArrayIndentationFixer::class,
         OrderedClassElementsFixer::class,
-        'PHP_CodeSniffer\Standards\Generic\Sniffs\Files\LineLengthSniff',
-        'PHP_CodeSniffer\Standards\PEAR\Sniffs\WhiteSpace\ObjectOperatorIndentSniff',
-        'PHP_CodeSniffer\Standards\PEAR\Sniffs\WhiteSpace\ScopeClosingBraceSniff',
+        '\PHP_CodeSniffer\Standards\Generic\Sniffs\Files\LineLengthSniff',
+        '\PHP_CodeSniffer\Standards\PEAR\Sniffs\WhiteSpace\ObjectOperatorIndentSniff',
+        '\PHP_CodeSniffer\Standards\PEAR\Sniffs\WhiteSpace\ScopeClosingBraceSniff',
+        '\PHP_CodeSniffer\Standards\PSR2\Sniffs\Methods\MethodArgumentSpaceSniff',
         DocCommentSpacingSniff::class,
 
         // Laravel boilerplate & framework interface signatures
@@ -115,6 +117,9 @@ return [
         ],
         CyclomaticComplexityIsHigh::class => [
             'maxComplexity' => 15,
+        ],
+        FunctionLengthSniff::class => [
+            'maxLinesLength' => 45,
         ],
     ],
 
