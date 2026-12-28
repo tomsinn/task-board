@@ -213,6 +213,14 @@ class Project extends Model
      */
     public function generateUniqueKey(): string
     {
+        return $this->uniqueKey($this->initialsFromName());
+    }
+
+    /**
+     * Derive the uppercase letter initials from the project name.
+     */
+    private function initialsFromName(): string
+    {
         $initials = '';
 
         $words = preg_split('/\s+/', trim($this->name));
@@ -234,6 +242,14 @@ class Project extends Model
             $initials = substr($initials.$letters, 0, 4);
         }
 
+        return $initials;
+    }
+
+    /**
+     * Ensure the given key does not collide with any other project key.
+     */
+    private function uniqueKey(string $initials): string
+    {
         $key = $initials;
 
         while (static::query()

@@ -24,8 +24,24 @@ class MoneyField
             ->numeric()
             ->step('0.01')
             ->minValue(0)
-            ->formatStateUsing(fn (?int $state): ?string => $state !== null ? number_format($state / 100, 2, '.', '') : null)
-            ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) round(((float) $state) * 100) : ($nullable ? null : 0));
+            ->formatStateUsing(fn (?int $state): ?string => self::formatCents($state))
+            ->dehydrateStateUsing(fn (mixed $state): ?int => self::dehydrateCents($state, $nullable));
+    }
+
+    /**
+     * Format stored cents as a dollar string for display.
+     */
+    private static function formatCents(?int $state): ?string
+    {
+        return $state !== null ? number_format($state / 100, 2, '.', '') : null;
+    }
+
+    /**
+     * Dehydrate a dollar string back to integer cents.
+     */
+    private static function dehydrateCents(mixed $state, bool $nullable): ?int
+    {
+        return filled($state) ? (int) round(((float) $state) * 100) : ($nullable ? null : 0);
     }
 
     /**

@@ -168,12 +168,12 @@ final class BuildBoardPropsAction
         $isMember = $isAdmin || $project->hasMember($user);
 
         $canCreateTask = $user->can('create', [Task::class, $project]);
-        $canUpdateTask = $isAdmin || ($user->can('tasks.update') && $isMember);
-        $canDeleteTask = $isAdmin || ($user->can('tasks.delete') && $isMember);
+        $canUpdateTask = $this->memberCan($user, 'tasks.update', $isAdmin, $isMember);
+        $canDeleteTask = $this->memberCan($user, 'tasks.delete', $isAdmin, $isMember);
         $canManageBoard = $user->can('updateBoard', $project);
 
         return [
-            'canEdit' => $canCreateTask || $canUpdateTask || $canDeleteTask || $canManageBoard,
+            'canEdit' => $this->canEditBoard($canCreateTask, $canUpdateTask, $canDeleteTask, $canManageBoard),
             'can' => [
                 'createTask' => $canCreateTask,
                 'updateTask' => $canUpdateTask,
@@ -181,6 +181,22 @@ final class BuildBoardPropsAction
                 'manageBoard' => $canManageBoard,
             ],
         ];
+    }
+
+    /**
+     * Check a task permission gated by team membership.
+     */
+    private function memberCan(User $user, string $permission, bool $isAdmin, bool $isMember): bool
+    {
+        return $isAdmin || ($user->can($permission) && $isMember);
+    }
+
+    /**
+     * Whether any board ability is granted.
+     */
+    private function canEditBoard(bool $canCreateTask, bool $canUpdateTask, bool $canDeleteTask, bool $canManageBoard): bool
+    {
+        return $canCreateTask || $canUpdateTask || $canDeleteTask || $canManageBoard;
     }
 
     /**

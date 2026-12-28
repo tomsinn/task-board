@@ -218,15 +218,29 @@ final class BuildWikiPropsAction
      */
     private function resolveActivePage(Collection $pages, ?string $pageParam): ?WikiPage
     {
-        if ($pageParam !== null && $pageParam !== '') {
-            $matched = $pages->first(fn (WikiPage $page): bool => $page->slug === $pageParam
-                || (is_numeric($pageParam) && (int) $page->getKey() === (int) $pageParam));
+        $matched = $pageParam !== null && $pageParam !== ''
+            ? $pages->first(fn (WikiPage $page): bool => $this->pageMatchesParam($page, $pageParam))
+            : null;
 
-            if ($matched !== null) {
-                return $matched;
-            }
-        }
+        return $matched ?? $this->fallbackActivePage($pages);
+    }
 
+    /**
+     * Check whether a page matches the requested slug or numeric id param.
+     */
+    private function pageMatchesParam(WikiPage $page, string $pageParam): bool
+    {
+        return $page->slug === $pageParam
+            || (is_numeric($pageParam) && (int) $page->getKey() === (int) $pageParam);
+    }
+
+    /**
+     * Fall back to the first pinned page, or the first root page.
+     *
+     * @param  Collection<int, WikiPage>  $pages
+     */
+    private function fallbackActivePage(Collection $pages): ?WikiPage
+    {
         return $pages->firstWhere('is_pinned', true)
             ?? $pages->first(fn (WikiPage $page): bool => $page->parent_id === null);
     }

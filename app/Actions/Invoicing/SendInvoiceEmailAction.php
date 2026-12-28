@@ -26,10 +26,24 @@ final class SendInvoiceEmailAction
     {
         $invoice->loadMissing('client');
 
+        $recipient = $this->resolveRecipient($invoice, $customEmail);
+        $message = trim((string) $customMessage);
+
+        Mail::to($recipient)->queue(new InvoiceMail($invoice, $message === '' ? null : $message));
+
+        $this->advanceDraftInvoice($invoice);
+    }
+
+    /**
+     * Resolve the recipient address, preferring a custom override and
+     * falling back to the client email on file.
+     *
+     * @throws ValidationException when no recipient address can be resolved.
+     */
+    private function resolveRecipient(Invoice $invoice, ?string $customEmail): string
+    {
         $custom = $customEmail !== null ? trim($customEmail) : '';
-        $recipient = $custom !== ''
-            ? $custom
-            : trim((string) ($invoice->client->email ?? ''));
+        $recipient = $custom !== '' ? $custom : trim((string) ($invoice->client->email ?? ''));
 
         if ($recipient === '') {
             throw ValidationException::withMessages([
@@ -37,10 +51,14 @@ final class SendInvoiceEmailAction
             ]);
         }
 
-        $message = $customMessage !== null ? trim($customMessage) : '';
+        return $recipient;
+    }
 
-        Mail::to($recipient)->queue(new InvoiceMail($invoice, $message !== '' ? $message : null));
-
+    /**
+     * Move draft invoices into the sent state after queuing the email.
+     */
+    private function advanceDraftInvoice(Invoice $invoice): void
+    {
         if ($invoice->status === InvoiceStatus::Draft) {
             $this->transitionInvoiceStatus->execute($invoice, InvoiceStatus::Sent);
         }
