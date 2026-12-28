@@ -11,6 +11,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Stringable;
 
 class UpdateWikiPageRequest extends FormRequest
 {
@@ -45,38 +46,50 @@ class UpdateWikiPageRequest extends FormRequest
                     }
                 },
             ],
-            'parent_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('wiki_pages', 'id'),
-                function (string $attribute, mixed $value, Closure $fail): void {
-                    $page = $this->wikiPage();
-
-                    if ($value === null || $page === null) {
-                        return;
-                    }
-
-                    $parent = WikiPage::query()->whereKey((int) $value)->first();
-
-                    if ($parent === null) {
-                        return;
-                    }
-
-                    if ((int) $parent->team_id !== (int) $page->team_id) {
-                        $fail('The selected parent page does not belong to the page team.');
-
-                        return;
-                    }
-
-                    if ($this->isSelfOrDescendant($parent, $page)) {
-                        $fail('The selected parent page cannot be the page itself or one of its descendants.');
-                    }
-                },
-            ],
+            'parent_id' => $this->parentRules(),
             'title' => ['required', 'string', 'max:200'],
             'content' => ['nullable', 'string'],
             'icon' => ['nullable', 'string', 'max:16'],
             'is_pinned' => ['boolean'],
+        ];
+    }
+
+    /**
+     * Build the validation rules for the optional parent page assignment.
+     *
+     * The parent must belong to the page team and must not introduce a cycle.
+     *
+     * @return array<int, ValidationRule|Stringable|Closure|string>
+     */
+    private function parentRules(): array
+    {
+        return [
+            'nullable',
+            'integer',
+            Rule::exists('wiki_pages', 'id'),
+            function (string $attribute, mixed $value, Closure $fail): void {
+                $page = $this->wikiPage();
+
+                if ($value === null || $page === null) {
+                    return;
+                }
+
+                $parent = WikiPage::query()->whereKey((int) $value)->first();
+
+                if ($parent === null) {
+                    return;
+                }
+
+                if ((int) $parent->team_id !== (int) $page->team_id) {
+                    $fail('The selected parent page does not belong to the page team.');
+
+                    return;
+                }
+
+                if ($this->isSelfOrDescendant($parent, $page)) {
+                    $fail('The selected parent page cannot be the page itself or one of its descendants.');
+                }
+            },
         ];
     }
 

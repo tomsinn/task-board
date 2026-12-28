@@ -42,21 +42,7 @@ final class BuildBacklogPropsAction
         $projectsList = $this->projectOptions($visibleProjects);
 
         if ($project === null) {
-            return [
-                'projects' => $projectsList,
-                'currentProject' => null,
-                'activeSprint' => null,
-                'planningSprints' => [],
-                'backlogTasks' => [],
-                'columns' => [],
-                'epics' => [],
-                'members' => [],
-                'canEdit' => false,
-                'can' => [
-                    'createSprint' => false,
-                    'manageSprints' => false,
-                ],
-            ];
+            return $this->noProjectProps($projectsList);
         }
 
         $project->loadMissing([
@@ -92,6 +78,45 @@ final class BuildBacklogPropsAction
             'epics' => $this->epicOptions($project),
             'members' => $this->extractMembers($project),
             ...$this->permissions($user, $project),
+        ];
+    }
+
+    /**
+     * Build the empty backlog props returned when no project is selected.
+     *
+     * @param  array<int, array{id: int, name: string, key: string}>  $projectsList
+     * @return array{
+     *     projects: array<int, array{id: int, name: string, key: string}>,
+     *     currentProject: null,
+     *     activeSprint: null,
+     *     planningSprints: array<int, array<string, mixed>>,
+     *     backlogTasks: array<int, array<string, mixed>>,
+     *     columns: array<int, array<string, mixed>>,
+     *     epics: array<int, array{id: int, name: string}>,
+     *     members: array<int, array{id: int, name: string}>,
+     *     canEdit: bool,
+     *     can: array{
+     *         createSprint: bool,
+     *         manageSprints: bool,
+     *     },
+     * }
+     */
+    private function noProjectProps(array $projectsList): array
+    {
+        return [
+            'projects' => $projectsList,
+            'currentProject' => null,
+            'activeSprint' => null,
+            'planningSprints' => [],
+            'backlogTasks' => [],
+            'columns' => [],
+            'epics' => [],
+            'members' => [],
+            'canEdit' => false,
+            'can' => [
+                'createSprint' => false,
+                'manageSprints' => false,
+            ],
         ];
     }
 

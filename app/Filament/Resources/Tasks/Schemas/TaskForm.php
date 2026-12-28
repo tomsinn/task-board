@@ -13,6 +13,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -30,94 +31,128 @@ class TaskForm
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        Select::make('project_id')
-                            ->relationship('project', 'name')
-                            ->required()
-                            ->searchable()
-                            ->preload()
-                            ->live()
-                            ->afterStateUpdated(function (Set $set): void {
-                                $set('epic_id', null);
-                                $set('team_id', null);
-                                $set('board_column_id', null);
-                            }),
-
-                        Select::make('epic_id')
-                            ->label('Epic')
-                            ->options(fn (Get $get): array => filled($get('project_id'))
-                                ? Epic::query()
-                                    ->where('project_id', $get('project_id'))
-                                    ->pluck('name', 'id')
-                                    ->all()
-                                : [])
-                            ->searchable()
-                            ->placeholder('None'),
-
-                        Select::make('team_id')
-                            ->label('Team')
-                            ->options(fn (Get $get): array => filled($get('project_id'))
-                                ? Team::query()
-                                    ->whereHas('projects', fn (Builder $query): Builder => $query->whereKey($get('project_id')))
-                                    ->pluck('name', 'id')
-                                    ->all()
-                                : [])
-                            ->searchable()
-                            ->placeholder('None'),
-
-                        Select::make('assignee_id')
-                            ->label('Assignee')
-                            ->relationship('assignee', 'name')
-                            ->searchable()
-                            ->preload()
-                            ->placeholder('Unassigned'),
-
-                        Select::make('reporter_id')
-                            ->label('Reporter')
-                            ->relationship('reporter', 'name')
-                            ->default(fn (): ?int => Auth::id() === null ? null : (int) Auth::id())
-                            ->searchable()
-                            ->preload()
-                            ->placeholder('Unassigned'),
-
-                        Select::make('board_column_id')
-                            ->label('Board Column')
-                            ->options(fn (Get $get): array => filled($get('project_id'))
-                                ? BoardColumn::query()
-                                    ->where('project_id', $get('project_id'))
-                                    ->orderBy('position')
-                                    ->pluck('name', 'id')
-                                    ->all()
-                                : [])
-                            ->required()
-                            ->searchable()
-                            ->placeholder('Select a column'),
-
-                        Select::make('priority')
-                            ->options(fn (): array => collect(TaskPriority::cases())
-                                ->mapWithKeys(fn (TaskPriority $case): array => [$case->value => $case->label()])
-                                ->all())
-                            ->required()
-                            ->default(TaskPriority::Medium->value),
-
-                        Select::make('type')
-                            ->options(fn (): array => collect(TaskType::cases())
-                                ->mapWithKeys(fn (TaskType $case): array => [$case->value => $case->getLabel()])
-                                ->all())
-                            ->required()
-                            ->default(TaskType::Task->value),
-
-                        DatePicker::make('due_date')
-                            ->native(false),
-
-                        TextInput::make('title')
-                            ->required()
-                            ->maxLength(255)
-                            ->columnSpanFull(),
-
-                        Textarea::make('description')
-                            ->rows(4)
-                            ->columnSpanFull(),
+                        ...self::projectFields(),
+                        ...self::assignmentFields(),
+                        ...self::taskFields(),
                     ]),
             ]);
+    }
+
+    /**
+     * Project-scoped relation selects: project, epic, and team.
+     *
+     * @return array<int, Component>
+     */
+    private static function projectFields(): array
+    {
+        return [
+            Select::make('project_id')
+                ->relationship('project', 'name')
+                ->required()
+                ->searchable()
+                ->preload()
+                ->live()
+                ->afterStateUpdated(function (Set $set): void {
+                    $set('epic_id', null);
+                    $set('team_id', null);
+                    $set('board_column_id', null);
+                }),
+
+            Select::make('epic_id')
+                ->label('Epic')
+                ->options(fn (Get $get): array => filled($get('project_id'))
+                    ? Epic::query()
+                        ->where('project_id', $get('project_id'))
+                        ->pluck('name', 'id')
+                        ->all()
+                    : [])
+                ->searchable()
+                ->placeholder('None'),
+
+            Select::make('team_id')
+                ->label('Team')
+                ->options(fn (Get $get): array => filled($get('project_id'))
+                    ? Team::query()
+                        ->whereHas('projects', fn (Builder $query): Builder => $query->whereKey($get('project_id')))
+                        ->pluck('name', 'id')
+                        ->all()
+                    : [])
+                ->searchable()
+                ->placeholder('None'),
+        ];
+    }
+
+    /**
+     * People and workflow selects: assignee, reporter, and board column.
+     *
+     * @return array<int, Component>
+     */
+    private static function assignmentFields(): array
+    {
+        return [
+            Select::make('assignee_id')
+                ->label('Assignee')
+                ->relationship('assignee', 'name')
+                ->searchable()
+                ->preload()
+                ->placeholder('Unassigned'),
+
+            Select::make('reporter_id')
+                ->label('Reporter')
+                ->relationship('reporter', 'name')
+                ->default(fn (): ?int => Auth::id() === null ? null : (int) Auth::id())
+                ->searchable()
+                ->preload()
+                ->placeholder('Unassigned'),
+
+            Select::make('board_column_id')
+                ->label('Board Column')
+                ->options(fn (Get $get): array => filled($get('project_id'))
+                    ? BoardColumn::query()
+                        ->where('project_id', $get('project_id'))
+                        ->orderBy('position')
+                        ->pluck('name', 'id')
+                        ->all()
+                    : [])
+                ->required()
+                ->searchable()
+                ->placeholder('Select a column'),
+        ];
+    }
+
+    /**
+     * Core task attributes: priority, type, due date, title, and description.
+     *
+     * @return array<int, Component>
+     */
+    private static function taskFields(): array
+    {
+        return [
+            Select::make('priority')
+                ->options(fn (): array => collect(TaskPriority::cases())
+                    ->mapWithKeys(fn (TaskPriority $case): array => [$case->value => $case->label()])
+                    ->all())
+                ->required()
+                ->default(TaskPriority::Medium->value),
+
+            Select::make('type')
+                ->options(fn (): array => collect(TaskType::cases())
+                    ->mapWithKeys(fn (TaskType $case): array => [$case->value => $case->getLabel()])
+                    ->all())
+                ->required()
+                ->default(TaskType::Task->value),
+
+            DatePicker::make('due_date')
+                ->native(false),
+
+            TextInput::make('title')
+                ->required()
+                ->maxLength(255)
+                ->columnSpanFull(),
+
+            Textarea::make('description')
+                ->rows(4)
+                ->columnSpanFull(),
+        ];
     }
 }

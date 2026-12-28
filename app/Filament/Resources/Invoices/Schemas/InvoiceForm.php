@@ -10,6 +10,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -23,68 +24,91 @@ class InvoiceForm
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        Select::make('team_id')
-                            ->relationship('team', 'name')
-                            ->required()
-                            ->searchable()
-                            ->preload(),
-
-                        Select::make('client_id')
-                            ->label('Client')
-                            ->relationship('client', 'name')
-                            ->required()
-                            ->searchable()
-                            ->preload(),
-
-                        Select::make('project_id')
-                            ->label('Project')
-                            ->relationship('project', 'name')
-                            ->searchable()
-                            ->preload()
-                            ->helperText('Optional.'),
-
-                        Select::make('created_by_id')
-                            ->label('Created by')
-                            ->relationship('createdBy', 'name')
-                            ->required()
-                            ->searchable()
-                            ->preload()
-                            ->default(fn (): ?int => auth()->id() === null ? null : (int) auth()->id()),
-
-                        TextInput::make('invoice_number')
-                            ->required()
-                            ->maxLength(255)
-                            ->helperText('Must be unique within the team.'),
-
-                        Select::make('status')
-                            ->options(InvoiceStatus::class)
-                            ->default(InvoiceStatus::Draft->value)
-                            ->required(),
-
-                        DatePicker::make('issue_date')
-                            ->required(),
-
-                        DatePicker::make('due_date')
-                            ->required(),
-
-                        TextInput::make('tax_rate_bps')
-                            ->label('Tax rate (bps)')
-                            ->numeric()
-                            ->minValue(0)
-                            ->maxValue(10000)
-                            ->default(0)
-                            ->helperText('Basis points; 10000 = 100%.'),
-
-                        MoneyField::input('subtotal_cents', 'Subtotal')->default(0),
-
-                        MoneyField::input('tax_cents', 'Tax')->default(0),
-
-                        MoneyField::input('total_cents', 'Total')->default(0),
-
-                        Textarea::make('notes')
-                            ->rows(3)
-                            ->columnSpanFull(),
+                        ...self::invoiceFields(),
+                        ...self::detailsFields(),
                     ]),
             ]);
+    }
+
+    /**
+     * Relation and identity fields: team, client, project, creator, number, status.
+     *
+     * @return array<int, Component>
+     */
+    private static function invoiceFields(): array
+    {
+        return [
+            Select::make('team_id')
+                ->relationship('team', 'name')
+                ->required()
+                ->searchable()
+                ->preload(),
+
+            Select::make('client_id')
+                ->label('Client')
+                ->relationship('client', 'name')
+                ->required()
+                ->searchable()
+                ->preload(),
+
+            Select::make('project_id')
+                ->label('Project')
+                ->relationship('project', 'name')
+                ->searchable()
+                ->preload()
+                ->helperText('Optional.'),
+
+            Select::make('created_by_id')
+                ->label('Created by')
+                ->relationship('createdBy', 'name')
+                ->required()
+                ->searchable()
+                ->preload()
+                ->default(fn (): ?int => auth()->id() === null ? null : (int) auth()->id()),
+
+            TextInput::make('invoice_number')
+                ->required()
+                ->maxLength(255)
+                ->helperText('Must be unique within the team.'),
+
+            Select::make('status')
+                ->options(InvoiceStatus::class)
+                ->default(InvoiceStatus::Draft->value)
+                ->required(),
+        ];
+    }
+
+    /**
+     * Date, amount, and notes fields: issue date, due date, tax rate, totals, notes.
+     *
+     * @return array<int, Component>
+     */
+    private static function detailsFields(): array
+    {
+        return [
+            DatePicker::make('issue_date')
+                ->required(),
+
+            DatePicker::make('due_date')
+                ->required(),
+
+            TextInput::make('tax_rate_bps')
+                ->label('Tax rate (bps)')
+                ->numeric()
+                ->minValue(0)
+                ->maxValue(10000)
+                ->default(0)
+                ->helperText('Basis points; 10000 = 100%.'),
+
+            MoneyField::input('subtotal_cents', 'Subtotal')->default(0),
+
+            MoneyField::input('tax_cents', 'Tax')->default(0),
+
+            MoneyField::input('total_cents', 'Total')->default(0),
+
+            Textarea::make('notes')
+                ->rows(3)
+                ->columnSpanFull(),
+        ];
     }
 }
