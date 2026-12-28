@@ -78,6 +78,7 @@
             "@php artisan config:clear --ansi",
             "@lint:check",
             "@types:check",
+            "@php artisan insights --no-interaction",
             "@php artisan test"
         ],
         "check:fix": [
