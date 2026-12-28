@@ -41,8 +41,8 @@ function kanbanFixture(): array
 
     $done = BoardColumn::factory()->create([
         'project_id' => $project->id,
-        'name' => 'Done',
-        'position' => 2,
+        'name' => 'Archive',
+        'position' => 10,
     ]);
 
     $task = Task::factory()->create([
@@ -188,7 +188,8 @@ test('member can delete an empty board column but not one that contains tasks', 
     visit('/board/'.$fixture['project']->id)
         ->click('@kanban-column-settings-'.$done->id)
         ->click('@delete-column-button')
-        ->click('@confirm-delete-column-button');
+        ->click('@confirm-delete-column-button')
+        ->assertDontSee('Archive');
 
     $this->assertDatabaseMissing('board_columns', ['id' => $done->id]);
 });
