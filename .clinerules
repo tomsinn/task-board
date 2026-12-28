@@ -50,10 +50,13 @@
 2. **Wayfinder & Inertia:** Use Wayfinder generated route actions/functions (`@/actions/...` and `@/routes/...`) in React instead of hardcoding URLs, and run `./vendor/bin/sail artisan wayfinder:generate` whenever `routes/web.php` changes. Pass page data via Inertia props (or `HandleInertiaRequests` shared props for global UI like `notifications`, `activeTimer`, and `teams`) rather than ad-hoc JSON endpoints unless requested.
 3. **Authorization & Queries:** Use Spatie Permission (`teams => false`—never use `setPermissionsTeamId()`; roles are global per user). Enforce project/team access in Laravel Policies via `ChecksWorkspaceAccess` and Eloquent relationships (`project_team` / `team_user`), and use `QueryBuilder::for(...)` for filtered/sorted index queries.
 4. **Tests:** Write tests using Pest v4 (`tests/Unit`, `tests/Feature`, `tests/Browser`)—use `seedWorkspacePermissions()` and `createUserWithRole()` from `tests/Pest.php` instead of duplicating role helpers. Chain multiple assertions in a single test using `->and(...)` instead of calling `expect()` multiple times or wrapping assertions in `array_map`.
-5. **Run project scripts before finishing:**
-  - Auto-format and run all PHP + JS/TS checks and Pest tests: `./vendor/bin/sail composer check:fix`
+5. **Terminal execution (no `sleep`):** Never run `sleep` commands or background-poll verification scripts; execute `./vendor/bin/sail composer check:fix`, `./vendor/bin/sail artisan insights --no-interaction`, and `./vendor/bin/sail bin pest` synchronously in a single foreground command call and wait for the exit code.
+6. **Run project scripts before finishing:**
+  - Auto-format and run all PHP + JS/TS checks, PHP Insights, and Pest tests: `./vendor/bin/sail composer check:fix`
   - Read-only CI check: `./vendor/bin/sail composer check`
+  - Code quality & dependency security scorecard: `./vendor/bin/sail artisan insights --no-interaction`
   - Format code: `./vendor/bin/sail composer lint` (Pint)
   - Static analysis: `./vendor/bin/sail composer types:check` (Larastan/PHPStan)
   - Run browser tests: `./vendor/bin/sail bin pest tests/Browser`
-6. **Stay concise:** Prefer targeted `replace_in_file` edits over rewriting entire files.
+7. **Stay concise:** Prefer targeted `replace_in_file` edits over rewriting entire files.
+
