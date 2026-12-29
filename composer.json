@@ -81,7 +81,10 @@
             "@lint:check",
             "@types:check",
             "@php artisan insights --no-interaction",
-            "@php artisan test"
+            "@php artisan test --exclude-group=browser"
+        ],
+        "test:browser": [
+            "@php artisan test --group=browser"
         ],
         "check:fix": [
             "Composer\\Config::disableProcessTimeout",
@@ -91,7 +94,7 @@
             "npm run arch:check",
             "@types:check",
             "@php artisan insights --no-interaction",
-            "@php artisan test"
+            "@php artisan test --exclude-group=browser"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

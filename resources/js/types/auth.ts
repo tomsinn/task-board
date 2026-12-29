@@ -40,12 +40,3 @@ export interface PageProps {
     teams?: SharedTeam[];
     [key: string]: unknown;
 }
-
-export type TwoFactorSetupData = {
-    svg: string;
-    url: string;
-};
-
-export type TwoFactorSecretKey = {
-    secretKey: string;
-};

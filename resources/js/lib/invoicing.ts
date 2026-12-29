@@ -47,14 +47,6 @@ export function centsToDollarsInput(cents: number | null): string {
 }
 
 /**
- * Convert basis points into the percentage string used by tax inputs,
- * e.g. 500 => "5", 250 => "2.5".
- */
-export function bpsToPercentInput(bps: number): string {
-    return String(Number((bps / 100).toFixed(2)));
-}
-
-/**
  * Convert a percentage typed by the user into basis points.
  * Returns null for empty input; values outside 0-100 yield null.
  */

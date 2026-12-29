@@ -13,6 +13,7 @@ use App\Models\Task;
 use App\Models\TaskActivity;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 final class RecordTaskUpdatedAction
@@ -101,11 +102,32 @@ final class RecordTaskUpdatedAction
             'type' => $this->typeLabel($value),
             'due_date' => $this->dueDateLabel($value),
             'board_column_id' => $this->columnName($value),
-            'sprint_id' => $value !== null ? Sprint::find((int) $value)?->name : null,
-            'assignee_id' => $value !== null ? User::find((int) $value)?->name : null,
-            'epic_id' => $value !== null ? Epic::find((int) $value)?->name : null,
+            'sprint_id' => $this->relatedName(Sprint::class, $value),
+            'assignee_id' => $this->relatedName(User::class, $value),
+            'epic_id' => $this->relatedName(Epic::class, $value),
             default => $value !== null ? (string) $value : null,
         };
+    }
+
+    /**
+     * Resolve the name of a related record by id, returning null when the
+     * record was deleted or no id was stored.
+     *
+     * @param  class-string<Model>  $modelClass
+     */
+    private function relatedName(string $modelClass, mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $model = $modelClass::find((int) $value);
+
+        if ($model === null) {
+            return null;
+        }
+
+        return (string) $model->getAttribute('name');
     }
 
     private function priorityLabel(mixed $value): ?string
@@ -128,14 +150,14 @@ final class RecordTaskUpdatedAction
 
     private function dueDateLabel(mixed $value): ?string
     {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
         if ($value instanceof CarbonInterface) {
             return $value->toDateString();
         }
 
-        return is_string($value) ? Carbon::parse($value)->toDateString() : null;
+        if (! is_string($value) || $value === '') {
+            return null;
+        }
+
+        return Carbon::parse($value)->toDateString();
     }
 }

@@ -218,11 +218,14 @@ final class BuildWikiPropsAction
      */
     private function resolveActivePage(Collection $pages, ?string $pageParam): ?WikiPage
     {
-        $matched = $pageParam !== null && $pageParam !== ''
-            ? $pages->first(fn (WikiPage $page): bool => $this->pageMatchesParam($page, $pageParam))
-            : null;
+        $param = trim((string) $pageParam);
 
-        return $matched ?? $this->fallbackActivePage($pages);
+        if ($param === '') {
+            return $this->fallbackActivePage($pages);
+        }
+
+        return $pages->first(fn (WikiPage $page): bool => $this->pageMatchesParam($page, $param))
+            ?? $this->fallbackActivePage($pages);
     }
 
     /**

@@ -1,10 +1,4 @@
-import type {
-    TimeEntry,
-    TimeEntryDayGroup,
-    TimeTrackingTask,
-    TimerProject,
-    TimerProjectSummary,
-} from '@/types/time-tracking';
+import type { TimeEntry, TimeEntryDayGroup } from '@/types/time-tracking';
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
@@ -254,22 +248,4 @@ export function combineDateAndOptionalTimeToIso(
     const minutes = parsedTime !== null ? Number(parsedTime[2]) : 0;
 
     return new Date(`${date}T${pad(hours)}:${pad(minutes)}:00`).toISOString();
-}
-
-/**
- * Group the flat task list from the time tracking page props by project,
- * producing the nested shape used by the timer start form.
- */
-export function groupTasksByProject(
-    projects: TimerProjectSummary[],
-    tasks: TimeTrackingTask[],
-): TimerProject[] {
-    return projects.map((project) => ({
-        id: project.id,
-        name: project.name,
-        key: project.key,
-        tasks: tasks
-            .filter((task) => task.project_id === project.id)
-            .map(({ id, key, title }) => ({ id, key, title })),
-    }));
 }

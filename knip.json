@@ -1,13 +1,7 @@
 {
     "$schema": "https://unpkg.com",
-    "entry": [
-        "resources/js/pages/**/*.tsx"
-    ],
-    "ignore": [
-        "resources/js/components/ui/**"
-    ],
-    "ignoreDependencies": [
-        "concurrently"
-    ],
+    "entry": ["resources/js/pages/**/*.tsx"],
+    "ignore": ["resources/js/components/ui/**"],
+    "ignoreDependencies": ["concurrently"],
     "ignoreExportsUsedInFile": true
 }
