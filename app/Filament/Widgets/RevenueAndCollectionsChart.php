@@ -33,8 +33,8 @@ class RevenueAndCollectionsChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Invoiced', 'data' => $revenue['invoiced']],
-                ['label' => 'Paid', 'data' => $revenue['paid']],
+                ['label' => 'Invoiced', 'data' => $revenue['invoiced'], 'backgroundColor' => '#6366f1'],
+                ['label' => 'Paid', 'data' => $revenue['paid'], 'backgroundColor' => '#10b981'],
             ],
             'labels' => $revenue['labels'],
         ];
