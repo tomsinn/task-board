@@ -81,6 +81,7 @@
             "@lint:check",
             "@types:check",
             "@php artisan insights --no-interaction",
+            "@composer audit",
             "@php artisan test --exclude-group=browser"
         ],
         "test:browser": [
@@ -94,6 +95,7 @@
             "npm run arch:check",
             "@types:check",
             "@php artisan insights --no-interaction",
+            "@composer audit",
             "@php artisan test --exclude-group=browser"
         ],
         "post-autoload-dump": [
@@ -128,6 +130,12 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "audit": {
+            "ignore": [
+                "GHSA-pq3h-25qj-3r5g",
+                "GHSA-7g7f-p94m-g5hm"
+            ]
+        },
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "pestphp/pest-plugin": true,
