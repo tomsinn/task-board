@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Filament\Widgets\ActionableInvoicesTable;
+use App\Filament\Widgets\HoursByProjectChart;
+use App\Filament\Widgets\RevenueAndCollectionsChart;
+use App\Filament\Widgets\StaleTimersTable;
+use App\Filament\Widgets\WorkspaceStatsOverview;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -16,7 +21,7 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
+use Filament\Widgets\Widget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -41,11 +46,7 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
-            ])
+            ->widgets($this->panelWidgets())
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -71,5 +72,20 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Knowledge Base'),
                 NavigationGroup::make('Invoicing'),
             ]);
+    }
+
+    /**
+     * @return array<int, class-string<Widget>>
+     */
+    private function panelWidgets(): array
+    {
+        return [
+            AccountWidget::class,
+            WorkspaceStatsOverview::class,
+            RevenueAndCollectionsChart::class,
+            HoursByProjectChart::class,
+            ActionableInvoicesTable::class,
+            StaleTimersTable::class,
+        ];
     }
 }
