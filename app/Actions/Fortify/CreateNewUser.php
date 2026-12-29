@@ -6,9 +6,11 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
+use Spatie\Permission\Models\Role;
 
 class CreateNewUser implements CreatesNewUsers
 {
@@ -26,10 +28,32 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
+        $user = User::create([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => $input['password'],
         ]);
+
+        $this->provisionWorkspaceAccess($user);
+
+        return $user;
+    }
+
+    /**
+     * Assign the default Spatie role and attach a default workspace team.
+     */
+    private function provisionWorkspaceAccess(User $user): void
+    {
+        $defaultRole = Role::query()->where('name', 'member')->first();
+
+        if ($defaultRole !== null) {
+            $user->assignRole($defaultRole);
+        }
+
+        $defaultTeam = Team::query()->orderBy('id')->first();
+
+        if ($defaultTeam !== null) {
+            $user->teams()->syncWithoutDetaching([$defaultTeam->getKey()]);
+        }
     }
 }
