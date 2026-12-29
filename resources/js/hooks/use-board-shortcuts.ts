@@ -40,6 +40,7 @@ export function useBoardShortcuts({
                 return;
             }
 
+            event.preventDefault();
             onCreateTask();
         };
 
