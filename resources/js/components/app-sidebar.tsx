@@ -7,6 +7,7 @@ import {
     ListChecks,
     NotebookPen,
     Receipt,
+    ShieldCheck,
     SquareKanban,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -77,6 +78,12 @@ const footerNavItems: NavItem[] = [
     },
 ];
 
+const adminPanelNavItem: NavItem = {
+    title: 'Admin Panel',
+    href: '/admin',
+    icon: ShieldCheck,
+};
+
 /**
  * Permission required to display each navigation item. Items without an
  * entry are visible to every authenticated user.
@@ -90,13 +97,17 @@ const NAV_ITEM_PERMISSIONS: Record<string, string> = {
 };
 
 export function AppSidebar() {
-    const { can } = usePermission();
+    const { can, hasAnyRole } = usePermission();
 
     const visibleNavItems = mainNavItems.filter((item) => {
         const permission = NAV_ITEM_PERMISSIONS[item.title];
 
         return permission === undefined || can(permission);
     });
+
+    const visibleFooterNavItems = hasAnyRole(['admin', 'super-admin'])
+        ? [...footerNavItems, adminPanelNavItem]
+        : footerNavItems;
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -117,7 +128,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+                <NavFooter items={visibleFooterNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

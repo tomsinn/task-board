@@ -43,11 +43,11 @@ A full-stack B2B Kanban, Scrum, Time Tracking, Client Invoicing, and Internal Kn
 
 ## Tech Stack
 
-| Layer                | Technologies                                                                                                               |
-| :------------------- | :------------------------------------------------------------------------------------------------------------------------- |
-| **Backend**          | PHP 8.5, Laravel 13, Filament v5, Laravel Fortify, Spatie Permission, Spatie Query Builder, Laravel DomPDF                 |
-| **Frontend**         | React 19, TypeScript, Inertia.js v3, Tailwind CSS v4, shadcn/ui, Laravel Wayfinder                                         |
-| **Environment & QA** | Laravel Sail (Docker), Mailpit, Pest v4 (Unit, Feature & Browser/Playwright), PHP Insights, Larastan, Pint, Vite+, Knip    |
+| Layer                | Technologies                                                                                                            |
+| :------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| **Backend**          | PHP 8.5, Laravel 13, Filament v5, Laravel Fortify, Spatie Permission, Spatie Query Builder, Laravel DomPDF              |
+| **Frontend**         | React 19, TypeScript, Inertia.js v3, Tailwind CSS v4, shadcn/ui, Laravel Wayfinder                                      |
+| **Environment & QA** | Laravel Sail (Docker), Mailpit, Pest v4 (Unit, Feature & Browser/Playwright), PHP Insights, Larastan, Pint, Vite+, Knip |
 
 ---
 
@@ -118,20 +118,20 @@ This codebase enforces strict separation of concerns across both backend and fro
 
 All commands should be executed inside the Docker environment via `./vendor/bin/sail`:
 
-| Task                          | Command                                                 | Description                                                                                     |
-| :---------------------------- | :------------------------------------------------------ | :---------------------------------------------------------------------------------------------- |
-| **Start Containers**          | `./vendor/bin/sail up -d`                               | Start all Docker services in detached mode                                                      |
-| **Stop Containers**           | `./vendor/bin/sail down`                                | Stop and remove running Sail containers                                                         |
-| **Dev Server (Full)**         | `./vendor/bin/sail composer run dev`                    | Run Vite, queue worker, and log tail concurrently                                               |
-| **Dev Server (Vite)**         | `./vendor/bin/sail npm run dev`                         | Start the Vite frontend dev server with HMR                                                     |
-| **Queue Worker**              | `./vendor/bin/sail artisan queue:work`                  | Process queued jobs (such as `InvoiceMail` PDF email delivery)                                  |
-| **Reset Database**            | `./vendor/bin/sail artisan migrate:fresh --seed`        | Drop all tables, re-run migrations, and seed permissions, roles & demo data                     |
-| **Wayfinder Sync**            | `./vendor/bin/sail artisan wayfinder:generate`          | Regenerate TypeScript route definitions after editing `routes/web.php`                          |
-| **Format Code**               | `./vendor/bin/sail composer lint`                       | Auto-format PHP files using Laravel Pint                                                        |
-| **Static Analysis**           | `./vendor/bin/sail composer types:check`                | Run Larastan / PHPStan static analysis                                                          |
-| **PHP Insights & Audit**      | `./vendor/bin/sail artisan insights --no-interaction`    | Run PHP Insights quality scorecard and Composer dependency security audit                       |
-| **Frontend Arch & Dead Code** | `./vendor/bin/sail npm run arch:check`                  | Run Knip to detect unused frontend files, exports, types, and npm dependencies                 |
-| **Unit & Feature Tests**      | `./vendor/bin/sail artisan test --exclude-group=browser`| Execute Pest unit and feature test suites                                                       |
-| **Browser E2E Tests**         | `./vendor/bin/sail composer test:browser`               | Execute Pest v4 Chromium browser end-to-end tests                                               |
-| **CI Check (Read-Only)**      | `./vendor/bin/sail composer ci:check`                   | Verify Pint, Vite+, `tsc`, Knip, `npm audit`, Larastan, PHP Insights, and Pest tests            |
-| **Check & Fix Suite**         | `./vendor/bin/sail composer check:fix`                  | Auto-fix formatting/linting and run full type checks, Knip, PHP Insights, and Pest tests        |
+| Task                          | Command                                                  | Description                                                                              |
+| :---------------------------- | :------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| **Start Containers**          | `./vendor/bin/sail up -d`                                | Start all Docker services in detached mode                                               |
+| **Stop Containers**           | `./vendor/bin/sail down`                                 | Stop and remove running Sail containers                                                  |
+| **Dev Server (Full)**         | `./vendor/bin/sail composer run dev`                     | Run Vite, queue worker, and log tail concurrently                                        |
+| **Dev Server (Vite)**         | `./vendor/bin/sail npm run dev`                          | Start the Vite frontend dev server with HMR                                              |
+| **Queue Worker**              | `./vendor/bin/sail artisan queue:work`                   | Process queued jobs (such as `InvoiceMail` PDF email delivery)                           |
+| **Reset Database**            | `./vendor/bin/sail artisan migrate:fresh --seed`         | Drop all tables, re-run migrations, and seed permissions, roles & demo data              |
+| **Wayfinder Sync**            | `./vendor/bin/sail artisan wayfinder:generate`           | Regenerate TypeScript route definitions after editing `routes/web.php`                   |
+| **Format Code**               | `./vendor/bin/sail composer lint`                        | Auto-format PHP files using Laravel Pint                                                 |
+| **Static Analysis**           | `./vendor/bin/sail composer types:check`                 | Run Larastan / PHPStan static analysis                                                   |
+| **PHP Insights & Audit**      | `./vendor/bin/sail artisan insights --no-interaction`    | Run PHP Insights quality scorecard and Composer dependency security audit                |
+| **Frontend Arch & Dead Code** | `./vendor/bin/sail npm run arch:check`                   | Run Knip to detect unused frontend files, exports, types, and npm dependencies           |
+| **Unit & Feature Tests**      | `./vendor/bin/sail artisan test --exclude-group=browser` | Execute Pest unit and feature test suites                                                |
+| **Browser E2E Tests**         | `./vendor/bin/sail composer test:browser`                | Execute Pest v4 Chromium browser end-to-end tests                                        |
+| **CI Check (Read-Only)**      | `./vendor/bin/sail composer ci:check`                    | Verify Pint, Vite+, `tsc`, Knip, `npm audit`, Larastan, PHP Insights, and Pest tests     |
+| **Check & Fix Suite**         | `./vendor/bin/sail composer check:fix`                   | Auto-fix formatting/linting and run full type checks, Knip, PHP Insights, and Pest tests |
