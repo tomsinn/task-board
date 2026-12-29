@@ -10,6 +10,7 @@ use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenPrivateMethods;
 use NunoMaduro\PhpInsights\Domain\Insights\ForbiddenTraits;
 use PhpCsFixer\Fixer\Basic\BracesPositionFixer;
 use PhpCsFixer\Fixer\Basic\SingleLineEmptyBodyFixer;
+use PhpCsFixer\Fixer\ClassNotation\ClassDefinitionFixer;
 use PhpCsFixer\Fixer\ClassNotation\OrderedClassElementsFixer;
 use PhpCsFixer\Fixer\Comment\NoEmptyCommentFixer;
 use PhpCsFixer\Fixer\FunctionNotation\MethodArgumentSpaceFixer;
@@ -94,8 +95,10 @@ return [
         UselessFunctionDocCommentSniff::class,
 
         // Formatting & docblocks handled by Pint in `composer check:fix`
+        'PhpCsFixer\Fixer\Basic\BracesFixer',
         BracesPositionFixer::class,
         SingleLineEmptyBodyFixer::class,
+        ClassDefinitionFixer::class,
         ArrayIndentationFixer::class,
         OrderedClassElementsFixer::class,
         MethodArgumentSpaceFixer::class,
