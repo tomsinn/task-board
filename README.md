@@ -133,6 +133,7 @@ All commands should be executed inside the Docker environment via `./vendor/bin/
 | **PHP Insights & Audit**      | `./vendor/bin/sail artisan insights --no-interaction`    | Run PHP Insights quality scorecard and Composer dependency security audit                |
 | **Frontend Arch & Dead Code** | `./vendor/bin/sail npm run arch:check`                   | Run Knip to detect unused frontend files, exports, types, and npm dependencies           |
 | **Unit & Feature Tests**      | `./vendor/bin/sail artisan test --exclude-group=browser` | Execute Pest unit and feature test suites                                                |
+| **Frontend Unit Tests**       | `./vendor/bin/sail npm test`                             | Run the `vite-plus/test` suite (`resources/js/**/*.test.ts`) covering pure helpers in `resources/js/lib/*.ts` |
 | **Browser E2E Tests**         | `./vendor/bin/sail composer test:browser`                | Execute Pest v4 Chromium browser end-to-end tests                                        |
-| **CI Check (Read-Only)**      | `./vendor/bin/sail composer ci:check`                    | Verify Pint, Vite+, `tsc`, Knip, `npm audit`, Larastan, PHP Insights, and Pest tests     |
+| **CI Check (Read-Only)**      | `./vendor/bin/sail composer ci:check`                    | Verify Pint, Vite+, `tsc`, frontend unit tests, Knip, `npm audit`, Larastan, PHP Insights, and Pest tests     |
 | **Check & Fix Suite**         | `./vendor/bin/sail composer check:fix`                   | Auto-fix formatting/linting and run full type checks, Knip, PHP Insights, and Pest tests |
