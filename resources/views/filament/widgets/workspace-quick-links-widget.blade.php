@@ -1,6 +1,6 @@
 <x-filament-widgets::widget>
     <x-filament::section>
-        <div class="flex flex-wrap items-center gap-3">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4rem; min-height: 2.75rem;">
             <x-filament::button :href="url('/')" color="gray" outlined icon="heroicon-o-globe-alt" tag="a">
                 Landing Page
             </x-filament::button>
