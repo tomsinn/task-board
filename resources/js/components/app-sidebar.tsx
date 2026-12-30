@@ -41,6 +41,11 @@ const mainNavItems: NavItem[] = [
         icon: LayoutGrid,
     },
     {
+        title: 'Teams',
+        href: teamsRoutes.index(),
+        icon: Users,
+    },
+    {
         title: 'Board',
         href: boardRoutes.show.url(),
         icon: SquareKanban,
@@ -64,11 +69,6 @@ const mainNavItems: NavItem[] = [
         title: 'Wiki',
         href: wikiRoutes.index(),
         icon: NotebookPen,
-    },
-    {
-        title: 'Teams',
-        href: teamsRoutes.index(),
-        icon: Users,
     },
 ];
 
