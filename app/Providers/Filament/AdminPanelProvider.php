@@ -8,6 +8,7 @@ use App\Filament\Widgets\ActionableInvoicesTable;
 use App\Filament\Widgets\HoursByProjectChart;
 use App\Filament\Widgets\RevenueAndCollectionsChart;
 use App\Filament\Widgets\StaleTimersTable;
+use App\Filament\Widgets\WorkspaceQuickLinksWidget;
 use App\Filament\Widgets\WorkspaceStatsOverview;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -81,6 +82,7 @@ class AdminPanelProvider extends PanelProvider
     {
         return [
             AccountWidget::class,
+            WorkspaceQuickLinksWidget::class,
             WorkspaceStatsOverview::class,
             RevenueAndCollectionsChart::class,
             HoursByProjectChart::class,

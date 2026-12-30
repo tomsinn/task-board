@@ -86,6 +86,18 @@ it('renders the custom admin dashboard for an admin user', function (): void {
         ->assertSee('Hours by Project');
 });
 
+it('renders quick navigation links on the admin dashboard', function (): void {
+    $admin = createUserWithRole('admin');
+
+    $this->actingAs($admin)
+        ->get('/admin')
+        ->assertOk()
+        ->assertSee('Landing Page')
+        ->assertSee('Documentation')
+        ->assertSee('href="'.url('/').'"', false)
+        ->assertSee('href="'.url('/docs').'"', false);
+});
+
 it('surfaces actionable invoices and stale timers on the admin dashboard', function (): void {
     $admin = createUserWithRole('admin');
 
