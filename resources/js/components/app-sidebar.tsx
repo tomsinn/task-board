@@ -9,6 +9,7 @@ import {
     Receipt,
     ShieldCheck,
     SquareKanban,
+    Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -29,6 +30,7 @@ import { dashboard } from '@/routes';
 import invoicesRoutes from '@/routes/invoices';
 import timeEntriesRoutes from '@/routes/time-entries';
 import wikiRoutes from '@/routes/wiki';
+import teamsRoutes from '@/routes/teams';
 import docsRoutes from '@/routes/docs';
 import type { NavItem } from '@/types';
 
@@ -63,6 +65,11 @@ const mainNavItems: NavItem[] = [
         href: wikiRoutes.index(),
         icon: NotebookPen,
     },
+    {
+        title: 'Teams',
+        href: teamsRoutes.index(),
+        icon: Users,
+    },
 ];
 
 const footerNavItems: NavItem[] = [
@@ -94,6 +101,7 @@ const NAV_ITEM_PERMISSIONS: Record<string, string> = {
     'Time Tracking': 'time-entries.view',
     Invoices: 'invoices.view',
     Wiki: 'wiki.view',
+    Teams: 'teams.view',
 };
 
 export function AppSidebar() {

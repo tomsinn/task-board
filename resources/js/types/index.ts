@@ -9,3 +9,4 @@ export type * from './dashboard';
 export type * from './sprint';
 export type * from './time-tracking';
 export type * from './wiki';
+export type * from './teams';
