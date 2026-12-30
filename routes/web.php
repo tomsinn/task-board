@@ -13,6 +13,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SprintController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskSubtaskController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TimeEntryController;
 use App\Http\Controllers\WikiPageController;
 use Illuminate\Support\Facades\Route;
@@ -74,6 +75,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('{wikiPage}', [WikiPageController::class, 'update'])->name('update');
         Route::delete('{wikiPage}', [WikiPageController::class, 'destroy'])->name('destroy');
     });
+
+    Route::resource('teams', TeamController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::prefix('clients')->name('clients.')->group(function () {
         Route::get('/', [ClientController::class, 'index'])->name('index');

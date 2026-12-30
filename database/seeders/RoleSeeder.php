@@ -15,7 +15,13 @@ class RoleSeeder extends Seeder
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
+        $superAdmin = Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
+        $superAdmin->syncPermissions([
+            'teams.view',
+            'teams.create',
+            'teams.update',
+            'teams.delete',
+        ]);
 
         $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         $admin->syncPermissions(Permission::all());
@@ -27,6 +33,7 @@ class RoleSeeder extends Seeder
             'posts.create',
             'posts.edit',
             'projects.view',
+            'teams.view',
             'epics.view',
             'tasks.view',
             'tasks.create',
@@ -57,6 +64,7 @@ class RoleSeeder extends Seeder
         $member->syncPermissions([
             'posts.view',
             'projects.view',
+            'teams.view',
             'epics.view',
             'tasks.view',
             'tasks.create',
@@ -81,6 +89,7 @@ class RoleSeeder extends Seeder
         $viewer->syncPermissions([
             'posts.view',
             'projects.view',
+            'teams.view',
             'epics.view',
             'tasks.view',
             'wiki.view',
