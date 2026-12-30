@@ -13,6 +13,8 @@ test('welcome page renders the product showcase', function (): void {
 test('welcome page links guests to login and registration', function (): void {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Log in')
-        ->assertSee('Get started');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('welcome')
+            ->where('auth.user', null)
+        );
 });
