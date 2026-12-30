@@ -69,6 +69,7 @@
             "Composer\\Config::disableProcessTimeout",
             "npm run check",
             "npm run types:check",
+            "npm run test",
             "npm run arch:check",
             "npm run audit:security",
             "@test"
@@ -92,6 +93,7 @@
             "@lint",
             "npm run check:fix",
             "npm run types:check",
+            "npm run test",
             "npm run arch:check",
             "@types:check",
             "@php artisan insights --no-interaction",

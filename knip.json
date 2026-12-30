@@ -1,6 +1,6 @@
 {
     "$schema": "https://unpkg.com",
-    "entry": ["resources/js/pages/**/*.tsx"],
+    "entry": ["resources/js/pages/**/*.tsx", "resources/js/**/*.test.ts"],
     "ignore": ["resources/js/components/ui/**"],
     "ignoreDependencies": ["concurrently"],
     "ignoreExportsUsedInFile": true
