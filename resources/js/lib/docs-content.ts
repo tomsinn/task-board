@@ -41,6 +41,7 @@ export const docsSections: DocsSection[] = [
 
 /** Wayfinder-routed module targets, plus the Filament admin panel. */
 export type DocsModuleRouteKey =
+    | 'teams'
     | 'board'
     | 'backlog'
     | 'time-entries'
@@ -59,6 +60,28 @@ export type DocsModule = {
 };
 
 export const docsModules: DocsModule[] = [
+    {
+        id: 'teams',
+        title: 'Workspace Teams',
+        routeKey: 'teams',
+        routeLabel: '/teams',
+        summary:
+            'The organizational backbone: team memberships scope projects, tasks, wiki pages, clients, and invoices across the workspace.',
+        capabilities: [
+            'Team-scoped visibility — projects, epics, tasks, wiki pages, clients, and invoices are limited to the teams you belong to',
+            'Member rosters: review and manage the users assigned to each team',
+            'Project assignments: attach projects to teams to control who can see and work on them',
+            'Spatie-gated management — creating, editing, and deleting teams is restricted to admin roles via TeamPolicy',
+        ],
+        keywords: [
+            'teams',
+            'members',
+            'roster',
+            'access',
+            'workspace',
+            'projects',
+        ],
+    },
     {
         id: 'kanban-board',
         title: 'Kanban Board',
@@ -242,6 +265,10 @@ export const docsRoleCapabilities: DocsRoleCapability[] = [
         allowedRoles: ['super-admin', 'admin'],
     },
     {
+        capability: 'Create, edit & delete teams',
+        allowedRoles: ['super-admin', 'admin'],
+    },
+    {
         capability: 'Manage clients & invoices',
         allowedRoles: ['super-admin', 'admin', 'editor'],
     },
@@ -260,6 +287,10 @@ export const docsRoleCapabilities: DocsRoleCapability[] = [
     {
         capability: 'Create & edit wiki pages',
         allowedRoles: ['super-admin', 'admin', 'editor', 'member'],
+    },
+    {
+        capability: 'View team rosters & membership',
+        allowedRoles: ['super-admin', 'admin', 'editor', 'member', 'viewer'],
     },
     {
         capability: 'View projects, epics & tasks',

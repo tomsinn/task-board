@@ -16,12 +16,14 @@ import {
 } from '@/lib/docs-content';
 import boardRoutes from '@/routes/board';
 import invoicesRoutes from '@/routes/invoices';
+import teamsRoutes from '@/routes/teams';
 import timeEntriesRoutes from '@/routes/time-entries';
 import wikiRoutes from '@/routes/wiki';
 
 const ADMIN_PANEL_URL = '/admin';
 
 const moduleHrefByRouteKey: Record<DocsModuleRouteKey, string> = {
+    teams: teamsRoutes.index.url(),
     board: boardRoutes.show.url(),
     backlog: boardRoutes.backlog.url(),
     'time-entries': timeEntriesRoutes.index.url(),

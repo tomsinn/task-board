@@ -1,10 +1,10 @@
 import { Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { DocsHeader } from '@/components/docs/DocsHeader';
-import { DocsModuleGrid } from '@/components/docs/DocsModuleGrid';
-import { DocsShortcutsAndRoles } from '@/components/docs/DocsShortcutsAndRoles';
-import { DocsTableOfContents } from '@/components/docs/DocsTableOfContents';
-import { DocsTechStack } from '@/components/docs/DocsTechStack';
+import { DocsHeader } from '@/components/docs/docs-header';
+import { DocsModuleGrid } from '@/components/docs/docs-module-grid';
+import { DocsShortcutsAndRoles } from '@/components/docs/docs-shortcuts-and-roles';
+import { DocsTableOfContents } from '@/components/docs/docs-table-of-contents';
+import { DocsTechStack } from '@/components/docs/docs-tech-stack';
 import type { DocsPageProps } from '@/lib/docs-content';
 import docsRoutes from '@/routes/docs';
 
