@@ -35,6 +35,7 @@ A full-stack B2B Kanban, Scrum, Time Tracking, Client Invoicing, and Internal Kn
 ### Role-Based Access Control, Collaboration & Admin
 
 - **Spatie Roles & Granular Permissions**: Global roles (`super-admin`, `admin`, `editor`, `member`, `viewer`) paired with team/project-scoped policies (`ChecksWorkspaceAccess`) and frontend `usePermission()` gating across navigation, routes, and UI actions.
+- **Workspace Teams (`teams`)**: Manage member rosters and linked projects per team, with workspace visibility scoped to team membership, and team creation, editing, and deletion gated to admin roles via `TeamPolicy` (`teams.*` permissions).
 - **Audit Trail & Notifications**: Automatic human-readable activity logs (`TaskObserver`) and in-app database notifications that deep-link straight to the relevant task drawer.
 - **Team-Scoped Visibility & Dashboard (`dashboard`)**: Executive KPI cards, priority assigned-task queues, project progress rollups, and header light/dark/system theme switching (`ThemeToggle`).
 - **Filament v5 Admin Panel (`/admin`)**: Full administrative management for users, roles & dynamic permission cards, teams, projects, board columns, epics, tasks, comments, time entries, clients, invoices, and wiki pages (with dollar-formatted currency inputs/columns via `MoneyField`).
@@ -56,7 +57,7 @@ A full-stack B2B Kanban, Scrum, Time Tracking, Client Invoicing, and Internal Kn
 This codebase enforces strict separation of concerns across both backend and frontend layers:
 
 - **Thin Controllers & Single-Responsibility Actions**: Controllers handle policy authorization and typed `FormRequest` validation, delegating all business logic and prop assembly to dedicated `app/Actions/<Domain>/*Action.php` classes.
-- **Policy-Driven Access Control**: Policies combine Spatie permissions (`tasks.*`, `board.manage`, `sprints.*`, `time-entries.*`, `wiki.*`, `clients.*`, `invoices.*`) with team/project membership via `ChecksWorkspaceAccess`.
+- **Policy-Driven Access Control**: Policies combine Spatie permissions (`teams.*`, `tasks.*`, `board.manage`, `sprints.*`, `time-entries.*`, `wiki.*`, `clients.*`, `invoices.*`) with team/project membership via `ChecksWorkspaceAccess`.
 - **Explicit Payload Serialization**: All Eloquent models passed to Inertia are serialized through `app/Http/Resources/*Resource.php` with eager-loaded relations to eliminate N+1 queries.
 - **End-to-End Type-Safe Routing**: Laravel Wayfinder generates TypeScript route and controller action helpers (`@/actions/...`, `@/routes/...`), eliminating hardcoded URLs.
 - **Modular React Architecture**: Pages (`resources/js/pages/**/*.tsx`) act as thin composition shells backed by framework-agnostic helpers (`resources/js/lib/*.ts`), custom Inertia state/mutation hooks (`resources/js/hooks/use-*.ts`), and domain-scoped UI components (`resources/js/components/<domain>/`).
